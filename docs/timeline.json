@@ -1,7 +1,28 @@
 {
-  "generated": "2026-11-25T18:25:49.678Z",
+  "generated": "2026-11-29T03:31:45.012Z",
   "repo": "zsteinkamp/m4l-Knobbler4",
   "appReleases": [
+    {
+      "side": "app",
+      "version": "2026.11.28",
+      "date": "2026-11-28",
+      "approx": false,
+      "title": "Put a Bluhand XY pad on a Knobbler page",
+      "notes": [
+        {
+          "text": "Put a whole Bluhand XY pad on a Knobbler page: tap one of the pad’s parameter names to pick the pad, then tap a Knobbler slot. Both parameters land there side by side, already joined into a pad. Tap the name again to pick just that parameter, and a third time to cancel",
+          "tag": null
+        },
+        {
+          "text": "Fixed the free trial sometimes leaving no way to buy Knobbler",
+          "tag": null
+        },
+        {
+          "text": "If the free trial ends on a device that has never been online, Knobbler now asks you to connect to the internet to buy or restore, instead of showing a store that can’t load",
+          "tag": null
+        }
+      ]
+    },
     {
       "side": "app",
       "version": "2026.11.25",
@@ -1104,17 +1125,36 @@
   "deviceReleases": [
     {
       "side": "device",
+      "version": "v80",
+      "date": "2026-11-29",
+      "approx": false,
+      "title": "Bluhand header fix",
+      "notes": [
+        "### Fixes",
+        "- The Bluhand page's track name and color no longer change when you group tracks in Live. They now always show the track that the selected device is on."
+      ],
+      "images": [
+        "https://github.com/user-attachments/assets/e572580a-a213-48f5-ad10-261e5fa71daa"
+      ],
+      "videos": []
+    },
+    {
+      "side": "device",
       "version": "v79",
       "date": "2026-11-25",
       "approx": false,
-      "title": "Rack Macros as Buttons",
+      "title": "Solo fix, Live 13: Rack Macros as Buttons",
       "notes": [
-        "Rack macros with named values show as buttons!",
-        "- In Live 13, a rack macro reports its mapped parameter's values, so a macro mapped to a filter type reads \"Low Pass\", \"High Pass\" and so on. Knobbler now shows such a macro as buttons, one per value, on Knobbler and Bluhand pages, just like the parameter itself. A macro set to **Show Macro As Button** in Live is a two-value toggle. Remap the macro in Live and the buttons follow on its next value change. Works with any recent Knobbler app.",
         "### Fixes",
-        "- The sidebar mixer strip's **Solo** button now lights up when you solo in Live. - Soloing from the app no longer greys out the whole sidebar strip. The full fix needs Knobbler app 2026.11.25 or newer."
+        "- The sidebar mixer strip's **Solo** button now lights up when you solo in Live. - Soloing from the app no longer greys out the whole sidebar strip. The full fix needs Knobbler app 2026.11.25 or newer.",
+        "### New Live 13 Feature",
+        "- In Live 13, rack macros with named values show as buttons!",
+        "- In Live 13, a rack macro reports its mapped parameter's values, so a macro mapped to a filter type reads \"Low Pass\", \"High Pass\" and so on. Knobbler now shows such a macro as buttons, one per value, on Knobbler and Bluhand pages, just like the parameter itself. A macro set to **Show Macro As Button** in Live is a two-value toggle. Remap the macro in Live and the buttons follow on its next value change. Works with any recent Knobbler app."
       ],
-      "images": [],
+      "images": [
+        "https://github.com/user-attachments/assets/7043341f-c19a-449d-817f-c5ae74ee5f42",
+        "https://github.com/user-attachments/assets/5f686588-7898-4909-bc05-b2bedb534a24"
+      ],
       "videos": []
     },
     {

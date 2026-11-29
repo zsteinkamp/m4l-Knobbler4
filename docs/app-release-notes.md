@@ -6,6 +6,12 @@
 
 These are the release notes for the Knobbler **app** on your iPad, iPhone or Android device. For the Max for Live **device** changelog, see the [GitHub releases](https://github.com/zsteinkamp/m4l-Knobbler4/releases). Notes marked _(iOS only)_ or _(Android only)_ apply to just that platform.
 
+### 2026.11.28 — November 28, 2026
+
+- Put a whole Bluhand XY pad on a Knobbler page: tap one of the pad’s parameter names to pick the pad, then tap a Knobbler slot. Both parameters land there side by side, already joined into a pad. Tap the name again to pick just that parameter, and a third time to cancel
+- Fixed the free trial sometimes leaving no way to buy Knobbler
+- If the free trial ends on a device that has never been online, Knobbler now asks you to connect to the internet to buy or restore, instead of showing a store that can’t load
+
 ### 2026.11.25 — November 25, 2026
 
 - In Live 13, a rack macro mapped to a parameter with named values, like a filter type or an oscillator shape, now shows as buttons on Knobbler and Bluhand pages, one per value, just like the parameter itself. Requires Knobbler4 device v79 or newer
