@@ -26,7 +26,7 @@ var log = (0, utils_1.logFactory)(k4_config_1.default);
 // Orchestrator context (set in init) — used for the cross-module bkMap call.
 var ctx = null;
 var state = {
-    devicePath: null,
+    headerTrackId: 0,
     onOffWatcher: null,
     paramsWatcher: null,
     variationsWatcher: null,
@@ -196,13 +196,10 @@ function onParameterChange() {
         state.currBank = 1;
         state.currDeviceId = deviceId;
     }
-    state.devicePath = api.unquotedpath;
     // Re-point the header track name/color at the new device's OWNING track. This
     // is the one place that knows the device actually changed (in both lock
     // modes), so the header follows the device, not Live's selected track.
-    var tp = deviceTrackPath();
-    (0, liveApi_1.repointPath)(trackNameApi, tp, 'name');
-    (0, liveApi_1.repointPath)(trackColorApi, tp, 'color');
+    bindHeaderTrack(deviceId);
     if (!canHaveChains) {
         // null send variation stuff
         (0, utils_1.osc)('/blu/variations', '');
@@ -663,9 +660,7 @@ function initNameColorObservers() {
         }
         trackName = (0, utils_1.dequote)(args[1].toString());
         emitCurrDeviceName();
-    }, deviceTrackPath());
-    trackNameApi.mode = 1;
-    trackNameApi.property = 'name';
+    });
     deviceNameApi = new LiveAPI(function (args) {
         if (args[0] !== 'name') {
             return;
@@ -680,30 +675,29 @@ function initNameColorObservers() {
             return;
         }
         Slots.setColor(args[1].toString());
-    }, deviceTrackPath());
-    trackColorApi.mode = 1;
-    trackColorApi.property = 'color';
+    });
+    if (state.headerTrackId) {
+        (0, liveApi_1.repointId)(trackNameApi, state.headerTrackId, 'name');
+        (0, liveApi_1.repointId)(trackColorApi, state.headerTrackId, 'color');
+    }
 }
-// Matches the top-level track prefix of a device's canonical path (mirrors
-// k4-focus's TRACK_PATH_RE). Anchored at the start so a nested-chain device
-// (`live_set tracks 3 devices 0 chains 1 devices 0`) still resolves to its
-// top-level track.
-var TRACK_PATH_RE = /^(live_set (?:tracks \d+|return_tracks \d+|master_track))/;
-// The track that OWNS the currently displayed device, derived from the device's
-// concrete path (state.devicePath — set from the resolved device's unquotedpath
-// on every device change, so it's concrete in both lock modes, unlike
-// focus.devicePath() which is Live's literal selection path while locked). The
-// bluhand header (track name + color) describes the device being controlled, so
-// it must follow THAT device's track — not Live's current selection, which can
-// move to a deviceless track while the displayed device (and its params) stay
-// put. state.devicePath is never cleared, so it holds the last real device:
-// navigating to a deviceless track leaves the header on that device's track.
-// Empty only before the first device is shown.
-function deviceTrackPath() {
-    if (!state.devicePath)
-        return '';
-    var m = state.devicePath.match(TRACK_PATH_RE);
-    return m ? m[1] : '';
+// Bind the bluhand header (track name + color) to the track that OWNS the
+// displayed device, found by walking up the device's canonical_parent chain and
+// observed by ID. The header describes the device being controlled, so it
+// follows THAT device's track, not Live's selection (which can move to a
+// deviceless track while the displayed device stays put). It must be by id, not
+// by an index path like `live_set tracks 7`: grouping, inserting or deleting a
+// track shifts the indices, and a path observer would silently start reporting
+// whichever track moved into that slot. A chain device resolves to the track
+// holding its rack. A device with no track (id 0) leaves the header on the last
+// real one.
+function bindHeaderTrack(deviceId) {
+    var trackId = deviceId ? getParentTrackForDevice(deviceId) : 0;
+    if (!trackId || trackId === state.headerTrackId)
+        return;
+    state.headerTrackId = trackId;
+    (0, liveApi_1.repointId)(trackNameApi, trackId, 'name');
+    (0, liveApi_1.repointId)(trackColorApi, trackId, 'color');
 }
 // Focus changed (unlocked nav, or a lock/unlock transition): re-point every
 // "current track/device" observer at Knobbler's new target. In locked mode the
