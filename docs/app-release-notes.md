@@ -12,6 +12,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Fixed the free trial sometimes leaving no way to buy Knobbler
 - If the free trial ends on a device that has never been online, Knobbler now asks you to connect to the internet to buy or restore, instead of showing a store that can’t load
 
+![A Bluhand XY pad mapped onto a Knobbler page](images/app-releases/2026.11.28-xy-map-knobbler.png)
+
 ### 2026.11.25 — November 25, 2026
 
 - In Live 13, a rack macro mapped to a parameter with named values, like a filter type or an oscillator shape, now shows as buttons on Knobbler and Bluhand pages, one per value, just like the parameter itself. Requires Knobbler4 device v79 or newer
@@ -22,9 +24,15 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Fixed a volume fader springing back to the wrong level
 - Lighter and smoother overall, especially on large sets: less work for every update from Live, on every page
 
+![Rack macros with named values shown as buttons](images/app-releases/2026.11.25-rack-buttons.jpg)
+
+![Rack macro buttons on a Knobbler page](images/app-releases/2026.11.25-rack-buttons2.jpg)
+
 ### 2026.11.22 — November 22, 2026
 
 - Lock Bluhand to the device it shows with the new button to the right of its banks and variations. While it’s locked, you can select other tracks and devices, in Live or in Knobbler, and Bluhand stays put. Requires Knobbler4 device v78 or newer
+
+![Bluhand locked to its device](images/app-releases/2026.11.22-bluhand-lock.jpg)
 
 ### 2026.11.16 — November 16, 2026
 
@@ -36,6 +44,14 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Connect over an Ethernet cable: a USB Ethernet adapter on your iPad or iPhone, cabled to one on your computer or in the USB-A port of a Push 3 Standalone. There’s nothing to set up: about 30 seconds after you plug in, the device shows up under Available devices, marked USB. With a Mac, a plain USB cable works too; Ethernet is the wired option for a Windows computer or Push 3 Standalone _(iOS only)_
 - Connect over an Ethernet cable: a USB-C Ethernet adapter on your tablet, cabled to one on your computer or in the USB-A port of a Push 3 Standalone. Set a manual IP once in the tablet’s Ethernet settings (see Manual IP in the setup guide); the device then shows up under Available devices, marked USB. With a Windows computer, a plain USB cable with USB tethering works too; Ethernet is the wired option for a Mac or Push 3 Standalone _(Android only)_
 
+![Push 3 Standalone listed under Available devices](images/app-releases/2026.11.16-push-advertise.png)
+
+![Bluhand joining two parameters into an XY pad on its own](images/app-releases/2026.11.16-auto-xy.jpg)
+
+![An iPad cabled to a Push 3 Standalone with USB Ethernet adapters](images/app-releases/2026.11.16-push-ipad-ethernet.jpg)
+
+![Mixer with the pan slider above the fader](images/app-releases/2026.11.16-mixer-pan-top.jpg)
+
 ### 2026.11.6 — November 6, 2026
 
 - A Knobbler slot can now be a button instead of a fader. In Layout mode, set any mapped slot to Momentary or Toggle and it jumps between two parameter values you pick, defaulting to the parameter’s full range. Requires Knobbler4 device v74 or newer
@@ -45,6 +61,10 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 
 - USB connections to a Mac are now discovered automatically, so using Knobbler over a cable is as simple as Wi-Fi: plug your iPad or iPhone into the Mac running Live, and the Mac appears a second time under Available devices, marked USB. Tap it to connect through the cable. No IP addresses to look up. USB connections to a Windows computer are not supported; use Wi-Fi there _(iOS only)_
 - USB connections to a Windows computer are now discovered automatically, so using Knobbler over a cable is as simple as Wi-Fi: plug your tablet or phone into the Windows computer running Live and turn on USB tethering in Settings (under Mobile Hotspot and Tethering). The computer appears a second time under Available devices, marked USB. Tap it to connect. USB tethering turns off whenever you unplug, and if connecting says "No response", allow Ableton Live on Public networks in Windows Firewall (see the setup guide). Requires Android 14 or newer. USB connections to a Mac are not supported; use Wi-Fi there _(Android only)_
+
+![A Mac listed twice in Setup, once marked USB](images/app-releases/2026.10.21-usb-connect.png)
+
+![USB tethering switch in Android Settings](images/usb-connection/android-tether.jpg)
 
 ### 2026.10.10 — October 10, 2026
 
@@ -84,6 +104,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Settings stored in the Knobbler device, like Level Meters and Follow Selection, are now greyed out until you connect, so they can no longer flip back on their own when the device connects
 - Live Set Navigation shows “No devices” under a track that has none
 - Pressing Refresh no longer scrolls the Mixer and Clips pages back to the start
+
+![Plug-in Windows setting](images/app-releases/2026.9.22-plugin-windows.png)
 
 ### 2026.9.14 — September 14, 2026
 
@@ -125,12 +147,20 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - New Scroll Lock setting (Setup > Settings > Mixer): when on, a fader drag on the mixer page can no longer slip sideways into an accidental left/right pan
 - Fix: on the Clips page, the empty area beside a grid with only a few tracks can now be dragged to scroll
 
+![Mixer with narrow tracks](images/app-releases/2026.8.4-track-width-narrow.png)
+
+![Mixer with wide tracks](images/app-releases/2026.8.4-track-width-wide.png)
+
 ### 2026.6.17 — June 17, 2026
 
 - Clip progress now appears on the Session page too — playing clips show the same phase pie, play count, and loop length as the Clips page (requires Knobbler4 device v68 or newer)
 - Fix: the What’s New window now scrolls on phone
 - Fix: a recording clip now shows its growing length (bars.beats.16ths) like Live, instead of a huge number
 - A clip slot triggered to record now pulses its border until recording begins (even with the transport stopped), like Live, requires device v68 or newer
+
+![Session page clips showing progress and play count](images/app-releases/2026.6.17-clip-play-count.jpg)
+
+![A recording clip showing its growing length](images/app-releases/2026.6.17-clip-record-length.jpg)
 
 ### 2026.6.15 — June 15, 2026
 
@@ -140,6 +170,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - The Tips popup can now be dragged around the screen, with a swipeable tip carousel
 - Page nav now adapts to smaller tablet screens and windows — tab labels no longer overflow or clip into one another on narrower layouts
 - Fixes: X-Y pad halves that straddle two rows now render instead of disappearing; X-Y pad gradients refresh correctly on rotation and resize
+
+![Playing clips with phase pies, beat and play count](images/app-releases/2026.6.15-clips-progress.png)
 
 ### 2026.6.2 — June 2, 2026
 
@@ -155,12 +187,16 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Fix: clip launching touch sensitivity _(Android only)_
 - Fix: bluhand parameter mapping no longer cancels its own selection on tap
 
+![Two tablets and a Push controlling one Ableton Live Set at once](images/multiplayer-ableton.jpg)
+
 ### 2026.5.24 — May 24, 2026
 
 - Swap or move a mapping between knobbler slots (requires Knobbler4 device v62) — tap the Map button, tap a mapped slot, then tap another slot to swap the two mappings (or move it, if the target slot is empty)
 - Two-phase mapping redesign: everything mappable outlines green, and the picked source pulses in time with the music so it’s always clear which slot you’re mapping from
 - Cue Points modal (requires Knobbler4 device v63): live transport position with scrub, set the arrangement loop points, plus add and rename cue points right from the app
 - Fixes: slider drag no longer lost when you pause before sliding; mixer sliders no longer stick at the wrong value; variation button alignment and segmented-control selected-text contrast
+
+![Cue Points window with transport scrub and loop points](images/app-releases/2026.5.24-cue-points.png)
 
 ### 2026.5.19 — May 19, 2026
 
@@ -172,6 +208,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Auto-discovery shows your device IP next to the Connection headline for easier debugging
 - Many UI refinements: standardized border radii, tighter clip rows, cleaner channel strips
 - Fixes: mixer page now shows active channels immediately on first open; tapping a green-outlined bluhand slider in mapping mode correctly selects it as the source
+
+![Mixer controls outlined green while mapping](images/mapping/mapping-02-mixer.jpg)
 
 ### 2026.5.11 — May 11, 2026
 
@@ -188,6 +226,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Spring animations now synced to display refresh for smoother motion
 - Improvements to graphics rendering speed
 
+![Connecting to a Push 3 Standalone](images/push3-standalone-setup.jpg)
+
 ### 2026.4.27 — April 27, 2026
 
 - Draggable ghost — long-press the origin indicator during a spring animation to drag the target in real-time
@@ -197,6 +237,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - XY pad dot clamped to pad bounds during spring overshoot
 - Tapping Knobbler in the nav bar toggles between page 1 and 2
 - Bigger XY pad touch dot
+
+![Release settings overlay](images/spring-physics-overlay.png)
 
 ### 2026.4.22 — April 22, 2026
 
@@ -212,6 +254,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Silky smooth sliders — gesture handling moved to the GPU for native framerate response
 - Faster OSC communication with leading-edge coalesced sends
 - Spring mode remembers its target when re-touching during spring-back
+
+![Spring duration slider](images/app-releases/2026.4.20-spring-duration.jpg)
 
 ### 2026.4.16 — April 16, 2026
 
@@ -230,21 +274,31 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Visual gap above return tracks and main track in nav
 - Consistent feeling clips panning between Clips and Session pages
 
+![What's New page](images/app-releases/2026.4.11-whats-new.jpg)
+
+![Typography improvements](images/app-releases/2026.4.11-typography.jpg)
+
 ### 2026.4.7 — April 7, 2026
 
 - Buttons now support multitouch — tap buttons while using sliders
 - Feedback tab is now always accessible from Setup
+
+![Tapping buttons while using sliders](images/app-releases/2026.4.7-multitouch-buttons.jpg)
 
 ### 2026.4.3 — April 3, 2026
 
 - Auto, Light, and Dark appearance modes
 - Remembers your last page across app restarts
 
+![Knobbler in Light appearance](images/app-releases/2026.4.3-light-theme.jpg)
+
 ### 2026.3.31 — March 31, 2026
 
 - Knobbler Tips page with usage tips and tricks
 - Long press the help button to jump to Tips
 - Fixed nav panel width on iPad resize
+
+![Knobbler Tips page](images/app-releases/2026.3.31-tips.png)
 
 ### 2026.3.29 — March 29, 2026
 
@@ -253,6 +307,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Clip and scene long press actions (rename, color, delete)
 - Transport controls beside session mixer
 - Restore Purchases button on phone
+
+![Session page with clips and mixer](images/app-releases/2026.3.29-session.png)
 
 ### 2026.3.27 — March 27, 2026
 
@@ -278,6 +334,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Consistent touch target sizes across the app
 - Fixed pan slider in sends modal
 
+![Clips grid](images/app-releases/2026.3.24-clips.png)
+
 ### 2026.3.1 — March 1, 2026
 
 - Phone layout overhaul — unified pages, swipeable mixer sidebar
@@ -286,6 +344,8 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - Long press pan knob to open sends modal
 - Nav panel stays on clips/mixer when tapping tracks
 - Selected track auto-centers on clips and mixer pages
+
+![Mixer on a phone](images/gallery/mixer-phone.jpg)
 
 ### 2026 Q1
 
