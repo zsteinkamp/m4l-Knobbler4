@@ -14,6 +14,10 @@ FILES
 Knobbler4-vXX.amxd = Knobbler for your computer
 Knobbler4-vXX-P3SA.amxd = Knobbler for Push 3 Standalone
 
+LATEST/ holds the same two devices without the version in the name
+(Knobbler4.amxd, Knobbler4-P3SA.amxd). Use those if you'd rather
+replace one file on every update than keep a copy per version.
+
 Push 3 Standalone Instructions
 ====================================================================
 

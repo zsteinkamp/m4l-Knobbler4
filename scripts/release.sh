@@ -39,9 +39,21 @@ if [ ! -f frozen/README.txt ]; then
   exit 1
 fi
 
-# Create zip
+# Create zip: versioned devices at the top level, plus the same devices with
+# the version dropped from the name under LATEST/ (Knobbler4-v80-P3SA.amxd ->
+# LATEST/Knobbler4-P3SA.amxd), for users who replace one file per update.
 ZIPNAME="Knobbler4-${VERSION}.zip"
-zip -j "$ZIPNAME" frozen/README.txt "${DEVICES[@]}"
+rm -f "$ZIPNAME"
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+mkdir "$STAGE/LATEST"
+cp frozen/README.txt "${DEVICES[@]}" "$STAGE/"
+for dev in "${DEVICES[@]}"; do
+  base="$(basename "$dev")"
+  cp "$dev" "$STAGE/LATEST/${base/-${VERSION}/}"
+done
+ZIPPATH="$PWD/$ZIPNAME"
+(cd "$STAGE" && zip -r "$ZIPPATH" README.txt "${DEVICES[@]##*/}" LATEST)
 
 echo ""
 echo "Created $ZIPNAME"
