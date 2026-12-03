@@ -46,8 +46,9 @@ const log = logFactory(config)
 // (k4-bluhandXY), toggled by the /autoXY <0|1> setting.
 // 'bPin' = /bPin <0|1> holds bluhand on the device it shows while Knobbler's
 // focus moves on (k4-bluhand setPin).
+// 'cAct' = /clipActive activates or deactivates a clip (k4-clipView).
 const REPLY_CAPS =
-  ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY bPin'
+  ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY bPin cAct'
 
 let deviceVersion = ''
 let synRefreshTask: MaxTask = null

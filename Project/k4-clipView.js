@@ -1615,6 +1615,24 @@ function clipSetStopButton(jsonStr) {
     scratchApi.path = trackPaths[trackIdx] + ' clip_slots ' + sceneIdx;
     scratchApi.set('has_stop_button', val ? 1 : 0);
 }
+// Activate (1) or deactivate (0) a clip. The muted observer reports it back.
+function clipActive(jsonStr) {
+    ensureApis();
+    var parsed = JSON.parse(jsonStr.toString());
+    var trackIdx = parseInt(parsed[0].toString());
+    var sceneIdx = parseInt(parsed[1].toString());
+    var val = parseInt(parsed[2].toString());
+    if (trackIdx < 0 || trackIdx >= trackPaths.length)
+        return;
+    if (sceneIdx < 0 || sceneIdx >= totalScenes)
+        return;
+    var slotPath = trackPaths[trackIdx] + ' clip_slots ' + sceneIdx;
+    scratchApi.path = slotPath;
+    if (!parseInt(scratchApi.get('has_clip').toString()))
+        return;
+    scratchApi.path = slotPath + ' clip';
+    scratchApi.set('muted', val ? 0 : 1);
+}
 function clipStop(trackIdx) {
     ensureApis();
     var idx = parseInt(trackIdx.toString());
@@ -1715,6 +1733,7 @@ var routes = [
     { prefix: '/clipRecord', parse: 'val', fn: clipRecord },
     { prefix: '/clipDelete', parse: 'val', fn: clipDelete },
     { prefix: '/clipSetStopButton', parse: 'val', fn: clipSetStopButton },
+    { prefix: '/clipActive', parse: 'val', fn: clipActive },
     { prefix: '/clipStop', parse: 'val', fn: clipStop },
     { prefix: '/clipColor', parse: 'val', fn: clipColor },
     { prefix: '/clips/update', parse: 'val', fn: clipsUpdate },

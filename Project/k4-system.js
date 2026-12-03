@@ -46,7 +46,8 @@ var log = (0, utils_1.logFactory)(k4_config_1.default);
 // (k4-bluhandXY), toggled by the /autoXY <0|1> setting.
 // 'bPin' = /bPin <0|1> holds bluhand on the device it shows while Knobbler's
 // focus moves on (k4-bluhand setPin).
-var REPLY_CAPS = ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY bPin';
+// 'cAct' = /clipActive activates or deactivates a clip (k4-clipView).
+var REPLY_CAPS = ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY bPin cAct';
 var deviceVersion = '';
 var synRefreshTask = null;
 var ctx = null;

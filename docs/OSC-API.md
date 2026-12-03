@@ -962,6 +962,10 @@ Delete a clip: `[trackIdx, sceneIdx]`.
 
 Set the stop button for a clip slot: `[trackIdx, sceneIdx, val]`.
 
+#### /clipActive {JSON array}
+
+Activate (`1`) or deactivate (`0`) a clip: `[trackIdx, sceneIdx, val]`. Requires capability `cAct`.
+
 #### /clipStop {trackIdx}
 
 Stop all clips on the given track.
