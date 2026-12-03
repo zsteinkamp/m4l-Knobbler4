@@ -998,15 +998,15 @@ Capture and insert a new scene (equivalent to Live's "Capture and Insert Scene" 
 
 #### /clips/grid {JSON object}
 
-Full grid snapshot: `{ left, top, clips: rows }`. Each cell is `{s, n?, c?, hsb, ps?, hc?}` where `s` is the clip state, `n` is the clip name, `c` is the color, `hsb` is has_stop_button, `ps` is playing_status (group tracks only), and `hc` is has_child_clips (group tracks only).
+Full grid snapshot: `{ left, top, clips: rows }`. Each cell is `{s, n?, c?, hsb, m?, ps?, hc?}` where `s` is the clip state, `n` is the clip name, `c` is the color, `hsb` is has_stop_button, `m` is 1 when the clip is deactivated (omitted otherwise), `ps` is playing_status (group tracks only), and `hc` is has_child_clips (group tracks only).
 
 #### /clips/update {JSON array}
 
-Batched cell state updates: `[{t, sc, s, n?, c?, hsb, ps?, hc?}]`. Sent when individual cells change state.
+Batched cell state updates: `[{t, sc, s, n?, c?, hsb, m?, ps?, hc?}]`. Sent when individual cells change state.
 
 #### /clips/prefetch {JSON array}
 
-Background prefetch of clip slots **outside** the visible window, sent only to apps that advertise the `pre` capability. Whole cells at absolute coordinates, `[{t, sc, s, n?, c?, hsb, ps?, hc?}]` — the same cell shape as `/clips/grid` — which replace the cached cell outright. Usually arrives columnarized and chunked. Sent in full after connect/refresh and after a track-list or scene-count change, then only for cells that changed.
+Background prefetch of clip slots **outside** the visible window, sent only to apps that advertise the `pre` capability. Whole cells at absolute coordinates, `[{t, sc, s, n?, c?, hsb, m?, ps?, hc?}]` — the same cell shape as `/clips/grid` — which replace the cached cell outright. Usually arrives columnarized and chunked. Sent in full after connect/refresh and after a track-list or scene-count change, then only for cells that changed.
 
 #### /clips/dims {JSON object}
 

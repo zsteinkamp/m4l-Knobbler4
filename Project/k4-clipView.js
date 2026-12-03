@@ -649,10 +649,19 @@ function readCellState(col, row) {
         clipApi: null,
         clipColorApi: null,
         clipRecordingApi: null,
+        clipMutedApi: null,
         hasStopButtonApi: null,
         playingStatusApi: null,
         controlsOtherClipsApi: null,
-        cell: { state: clipState_1.CLIP_EMPTY, name: '', color: '', ps: 0, hc: 0, hsb: 0 },
+        cell: {
+            state: clipState_1.CLIP_EMPTY,
+            name: '',
+            color: '',
+            ps: 0,
+            hc: 0,
+            hsb: 0,
+            muted: 0,
+        },
     };
     obs.trackIdx = col;
     obs.sceneIdx = row;
@@ -675,12 +684,14 @@ function readCellInto(api, cell, sid, isGroup, row, playingSlot, firedSlot, arme
     }
     cell.name = '';
     cell.color = '';
+    cell.muted = 0;
     var recording = false;
     if (hasClip) {
         api.id = (0, utils_1.cleanArr)(api.get('clip'))[0];
         cell.name = (0, utils_1.dequote)(api.get('name').toString());
         cell.color = colorHex(api.get('color'));
         recording = !!parseInt(api.get('is_recording').toString());
+        cell.muted = parseInt(api.get('muted').toString()) ? 1 : 0;
     }
     cell.state = (0, clipState_1.clipCellState)(hasClip, recording, row, playingSlot, firedSlot, armed);
     return hasClip;
@@ -695,6 +706,8 @@ function cellEntry(entry, cell, isGroup) {
     if (cell.color)
         entry.c = cell.color;
     entry.hsb = cell.hsb;
+    if (cell.muted)
+        entry.m = 1;
     if (isGroup) {
         entry.ps = cell.ps;
         entry.hc = cell.hc;
@@ -704,6 +717,13 @@ function cellEntry(entry, cell, isGroup) {
 // (Re-)arm a cell's observers — called lazily in batches. Re-points a pooled
 // cell's observers or creates fresh ones (ensureObs); enables group/clip
 // observers for this cell or disables (not tears down) the ones it doesn't need.
+//
+// Each observer is stored BEFORE its property is set. Setting the property
+// reports the current value, and that report is what catches a change made
+// between readCellState and here (cells attach in later batches). Subscribing
+// while creating lost it, because the callbacks ignore anything that arrives
+// before obs.*Api is assigned. Group slots showed it: their observers are the
+// ones a pooled struct often lacks, so a group slot could stay empty for good.
 function attachCellObservers(obs) {
     var sid = slotId(obs.trackIdx, obs.sceneIdx);
     // has_stop_button
@@ -716,7 +736,8 @@ function attachCellObservers(obs) {
         obs.cell.hsb = newHsb;
         if (isVisible(obs.trackIdx, obs.sceneIdx))
             queueFullUpdate(obs);
-    }, 'has_stop_button');
+    }, '');
+    obs.hasStopButtonApi.property = 'has_stop_button';
     // Group track: playing_status and controls_other_clips (disabled for others)
     if (trackIsGroup[obs.trackIdx]) {
         obs.playingStatusApi = (0, liveApi_1.ensureObs)(obs.playingStatusApi, sid, function (args) {
@@ -728,7 +749,8 @@ function attachCellObservers(obs) {
             obs.cell.ps = newPs;
             if (isVisible(obs.trackIdx, obs.sceneIdx))
                 queueFullUpdate(obs);
-        }, 'playing_status');
+        }, '');
+        obs.playingStatusApi.property = 'playing_status';
         obs.controlsOtherClipsApi = (0, liveApi_1.ensureObs)(obs.controlsOtherClipsApi, sid, function (args) {
             if (!obs.controlsOtherClipsApi || args[0] !== 'controls_other_clips')
                 return;
@@ -738,7 +760,8 @@ function attachCellObservers(obs) {
             obs.cell.hc = newHc;
             if (isVisible(obs.trackIdx, obs.sceneIdx))
                 queueFullUpdate(obs);
-        }, 'controls_other_clips');
+        }, '');
+        obs.controlsOtherClipsApi.property = 'controls_other_clips';
     }
     else {
         (0, liveApi_1.disableObs)(obs.playingStatusApi);
@@ -759,6 +782,7 @@ function attachCellObservers(obs) {
             disableClipObservers(obs);
             obs.cell.name = '';
             obs.cell.color = '';
+            obs.cell.muted = 0;
         }
         var newState = deriveCellState(newHasClip, obs.trackIdx, obs.sceneIdx);
         var oldState = obs.cell.state;
@@ -766,7 +790,8 @@ function attachCellObservers(obs) {
         if (newState !== oldState && isVisible(obs.trackIdx, obs.sceneIdx)) {
             queueFullUpdate(obs);
         }
-    }, 'has_clip');
+    }, '');
+    obs.hasClipApi.property = 'has_clip';
     // Clip sub-observers: arm for this cell's clip, or disable if no clip.
     if (obs.hasClip)
         setupClipObserver(obs);
@@ -779,6 +804,7 @@ function disableClipObservers(obs) {
     (0, liveApi_1.disableObs)(obs.clipApi);
     (0, liveApi_1.disableObs)(obs.clipColorApi);
     (0, liveApi_1.disableObs)(obs.clipRecordingApi);
+    (0, liveApi_1.disableObs)(obs.clipMutedApi);
 }
 // Park a cell: unsubscribe every observer (keeps objects for re-pointing).
 function parkCell(obs) {
@@ -816,6 +842,7 @@ function setupClipObserver(obs) {
     cellInitApi.id = clipId;
     obs.cell.name = (0, utils_1.dequote)(cellInitApi.get('name').toString());
     obs.cell.color = colorHex(cellInitApi.get('color'));
+    obs.cell.muted = parseInt(cellInitApi.get('muted').toString()) ? 1 : 0;
     if (parseInt(cellInitApi.get('is_recording').toString())) {
         obs.cell.state = clipState_1.CLIP_RECORDING;
     }
@@ -873,6 +900,16 @@ function setupClipObserver(obs) {
         obs.clipColorApi.id = clipId;
         obs.clipColorApi.property = 'color';
     }
+    obs.clipMutedApi = (0, liveApi_1.ensureObs)(obs.clipMutedApi, clipId, function (args) {
+        if (!obs.clipMutedApi || args[0] !== 'muted')
+            return;
+        var newMuted = parseInt(args[1]) ? 1 : 0;
+        if (newMuted === obs.cell.muted)
+            return;
+        obs.cell.muted = newMuted;
+        if (isVisible(obs.trackIdx, obs.sceneIdx))
+            queueFullUpdate(obs);
+    }, 'muted');
 }
 function teardownClipObserver(obs) {
     if (obs.clipApi) {
@@ -886,6 +923,10 @@ function teardownClipObserver(obs) {
     if (obs.clipRecordingApi) {
         (0, liveApi_1.detach)(obs.clipRecordingApi);
         obs.clipRecordingApi = null;
+    }
+    if (obs.clipMutedApi) {
+        (0, liveApi_1.detach)(obs.clipMutedApi);
+        obs.clipMutedApi = null;
     }
 }
 // ---------------------------------------------------------------------------
@@ -1328,7 +1369,9 @@ function cellSig(trackId, cell, isGroup) {
         sep +
         cell.color +
         sep +
-        cell.hsb;
+        cell.hsb +
+        sep +
+        cell.muted;
     if (isGroup)
         sig += sep + cell.ps + sep + cell.hc;
     return sig;
@@ -1343,6 +1386,7 @@ var pfCell = {
     ps: 0,
     hc: 0,
     hsb: 0,
+    muted: 0,
 };
 var prefetch = (0, sweep_1.createSweep)({
     begin: prefetchBegin,
