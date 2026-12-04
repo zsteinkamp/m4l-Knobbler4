@@ -1788,6 +1788,7 @@ Redux2:
     - Quantizer Shape
     - DC Shift
     - Pre-Filter On
+    - Post-Filter On
     - Post-Filter
     - Dry/Wet
 
