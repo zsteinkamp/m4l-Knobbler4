@@ -1,7 +1,41 @@
 {
-  "generated": "2026-11-29T03:31:45.012Z",
+  "generated": "2026-12-04T11:35:26.963Z",
   "repo": "zsteinkamp/m4l-Knobbler4",
   "appReleases": [
+    {
+      "side": "app",
+      "version": "2026.12.3",
+      "date": "2026-12-03",
+      "approx": false,
+      "title": "Activate and deactivate clips",
+      "notes": [
+        {
+          "text": "Activate or deactivate a clip: hold it on the Clips or Split page and tap Deactivate Clip. Deactivated clips now show gray with a stop square, as they do in Live. Requires Knobbler4 device v81 or newer",
+          "tag": null
+        },
+        {
+          "text": "New Knobbler newsletter: new features as they happen, plus tips and workflows. Sign up with just your email address, under Newsletter in Setup",
+          "tag": null
+        },
+        {
+          "text": "Dialogs for renaming clips, scenes, tracks and devices no longer jump up the screen as the keyboard opens",
+          "tag": null
+        }
+      ]
+    },
+    {
+      "side": "app",
+      "version": "2026.11.30",
+      "date": "2026-11-30",
+      "approx": false,
+      "title": "Purchase restore fix",
+      "notes": [
+        {
+          "text": "Clearer steps for getting your access back if you already bought Knobbler and are asked to purchase it again",
+          "tag": null
+        }
+      ]
+    },
     {
       "side": "app",
       "version": "2026.11.28",
@@ -1125,12 +1159,28 @@
   "deviceReleases": [
     {
       "side": "device",
+      "version": "v81",
+      "date": "2026-12-04",
+      "approx": false,
+      "title": "Activate and deactivate clips",
+      "notes": [
+        "Activate or deactivate clips from the app!",
+        "- Hold a clip on the Clips or Split page and tap **Deactivate Clip**. Deactivated clips show gray with a stop square, as they do in Live. Needs Knobbler app 2026.12.3 or newer.",
+        "- Bluhand now includes **Post-Filter On** for Redux.",
+        "**Fixes**",
+        "- A group track's clip slot could stay empty in the app, for example after duplicating a scene."
+      ],
+      "images": [],
+      "videos": []
+    },
+    {
+      "side": "device",
       "version": "v80",
       "date": "2026-11-29",
       "approx": false,
       "title": "Bluhand header fix",
       "notes": [
-        "### Fixes",
+        "**Fixes**",
         "- The Bluhand page's track name and color no longer change when you group tracks in Live. They now always show the track that the selected device is on."
       ],
       "images": [
@@ -1145,9 +1195,10 @@
       "approx": false,
       "title": "Solo fix, Live 13: Rack Macros as Buttons",
       "notes": [
-        "### Fixes",
-        "- The sidebar mixer strip's **Solo** button now lights up when you solo in Live. - Soloing from the app no longer greys out the whole sidebar strip. The full fix needs Knobbler app 2026.11.25 or newer.",
-        "### New Live 13 Feature",
+        "**Fixes**",
+        "- The sidebar mixer strip's **Solo** button now lights up when you solo in Live.",
+        "- Soloing from the app no longer greys out the whole sidebar strip. The full fix needs Knobbler app 2026.11.25 or newer.",
+        "**New Live 13 Feature**",
         "- In Live 13, rack macros with named values show as buttons!",
         "- In Live 13, a rack macro reports its mapped parameter's values, so a macro mapped to a filter type reads \"Low Pass\", \"High Pass\" and so on. Knobbler now shows such a macro as buttons, one per value, on Knobbler and Bluhand pages, just like the parameter itself. A macro set to **Show Macro As Button** in Live is a two-value toggle. Remap the macro in Live and the buttons follow on its next value change. Works with any recent Knobbler app."
       ],
@@ -1165,8 +1216,9 @@
       "title": "Bluhand Lock",
       "notes": [
         "Lock Bluhand to the device it shows!",
-        "- Tap the new **lock** button to the right of Bluhand's banks and variations. While it's locked, you can select other tracks and devices, in Live or in the app, and Bluhand stays on its device. Tap it again to follow the selection. Needs Knobbler app 2026.11.22 or newer. - If the locked device is deleted, Bluhand unlocks and follows the selection again.",
-        "### Fixes",
+        "- Tap the new **lock** button to the right of Bluhand's banks and variations. While it's locked, you can select other tracks and devices, in Live or in the app, and Bluhand stays on its device. Tap it again to follow the selection. Needs Knobbler app 2026.11.22 or newer.",
+        "- If the locked device is deleted, Bluhand unlocks and follows the selection again.",
+        "**Fixes**",
         "- Bluhand showed only a couple of parameters for Live's **Shaper**. Shaper's own banks point at parameters Live doesn't expose, so most slots were empty; Bluhand now lays out all of its parameters instead. Any other device whose banks do the same is fixed too."
       ],
       "images": [
@@ -1182,10 +1234,12 @@
       "title": "Bluhand Auto XY",
       "notes": [
         "Bluhand now makes XY pads on its own!",
-        "- Two neighboring parameters that belong together become one XY pad in the app. - Rename two rack macros with **X** and **Y** in their names (see logic and full word list below) and they join into a pad right away; rename them apart and they split. - Turn it off with **Auto XY Pads in Bluhand** under the app's **Settings → Device** (Knobbler app 2026.11.16 or newer). It's on by default and remembered per device.",
-        "### Which parameters pair up",
+        "- Two neighboring parameters that belong together become one XY pad in the app.",
+        "- Rename two rack macros with **X** and **Y** in their names (see logic and full word list below) and they join into a pad right away; rename them apart and they split.",
+        "- Turn it off with **Auto XY Pads in Bluhand** under the app's **Settings → Device** (Knobbler app 2026.11.16 or newer). It's on by default and remembered per device.",
+        "**Which parameters pair up**",
         "| Left parameter contains | Right parameter contains | |---|---| | **Freq**, **Frequency** or **Cutoff** | **Res**, **Reso**, **Resonance** or **Q** | | **X** | **Y** | | **Pan** | **Tilt** | | **Time** | **Feedback** |",
-        "### How to get a pad",
+        "**How to get a pad**",
         "1. **Put the two parameters side by side**, the left word first: \"Cutoff\" then \"Resonance\" pairs, but \"Resonance\" then \"Cutoff\" doesn't. 2. **Keep them on the same row.** Bluhand shows a bank as two rows of eight, and a pad never spans the break between them. Each parameter can belong to only one pad. 3. **Use whole words, in any case.** \"Filter Cutoff\" and \"LFO X\" match, but \"Xtra\" and \"Timer\" don't. A number stuck to a word stops it matching: \"Freq 2\" and \"Freq-2\" work, \"Freq2\" doesn't.",
         "For a rack, rename its macros: for example, name macros 1 and 2 **X** and **Y**, or **Cutoff** and **Reso**.",
         "Want another pairing? Email me and it can go in a future release. zack@steinkamp.us"
@@ -1203,7 +1257,10 @@
       "title": "Push 3 Standalone Auto-Discovery",
       "notes": [
         "Push 3 Standalone now shows up in the app automatically!",
-        "- The Push appears under **Available devices** in the app's Setup page, just like a computer. Tap it to connect; there's no address to type. - It advertises whatever **Device Port** you've set, and follows a change within about a second of the port settling. - It leaves the list when you remove Knobbler from the set or switch to a set without it. - Older devices still connect the manual way: tap **push.local** or **192.168.0.1** in the app's Push 3 Standalone card."
+        "- The Push appears under **Available devices** in the app's Setup page, just like a computer. Tap it to connect; there's no address to type.",
+        "- It advertises whatever **Device Port** you've set, and follows a change within about a second of the port settling.",
+        "- It leaves the list when you remove Knobbler from the set or switch to a set without it.",
+        "- Older devices still connect the manual way: tap **push.local** or **192.168.0.1** in the app's Push 3 Standalone card."
       ],
       "images": [
         "https://github.com/user-attachments/assets/492114b5-5951-4da4-a26c-e00be64c0f01"
@@ -1218,7 +1275,11 @@
       "title": "Live 13 Beta Fixes",
       "notes": [
         "Fixes for the Live 13 beta.",
-        "- Return tracks no longer log input-routing errors. Live 13 reports them as armable even though they have no input routing. - Bluhand now handles racks with more than 16 macros, which Live 13 allows (up to 32). Racks with an odd number of macros no longer throw an error either. - Macros set to \"Show Macro As Button\" in Live 13 now appear as buttons on the Bluhand page. A change made in Live shows up the next time the macro's value changes. - Live 13's new Mid/Side and Multiband racks work like any other rack. Their chains, macros and devices show up in navigation and on the Bluhand page. - Switching sets no longer logs errors about missing properties on the Song. Knobbler now checks that ids from the app still point at a track, device or chain, and the mixer waits for a valid track."
+        "- Return tracks no longer log input-routing errors. Live 13 reports them as armable even though they have no input routing.",
+        "- Bluhand now handles racks with more than 16 macros, which Live 13 allows (up to 32). Racks with an odd number of macros no longer throw an error either.",
+        "- Macros set to \"Show Macro As Button\" in Live 13 now appear as buttons on the Bluhand page. A change made in Live shows up the next time the macro's value changes.",
+        "- Live 13's new Mid/Side and Multiband racks work like any other rack. Their chains, macros and devices show up in navigation and on the Bluhand page.",
+        "- Switching sets no longer logs errors about missing properties on the Song. Knobbler now checks that ids from the app still point at a track, device or chain, and the mixer waits for a valid track."
       ],
       "images": [],
       "videos": []
@@ -1291,7 +1352,8 @@
         "The nav panel is no longer read-only. Long-press any row to **rename it, recolor it, reorder devices, or delete one** — tracks, devices and chains, without reaching for the computer. Live snaps colors to the nearest one in its own chooser, so you get the same color you'd have picked in Live. Requires the Knobbler app **2026.9.22** or later.",
         "Deleting is deliberately narrow: devices and racks only, never a track or a chain, and never the Knobbler device your app is talking through.",
         "**Fixes**",
-        "- Recoloring a track now updates its channel strip immediately, instead of holding the old color until you navigate away and back. - Jumping to, renaming or deleting a cue point no longer acts on the wrong cue after the cue list has changed.",
+        "- Recoloring a track now updates its channel strip immediately, instead of holding the old color until you navigate away and back.",
+        "- Jumping to, renaming or deleting a cue point no longer acts on the wrong cue after the cue list has changed.",
         "**Under the hood**, another round of the memory work from v66. Reconnecting the app used to throw away and rebuild a whole channel strip's worth of Live watchers every time, and browsing devices on the Bluhand page leaked a little on every device and bank change. Both now reuse what they already have, so long sessions on large sets hold their performance better."
       ],
       "images": [
@@ -1346,7 +1408,9 @@
       "title": "Recording Clip Feedback, Meters On by Default",
       "notes": [
         "This release improves feedback while recording Session clips:",
-        "- A recording clip now reports a **growing length**, streamed live as bars.beats.16ths, so you can watch it grow as you record. - Clips that are armed-and-waiting now show a distinct **pending-record** state, so it's clear what's about to capture versus what's already rolling. Requires app version 2026.6.17 ore newer to make use of this. - Level **meters now default on** for new device instances.",
+        "- A recording clip now reports a **growing length**, streamed live as bars.beats.16ths, so you can watch it grow as you record.",
+        "- Clips that are armed-and-waiting now show a distinct **pending-record** state, so it's clear what's about to capture versus what's already rolling. Requires app version 2026.6.17 ore newer to make use of this.",
+        "- Level **meters now default on** for new device instances.",
         "As always, the app and device negotiate capabilities and use only the features they have in common, so you can mix and match versions freely — update one side, or roll back to reopen an older set, and it just works."
       ],
       "images": [
@@ -1364,7 +1428,8 @@
       "notes": [
         "This release adds a live progress indicator to the Session clip grid. The phase pie and the pending-stop flash now stream in real time from the playing clip, so you can see exactly where each clip is in its loop right from your device. (Throttled and gated on transport playback to keep it light.)",
         "Other fixes in this release:",
-        "- Mixer meters no longer print a warning on MIDI tracks. - Documentation: consolidated the USB / link-local connection guide.",
+        "- Mixer meters no longer print a warning on MIDI tracks.",
+        "- Documentation: consolidated the USB / link-local connection guide.",
         "As always, you can mix and match app and device versions freely — they negotiate capabilities and only use what they have in common, so updating one side or rolling back to reopen an older set just works."
       ],
       "images": [
@@ -1549,7 +1614,9 @@
         "This new version is a YAML file that is read by a preprocessor who outputs Javascript with the same interface as the original monstrosity.",
         "This version also adds a dozen devices to the list of custom device-banks in the YAML files. I hand-tuned them, but if you have ideas for better organization then please let me know or open a pull request on `src/deviceBanks.yaml`.",
         "Thanks again Niels! 🫶",
-        "This update contains two .amxd files. - Knobbler4-v56.amxd -- The update you should use in your Live Sets. - Knobbler4-Push3Standalone-v56.amxd - An experimental version to be used with the Push 3 Standalone.",
+        "This update contains two .amxd files.",
+        "- Knobbler4-v56.amxd -- The update you should use in your Live Sets.",
+        "- Knobbler4-Push3Standalone-v56.amxd - An experimental version to be used with the Push 3 Standalone.",
         "There is also a README.txt file with P3SA instructions and a plea :)"
       ],
       "images": [
@@ -2045,7 +2112,12 @@
       "approx": false,
       "title": "Detect control surfaces; stability",
       "notes": [
-        "* Detect control surfaces and show a warning if not present (required for Bluhand) * Overhaul refresh system to be snappier and not get lost * Fix bug in exclusive arm code that would try to arm un-armable tracks and generate a warning in the Max console * Add `control_surfaces.txt` file listing control surfaces that will enable Bluhand functionality * Added `Debug` switch to toggle OSC logging to the Max Window * Publishes device version in OSC (`/deviceVersion Knobbler-v23`) so that the iPad app can validate it is new enough"
+        "* Detect control surfaces and show a warning if not present (required for Bluhand)",
+        "* Overhaul refresh system to be snappier and not get lost",
+        "* Fix bug in exclusive arm code that would try to arm un-armable tracks and generate a warning in the Max console",
+        "* Add `control_surfaces.txt` file listing control surfaces that will enable Bluhand functionality",
+        "* Added `Debug` switch to toggle OSC logging to the Max Window",
+        "* Publishes device version in OSC (`/deviceVersion Knobbler-v23`) so that the iPad app can validate it is new enough"
       ],
       "images": [
         "https://github.com/user-attachments/assets/cf8ad420-92c3-4190-adff-f099062bc4e7"
@@ -2086,7 +2158,8 @@
       "approx": false,
       "title": "Device on/off; Performance Improvements",
       "notes": [
-        "* Provides support for device on/off to the native app * Performance improvments (caching parent colors and parameter name => parm id list index)",
+        "* Provides support for device on/off to the native app",
+        "* Performance improvments (caching parent colors and parameter name => parm id list index)",
         "Preview of unreleased iPad app:"
       ],
       "images": [
@@ -2102,7 +2175,8 @@
       "title": "Support for better dropdowns; Automation state",
       "notes": [
         "This is another release in support of the forthcoming native iPad app. The TouchOSC layout is unchanged from v9. Hopefully the iPad app can exit testing this week and go into the App Store :)",
-        "* Provides Track/Device data in a consistent format that has enough information so that the app can show a nice hierarchal display. * Shows automation state (red/grey circles) and parameter disabled state (green circle / grey slider)."
+        "* Provides Track/Device data in a consistent format that has enough information so that the app can show a nice hierarchal display.",
+        "* Shows automation state (red/grey circles) and parameter disabled state (green circle / grey slider)."
       ],
       "images": [
         "https://github.com/user-attachments/assets/bc13ef4f-44c0-4b88-88f7-47a5f348415a",
@@ -2132,7 +2206,10 @@
       "approx": false,
       "title": "Track/device browsing, tempo controls",
       "notes": [
-        "More native iPad app functionality: * Browse all tracks and devices in your set in the Bluhand page * Tempo controls (metronome, tap tempo, tempo input box) * Rack macro parameters limited to visible number in Bluhand -- no more useless sliders"
+        "More native iPad app functionality:",
+        "* Browse all tracks and devices in your set in the Bluhand page",
+        "* Tempo controls (metronome, tap tempo, tempo input box)",
+        "* Rack macro parameters limited to visible number in Bluhand -- no more useless sliders"
       ],
       "images": [
         "https://github.com/user-attachments/assets/31768293-fc57-4699-aa8d-6eb035e56926"
@@ -2176,7 +2253,12 @@
       "approx": false,
       "title": "Tabbed Interface, Bluhand banks improvements, Bugfixes",
       "notes": [
-        "* New more compact tabbed UI * Bluhand device presets now in the UI * Fix bug with shortcut buttons that could make re-opening a set assign the buttons incorrectly * Curated parameter banks for some stock Live devices (not done) * Use `live.banks` for Max for Live devices on Bluhand * Fix small bug in Bluhand that was emitting errors into the console"
+        "* New more compact tabbed UI",
+        "* Bluhand device presets now in the UI",
+        "* Fix bug with shortcut buttons that could make re-opening a set assign the buttons incorrectly",
+        "* Curated parameter banks for some stock Live devices (not done)",
+        "* Use `live.banks` for Max for Live devices on Bluhand",
+        "* Fix small bug in Bluhand that was emitting errors into the console"
       ],
       "images": [
         "https://github.com/user-attachments/assets/71b8e7d2-f600-41d2-8387-ef3f9ae0c5a6"
@@ -2311,8 +2393,13 @@
       "notes": [
         "Fine tuning of TouchOSC layout. Font size refinement, better alignment of header items.",
         "Walkthrough video: https://www.youtube.com/watch?v=1SvkGQ3_K8k",
-        "Bug Fixes: * Knobbler slider 25 was mislabeled 15 in the TouchOSC template. * In Bluhand, if a parameter value was purely numeric it would not show. * In Bluhand, if you were looking at bank > 1 and changed the device to a device with only one bank, the display would not be correct. Changed it so that it always starts at bank 1 when changing devices. * The Current Param Slider value was updating infrequently. Removed unnecessary slowdown code in its update routine.",
-        "Enhancements: * Added instructions for connecting between Mac and iPad via USB"
+        "Bug Fixes:",
+        "* Knobbler slider 25 was mislabeled 15 in the TouchOSC template.",
+        "* In Bluhand, if a parameter value was purely numeric it would not show.",
+        "* In Bluhand, if you were looking at bank > 1 and changed the device to a device with only one bank, the display would not be correct. Changed it so that it always starts at bank 1 when changing devices.",
+        "* The Current Param Slider value was updating infrequently. Removed unnecessary slowdown code in its update routine.",
+        "Enhancements:",
+        "* Added instructions for connecting between Mac and iPad via USB"
       ],
       "images": [
         "https://github.com/user-attachments/assets/c185f6d2-a105-4513-b5d7-dce18ead778a",

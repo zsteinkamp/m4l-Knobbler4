@@ -6,6 +6,16 @@
 
 These are the release notes for the Knobbler **app** on your iPad, iPhone or Android device. For the Max for Live **device** changelog, see the [GitHub releases](https://github.com/zsteinkamp/m4l-Knobbler4/releases). Notes marked _(iOS only)_ or _(Android only)_ apply to just that platform.
 
+### 2026.12.3 — December 3, 2026
+
+- Activate or deactivate a clip: hold it on the Clips or Split page and tap Deactivate Clip. Deactivated clips now show gray with a stop square, as they do in Live. Requires Knobbler4 device v81 or newer
+- New Knobbler newsletter: new features as they happen, plus tips and workflows. Sign up with just your email address, under Newsletter in Setup
+- Dialogs for renaming clips, scenes, tracks and devices no longer jump up the screen as the keyboard opens
+
+### 2026.11.30 — November 30, 2026
+
+- Clearer steps for getting your access back if you already bought Knobbler and are asked to purchase it again
+
 ### 2026.11.28 — November 28, 2026
 
 - Put a whole Bluhand XY pad on a Knobbler page: tap one of the pad’s parameter names to pick the pad, then tap a Knobbler slot. Both parameters land there side by side, already joined into a pad. Tap the name again to pick just that parameter, and a third time to cancel
