@@ -19,6 +19,8 @@
 //   /rack/numSends      number of return chains (Drum Racks only)
 //   /rack/returnColors  ['#rrggbb', ...] for the send sliders
 //   /rack/N/vol, volStr, pan, mute, mutedViaSolo, solo, sendK
+//   /rack/N/volLock, panLock, sendKLock   1 while a macro controls it (Live
+//                       greys it out with a green dot and refuses changes)
 //   /rack/hasSel        1 if the rack has a Chain Select (Drum Racks don't)
 //   /rack/sel, selStr   Chain Select, normalized 0..1
 // app -> device: /rack/view, /rack/sel, /rack/selDefault and the
@@ -56,6 +58,11 @@ type Strip = {
   name: LiveAPI
   color: LiveAPI
   sends: LiveAPI[]
+  // `state` observers, one per control above: a macro mapping changes the
+  // parameter's is_enabled (not observable) along with its state.
+  volState: LiveAPI
+  panState: LiveAPI
+  sendStates: LiveAPI[]
   // Echo suppression after an app write, per control ('vol', 'pan', 'send3').
   pausedUntil: Record<string, number>
 }
@@ -119,6 +126,11 @@ function scheduleList() {
 
 // --- Strip observers -------------------------------------------------------
 
+function lockOf(paramId: number): number {
+  if (!paramId) return 0
+  return parseInt(reader(paramId).get('is_enabled') as any) ? 0 : 1
+}
+
 function strValue(paramId: number, v: number): string {
   if (!paramId) return ''
   const s = reader(paramId).call('str_for_value', fixFloat(v)) as any
@@ -144,6 +156,9 @@ function makeStrip(idx: number): Strip {
     name: null,
     color: null,
     sends: [],
+    volState: null,
+    panState: null,
+    sendStates: [],
     pausedUntil: {},
   }
   strip.vol = obsById(0, function (args: any) {
@@ -152,6 +167,14 @@ function makeStrip(idx: number): Strip {
     const v = parseFloat(a[1]) || 0
     osc(prefix(strip) + '/vol', v)
     osc(prefix(strip) + '/volStr', strValue(strip.volId, v))
+  })
+  strip.volState = obsById(0, function (args: any) {
+    if (arrayfromargs(args)[0] !== 'state') return
+    osc(prefix(strip) + '/volLock', lockOf(strip.volId))
+  })
+  strip.panState = obsById(0, function (args: any) {
+    if (arrayfromargs(args)[0] !== 'state') return
+    osc(prefix(strip) + '/panLock', lockOf(strip.panId))
   })
   strip.pan = obsById(0, function (args: any) {
     const a = arrayfromargs(args)
@@ -195,6 +218,12 @@ function ensureSendObs(strip: Strip, k: number): LiveAPI {
       osc(prefix(strip) + '/send' + (k + 1), parseFloat(a[1]) || 0)
     })
   }
+  if (!strip.sendStates[k]) {
+    strip.sendStates[k] = obsById(0, function (args: any) {
+      if (arrayfromargs(args)[0] !== 'state') return
+      osc(prefix(strip) + '/send' + (k + 1) + 'Lock', lockOf(strip.sendIds[k]))
+    })
+  }
   return strip.sends[k]
 }
 
@@ -205,12 +234,17 @@ function parkStrip(strip: Strip) {
   strip.sendIds = []
   disableObs(strip.vol)
   disableObs(strip.pan)
+  disableObs(strip.volState)
+  disableObs(strip.panState)
   disableObs(strip.mute)
   disableObs(strip.mutedViaSolo)
   disableObs(strip.solo)
   disableObs(strip.name)
   disableObs(strip.color)
-  for (let k = 0; k < strip.sends.length; k++) disableObs(strip.sends[k])
+  for (let k = 0; k < strip.sends.length; k++) {
+    disableObs(strip.sends[k])
+    disableObs(strip.sendStates[k])
+  }
 }
 
 function pointStrip(strip: Strip, chainId: number, numSends: number) {
@@ -229,20 +263,37 @@ function pointStrip(strip: Strip, chainId: number, numSends: number) {
   // Each re-point fires the callback with the new chain's current value, which
   // is what pushes the strip to the app. A missing control (MIDI-effect chains
   // have no volume) is parked and reported as no output.
-  if (strip.volId) reArm(strip.vol, strip.volId, 'value')
-  else disableObs(strip.vol)
-  if (strip.panId) reArm(strip.pan, strip.panId, 'value')
-  else disableObs(strip.pan)
+  // The state observers' re-point fire is what sends each lock.
+  if (strip.volId) {
+    reArm(strip.vol, strip.volId, 'value')
+    reArm(strip.volState, strip.volId, 'state')
+  } else {
+    disableObs(strip.vol)
+    disableObs(strip.volState)
+    osc(prefix(strip) + '/volLock', 0)
+  }
+  if (strip.panId) {
+    reArm(strip.pan, strip.panId, 'value')
+    reArm(strip.panState, strip.panId, 'state')
+  } else {
+    disableObs(strip.pan)
+    disableObs(strip.panState)
+    osc(prefix(strip) + '/panLock', 0)
+  }
   reArm(strip.mute, chainId, 'mute')
   reArm(strip.mutedViaSolo, chainId, 'muted_via_solo')
   reArm(strip.solo, chainId, 'solo')
   reArm(strip.name, chainId, 'name')
   reArm(strip.color, chainId, 'color')
   for (let k = 0; k < strip.sends.length; k++) {
-    if (k >= strip.sendIds.length) disableObs(strip.sends[k])
+    if (k >= strip.sendIds.length) {
+      disableObs(strip.sends[k])
+      disableObs(strip.sendStates[k])
+    }
   }
   for (let k = 0; k < strip.sendIds.length; k++) {
     reArm(ensureSendObs(strip, k), strip.sendIds[k], 'value')
+    reArm(strip.sendStates[k], strip.sendIds[k], 'state')
   }
 }
 

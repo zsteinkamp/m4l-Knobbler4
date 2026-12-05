@@ -20,6 +20,8 @@
 //   /rack/numSends      number of return chains (Drum Racks only)
 //   /rack/returnColors  ['#rrggbb', ...] for the send sliders
 //   /rack/N/vol, volStr, pan, mute, mutedViaSolo, solo, sendK
+//   /rack/N/volLock, panLock, sendKLock   1 while a macro controls it (Live
+//                       greys it out with a green dot and refuses changes)
 //   /rack/hasSel        1 if the rack has a Chain Select (Drum Racks don't)
 //   /rack/sel, selStr   Chain Select, normalized 0..1
 // app -> device: /rack/view, /rack/sel, /rack/selDefault and the
@@ -87,6 +89,11 @@ function scheduleList() {
     listTask.schedule(50);
 }
 // --- Strip observers -------------------------------------------------------
+function lockOf(paramId) {
+    if (!paramId)
+        return 0;
+    return parseInt(reader(paramId).get('is_enabled')) ? 0 : 1;
+}
 function strValue(paramId, v) {
     if (!paramId)
         return '';
@@ -111,6 +118,9 @@ function makeStrip(idx) {
         name: null,
         color: null,
         sends: [],
+        volState: null,
+        panState: null,
+        sendStates: [],
         pausedUntil: {},
     };
     strip.vol = (0, liveApi_1.obsById)(0, function (args) {
@@ -120,6 +130,16 @@ function makeStrip(idx) {
         var v = parseFloat(a[1]) || 0;
         (0, utils_1.osc)(prefix(strip) + '/vol', v);
         (0, utils_1.osc)(prefix(strip) + '/volStr', strValue(strip.volId, v));
+    });
+    strip.volState = (0, liveApi_1.obsById)(0, function (args) {
+        if (arrayfromargs(args)[0] !== 'state')
+            return;
+        (0, utils_1.osc)(prefix(strip) + '/volLock', lockOf(strip.volId));
+    });
+    strip.panState = (0, liveApi_1.obsById)(0, function (args) {
+        if (arrayfromargs(args)[0] !== 'state')
+            return;
+        (0, utils_1.osc)(prefix(strip) + '/panLock', lockOf(strip.panId));
     });
     strip.pan = (0, liveApi_1.obsById)(0, function (args) {
         var a = arrayfromargs(args);
@@ -168,6 +188,13 @@ function ensureSendObs(strip, k) {
             (0, utils_1.osc)(prefix(strip) + '/send' + (k + 1), parseFloat(a[1]) || 0);
         });
     }
+    if (!strip.sendStates[k]) {
+        strip.sendStates[k] = (0, liveApi_1.obsById)(0, function (args) {
+            if (arrayfromargs(args)[0] !== 'state')
+                return;
+            (0, utils_1.osc)(prefix(strip) + '/send' + (k + 1) + 'Lock', lockOf(strip.sendIds[k]));
+        });
+    }
     return strip.sends[k];
 }
 function parkStrip(strip) {
@@ -177,13 +204,17 @@ function parkStrip(strip) {
     strip.sendIds = [];
     (0, liveApi_1.disableObs)(strip.vol);
     (0, liveApi_1.disableObs)(strip.pan);
+    (0, liveApi_1.disableObs)(strip.volState);
+    (0, liveApi_1.disableObs)(strip.panState);
     (0, liveApi_1.disableObs)(strip.mute);
     (0, liveApi_1.disableObs)(strip.mutedViaSolo);
     (0, liveApi_1.disableObs)(strip.solo);
     (0, liveApi_1.disableObs)(strip.name);
     (0, liveApi_1.disableObs)(strip.color);
-    for (var k = 0; k < strip.sends.length; k++)
+    for (var k = 0; k < strip.sends.length; k++) {
         (0, liveApi_1.disableObs)(strip.sends[k]);
+        (0, liveApi_1.disableObs)(strip.sendStates[k]);
+    }
 }
 function pointStrip(strip, chainId, numSends) {
     var api = reader(chainId);
@@ -201,25 +232,39 @@ function pointStrip(strip, chainId, numSends) {
     // Each re-point fires the callback with the new chain's current value, which
     // is what pushes the strip to the app. A missing control (MIDI-effect chains
     // have no volume) is parked and reported as no output.
-    if (strip.volId)
+    // The state observers' re-point fire is what sends each lock.
+    if (strip.volId) {
         (0, liveApi_1.reArm)(strip.vol, strip.volId, 'value');
-    else
+        (0, liveApi_1.reArm)(strip.volState, strip.volId, 'state');
+    }
+    else {
         (0, liveApi_1.disableObs)(strip.vol);
-    if (strip.panId)
+        (0, liveApi_1.disableObs)(strip.volState);
+        (0, utils_1.osc)(prefix(strip) + '/volLock', 0);
+    }
+    if (strip.panId) {
         (0, liveApi_1.reArm)(strip.pan, strip.panId, 'value');
-    else
+        (0, liveApi_1.reArm)(strip.panState, strip.panId, 'state');
+    }
+    else {
         (0, liveApi_1.disableObs)(strip.pan);
+        (0, liveApi_1.disableObs)(strip.panState);
+        (0, utils_1.osc)(prefix(strip) + '/panLock', 0);
+    }
     (0, liveApi_1.reArm)(strip.mute, chainId, 'mute');
     (0, liveApi_1.reArm)(strip.mutedViaSolo, chainId, 'muted_via_solo');
     (0, liveApi_1.reArm)(strip.solo, chainId, 'solo');
     (0, liveApi_1.reArm)(strip.name, chainId, 'name');
     (0, liveApi_1.reArm)(strip.color, chainId, 'color');
     for (var k = 0; k < strip.sends.length; k++) {
-        if (k >= strip.sendIds.length)
+        if (k >= strip.sendIds.length) {
             (0, liveApi_1.disableObs)(strip.sends[k]);
+            (0, liveApi_1.disableObs)(strip.sendStates[k]);
+        }
     }
     for (var k = 0; k < strip.sendIds.length; k++) {
         (0, liveApi_1.reArm)(ensureSendObs(strip, k), strip.sendIds[k], 'value');
+        (0, liveApi_1.reArm)(strip.sendStates[k], strip.sendIds[k], 'state');
     }
 }
 // --- Chain list, Chain Select -----------------------------------------------

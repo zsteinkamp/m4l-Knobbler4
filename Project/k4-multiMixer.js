@@ -10,6 +10,12 @@ var mixerUtils_1 = require("./mixerUtils");
 var log = (0, utils_1.logFactory)(k4_config_1.default);
 // Orchestrator context (set in init) — used to reach the sidebar mixer.
 var ctx = null;
+// A parameter a macro (or a Max device) controls: Live greys it out with a
+// green dot and refuses direct changes. Only a rack chain's mixer can be
+// macro-mapped; a track's never is.
+function paramLocked(api) {
+    return parseInt(api.get('is_enabled').toString()) ? 0 : 1;
+}
 function isChainApi(api) {
     return /Chain$/.test(String(api.type));
 }
@@ -55,6 +61,8 @@ var MIXERVIEW_DEBOUNCE_MS = 40;
 var SA_VOL = [];
 var SA_VOLSTR = [];
 var SA_VOLAUTO = [];
+var SA_VOLLOCK = [];
+var SA_PANLOCK = [];
 var SA_PAN = [];
 var SA_PANSTR = [];
 var SA_MUTE = [];
@@ -74,6 +82,8 @@ for (var _i = 0; _i < MAX_STRIP_IDX; _i++) {
     SA_VOL[_i] = _p + 'vol';
     SA_VOLSTR[_i] = _p + 'volStr';
     SA_VOLAUTO[_i] = _p + 'volAuto';
+    SA_VOLLOCK[_i] = _p + 'volLock';
+    SA_PANLOCK[_i] = _p + 'panLock';
     SA_PAN[_i] = _p + 'pan';
     SA_PANSTR[_i] = _p + 'panStr';
     SA_MUTE[_i] = _p + 'mute';
@@ -313,6 +323,8 @@ function createStripObservers(trackId, stripIdx) {
         mixerApi: null,
         volApi: null,
         volAutoApi: null,
+        volStateApi: null,
+        panStateApi: null,
         panApi: null,
         sendApis: [],
         pause: {},
@@ -441,6 +453,20 @@ function createStripObservers(trackId, stripIdx) {
             (0, utils_1.osc)(SA_PANSTR[strip.stripIndex], str ? str.toString() : '');
         }
     }, 'value');
+    // Macro locks (chains only). Live reports a parameter's lock through
+    // is_enabled, which isn't observable; `state` is, and changes with it.
+    if (strip.isChain) {
+        strip.volStateApi = (0, liveApi_1.obsById)(volId, function (args) {
+            if (args[0] !== 'state' || !strip.initialized || !isVisible(strip))
+                return;
+            (0, utils_1.osc)(SA_VOLLOCK[strip.stripIndex], paramLocked(strip.volApi));
+        }, 'state');
+        strip.panStateApi = (0, liveApi_1.obsById)(panId, function (args) {
+            if (args[0] !== 'state' || !strip.initialized || !isVisible(strip))
+                return;
+            (0, utils_1.osc)(SA_PANLOCK[strip.stripIndex], paramLocked(strip.panApi));
+        }, 'state');
+    }
     // Send observers
     var numSends = Math.min(sendIds.length, consts_1.MAX_SENDS);
     var _loop_1 = function (i) {
@@ -487,6 +513,10 @@ function repointStrip(strip, trackId, stripIdx, mixerId, volId, panId, sendIds) 
     }
     (0, liveApi_1.reArm)(strip.volApi, volId, 'value');
     (0, liveApi_1.reArm)(strip.volAutoApi, volId, 'automation_state');
+    if (strip.volStateApi)
+        (0, liveApi_1.reArm)(strip.volStateApi, volId, 'state');
+    if (strip.panStateApi)
+        (0, liveApi_1.reArm)(strip.panStateApi, panId, 'state');
     (0, liveApi_1.reArm)(strip.panApi, panId, 'value');
     for (var i = 0; i < strip.sendApis.length; i++) {
         (0, liveApi_1.reArm)(strip.sendApis[i], sendIds[i], 'value');
@@ -558,6 +588,10 @@ function parkStrip(strip) {
         strip.volApi.property = '';
     if (strip.volAutoApi)
         strip.volAutoApi.property = '';
+    if (strip.volStateApi)
+        strip.volStateApi.property = '';
+    if (strip.panStateApi)
+        strip.panStateApi.property = '';
     if (strip.panApi)
         strip.panApi.property = '';
     for (var i = 0; i < strip.sendApis.length; i++)
@@ -582,6 +616,8 @@ function teardownStripObservers(strip) {
     (0, liveApi_1.detach)(strip.mixerApi);
     (0, liveApi_1.detach)(strip.volApi);
     (0, liveApi_1.detach)(strip.volAutoApi);
+    (0, liveApi_1.detach)(strip.volStateApi);
+    (0, liveApi_1.detach)(strip.panStateApi);
     (0, liveApi_1.detach)(strip.panApi);
     for (var i = 0; i < strip.sendApis.length; i++) {
         (0, liveApi_1.detach)(strip.sendApis[i]);
@@ -634,6 +670,8 @@ function sendStripState(n, strip) {
     (0, utils_1.osc)(SA_ARM[n], st.ra);
     (0, utils_1.osc)(SA_INPUT[n], st.ie);
     (0, utils_1.osc)(SA_HASOUTPUT[n], st.ho);
+    (0, utils_1.osc)(SA_VOLLOCK[n], st.vl);
+    (0, utils_1.osc)(SA_PANLOCK[n], st.pl);
     if (st.xa !== undefined) {
         (0, utils_1.osc)(SA_XFADEA[n], st.xa);
         (0, utils_1.osc)(SA_XFADEB[n], st.xb);
@@ -661,6 +699,10 @@ function readStripState(strip) {
         // it's only meaningful on a track that can be armed.
         ie: strip.canBeArmed && (0, mixerUtils_1.getRecordStatus)(strip.trackApi).inputEnabled ? 1 : 0,
         ho: strip.hasOutput ? 1 : 0,
+        // Sent for every strip, 0 for a track, so an index that showed a locked
+        // chain doesn't leave the lock behind in the app's cache.
+        vl: strip.isChain ? paramLocked(strip.volApi) : 0,
+        pl: strip.isChain ? paramLocked(strip.panApi) : 0,
         s: [],
     };
     if (!strip.isMain && !strip.isChain) {
@@ -711,6 +753,8 @@ function bindCold(stripIdx) {
             mixerApi: plainApi(),
             volApi: plainApi(),
             volAutoApi: null,
+            volStateApi: null,
+            panStateApi: null,
             panApi: plainApi(),
             sendApis: [],
             pause: {},

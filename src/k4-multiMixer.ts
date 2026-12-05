@@ -72,6 +72,9 @@ type StripObservers = {
   mixerApi: LiveAPI
   volApi: LiveAPI
   volAutoApi: LiveAPI
+  // Chains only: volume/pan `state`, to notice a macro taking them over.
+  volStateApi: LiveAPI
+  panStateApi: LiveAPI
   panApi: LiveAPI
   sendApis: LiveAPI[]
   pause: Record<string, PauseState>
@@ -84,6 +87,13 @@ type StripObservers = {
   // its sends go to the rack's return chains, so the mixer gives it none.
   isChain: boolean
   initialized: boolean
+}
+
+// A parameter a macro (or a Max device) controls: Live greys it out with a
+// green dot and refuses direct changes. Only a rack chain's mixer can be
+// macro-mapped; a track's never is.
+function paramLocked(api: LiveAPI): number {
+  return parseInt(api.get('is_enabled').toString()) ? 0 : 1
 }
 
 function isChainApi(api: LiveAPI): boolean {
@@ -136,6 +146,8 @@ const MIXERVIEW_DEBOUNCE_MS = 40
 const SA_VOL: string[] = []
 const SA_VOLSTR: string[] = []
 const SA_VOLAUTO: string[] = []
+const SA_VOLLOCK: string[] = []
+const SA_PANLOCK: string[] = []
 const SA_PAN: string[] = []
 const SA_PANSTR: string[] = []
 const SA_MUTE: string[] = []
@@ -155,6 +167,8 @@ for (let _i = 0; _i < MAX_STRIP_IDX; _i++) {
   SA_VOL[_i] = _p + 'vol'
   SA_VOLSTR[_i] = _p + 'volStr'
   SA_VOLAUTO[_i] = _p + 'volAuto'
+  SA_VOLLOCK[_i] = _p + 'volLock'
+  SA_PANLOCK[_i] = _p + 'panLock'
   SA_PAN[_i] = _p + 'pan'
   SA_PANSTR[_i] = _p + 'panStr'
   SA_MUTE[_i] = _p + 'mute'
@@ -421,6 +435,8 @@ function createStripObservers(
     mixerApi: null,
     volApi: null,
     volAutoApi: null,
+    volStateApi: null,
+    panStateApi: null,
     panApi: null,
     sendApis: [],
     pause: {},
@@ -602,6 +618,29 @@ function createStripObservers(
     'value'
   )
 
+  // Macro locks (chains only). Live reports a parameter's lock through
+  // is_enabled, which isn't observable; `state` is, and changes with it.
+  if (strip.isChain) {
+    strip.volStateApi = obsById(
+      volId,
+      function (args: any[]) {
+        if (args[0] !== 'state' || !strip.initialized || !isVisible(strip))
+          return
+        osc(SA_VOLLOCK[strip.stripIndex], paramLocked(strip.volApi))
+      },
+      'state'
+    )
+    strip.panStateApi = obsById(
+      panId,
+      function (args: any[]) {
+        if (args[0] !== 'state' || !strip.initialized || !isVisible(strip))
+          return
+        osc(SA_PANLOCK[strip.stripIndex], paramLocked(strip.panApi))
+      },
+      'state'
+    )
+  }
+
   // Send observers
   const numSends = Math.min(sendIds.length, MAX_SENDS)
   for (let i = 0; i < numSends; i++) {
@@ -656,6 +695,8 @@ function repointStrip(
   }
   reArm(strip.volApi, volId, 'value')
   reArm(strip.volAutoApi, volId, 'automation_state')
+  if (strip.volStateApi) reArm(strip.volStateApi, volId, 'state')
+  if (strip.panStateApi) reArm(strip.panStateApi, panId, 'state')
   reArm(strip.panApi, panId, 'value')
   for (let i = 0; i < strip.sendApis.length; i++) {
     reArm(strip.sendApis[i], sendIds[i], 'value')
@@ -729,6 +770,8 @@ function parkStrip(strip: StripObservers) {
   if (strip.mixerApi) strip.mixerApi.property = ''
   if (strip.volApi) strip.volApi.property = ''
   if (strip.volAutoApi) strip.volAutoApi.property = ''
+  if (strip.volStateApi) strip.volStateApi.property = ''
+  if (strip.panStateApi) strip.panStateApi.property = ''
   if (strip.panApi) strip.panApi.property = ''
   for (let i = 0; i < strip.sendApis.length; i++)
     strip.sendApis[i].property = ''
@@ -753,6 +796,8 @@ function teardownStripObservers(strip: StripObservers) {
   detach(strip.mixerApi)
   detach(strip.volApi)
   detach(strip.volAutoApi)
+  detach(strip.volStateApi)
+  detach(strip.panStateApi)
   detach(strip.panApi)
   for (let i = 0; i < strip.sendApis.length; i++) {
     detach(strip.sendApis[i])
@@ -810,6 +855,8 @@ function sendStripState(n: number, strip: StripObservers) {
   osc(SA_ARM[n], st.ra)
   osc(SA_INPUT[n], st.ie)
   osc(SA_HASOUTPUT[n], st.ho)
+  osc(SA_VOLLOCK[n], st.vl)
+  osc(SA_PANLOCK[n], st.pl)
   if (st.xa !== undefined) {
     osc(SA_XFADEA[n], st.xa)
     osc(SA_XFADEB[n], st.xb)
@@ -835,6 +882,8 @@ type StripState = {
   ra: number // recordArm
   ie: number // inputEnabled
   ho: number // hasOutput
+  vl: number // volLock: a macro controls the volume (chains only)
+  pl: number // panLock
   xa?: number // xFadeA (not on master)
   xb?: number // xFadeB (not on master)
   s: number[] // sends
@@ -860,6 +909,10 @@ function readStripState(strip: StripObservers): StripState {
     ie:
       strip.canBeArmed && getRecordStatus(strip.trackApi).inputEnabled ? 1 : 0,
     ho: strip.hasOutput ? 1 : 0,
+    // Sent for every strip, 0 for a track, so an index that showed a locked
+    // chain doesn't leave the lock behind in the app's cache.
+    vl: strip.isChain ? paramLocked(strip.volApi) : 0,
+    pl: strip.isChain ? paramLocked(strip.panApi) : 0,
     s: [],
   }
   if (!strip.isMain && !strip.isChain) {
@@ -913,6 +966,8 @@ function bindCold(stripIdx: number): StripObservers {
       mixerApi: plainApi(),
       volApi: plainApi(),
       volAutoApi: null,
+      volStateApi: null,
+      panStateApi: null,
       panApi: plainApi(),
       sendApis: [],
       pause: {},
