@@ -10,6 +10,31 @@ var mixerUtils_1 = require("./mixerUtils");
 var log = (0, utils_1.logFactory)(k4_config_1.default);
 // Orchestrator context (set in init) — used to reach the sidebar mixer.
 var ctx = null;
+function isChainApi(api) {
+    return /Chain$/.test(String(api.type));
+}
+// A chain's solo is exclusive among its rack's chains (when Live's Exclusive
+// Solo is on), not among the set's tracks.
+function toggleChainSolo(chainApi) {
+    var chainId = parseInt(chainApi.id.toString());
+    var next = parseInt(chainApi.get('solo').toString()) ? 0 : 1;
+    if (next) {
+        scratchApi.path = 'live_set';
+        if (parseInt(scratchApi.get('exclusive_solo').toString()) === 1) {
+            scratchApi.id = chainId;
+            scratchApi.id = parseInt(scratchApi.get('canonical_parent')[1]);
+            var siblings = (0, utils_1.cleanArr)(scratchApi.get('chains')).concat((0, utils_1.cleanArr)(scratchApi.get('return_chains')));
+            for (var i = 0; i < siblings.length; i++) {
+                if (siblings[i] === chainId)
+                    continue;
+                scratchApi.id = siblings[i];
+                scratchApi.set('solo', 0);
+            }
+        }
+    }
+    chainApi.set('solo', next);
+    return next;
+}
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -264,7 +289,7 @@ function onDevicesChange(strip) {
     if (!isVisible(strip))
         return;
     (0, utils_1.osc)(SA_HASOUTPUT[strip.stripIndex], has ? 1 : 0);
-    if (metersEnabled && has) {
+    if (metersEnabled && has && !strip.isChain) {
         ensureMeterApis(strip);
         setMetersActive(strip, true);
     }
@@ -295,6 +320,7 @@ function createStripObservers(trackId, stripIdx) {
         canBeArmed: false,
         hasOutput: false,
         isMain: false,
+        isChain: false,
         initialized: false,
     };
     // Resolve the track + its mixer children by id up front (id-list reads don't
@@ -304,13 +330,16 @@ function createStripObservers(trackId, stripIdx) {
     scratchApi.id = trackId;
     var trackPath = scratchApi.unquotedpath;
     strip.isMain = trackPath.indexOf('master_track') > -1;
+    strip.isChain = isChainApi(scratchApi);
     strip.canBeArmed =
-        !strip.isMain && !!parseInt(scratchApi.get('can_be_armed').toString());
+        !strip.isMain &&
+            !strip.isChain &&
+            !!parseInt(scratchApi.get('can_be_armed').toString());
     var mixerId = (0, utils_1.cleanArr)(scratchApi.get('mixer_device'))[0];
     scratchApi.id = mixerId;
     var volId = (0, utils_1.cleanArr)(scratchApi.get('volume'))[0];
     var panId = (0, utils_1.cleanArr)(scratchApi.get('panning'))[0];
-    var sendIds = (0, utils_1.cleanArr)(scratchApi.get('sends'));
+    var sendIds = strip.isChain ? [] : (0, utils_1.cleanArr)(scratchApi.get('sends'));
     // Color API — separate observer for track color changes
     strip.colorApi = (0, liveApi_1.obsById)(trackId, function (args) {
         if (args[0] === 'color') {
@@ -379,7 +408,7 @@ function createStripObservers(trackId, stripIdx) {
             (0, utils_1.osc)(SA_XFADEB[strip.stripIndex], xVal === 2 ? 1 : 0);
         }
     });
-    if (!strip.isMain) {
+    if (!strip.isMain && !strip.isChain) {
         strip.mixerApi.property = 'crossfade_assign';
     }
     // Volume observer
@@ -453,8 +482,9 @@ function repointStrip(strip, trackId, stripIdx, mixerId, volId, panId, sendIds) 
     if (strip.armApi)
         (0, liveApi_1.reArm)(strip.armApi, trackId, 'arm');
     strip.mixerApi.id = mixerId;
-    if (!strip.isMain)
+    if (!strip.isMain && !strip.isChain) {
         strip.mixerApi.property = 'crossfade_assign';
+    }
     (0, liveApi_1.reArm)(strip.volApi, volId, 'value');
     (0, liveApi_1.reArm)(strip.volAutoApi, volId, 'automation_state');
     (0, liveApi_1.reArm)(strip.panApi, panId, 'value');
@@ -482,16 +512,18 @@ function takeAndRepoint(free, trackId, stripIdx) {
     scratchApi.id = trackId;
     var trackPath = scratchApi.unquotedpath;
     var isMain = trackPath.indexOf('master_track') > -1;
-    var canBeArmed = !isMain && !!parseInt(scratchApi.get('can_be_armed').toString());
+    var isChain = isChainApi(scratchApi);
+    var canBeArmed = !isMain && !isChain && !!parseInt(scratchApi.get('can_be_armed').toString());
     var mixerId = (0, utils_1.cleanArr)(scratchApi.get('mixer_device'))[0];
     scratchApi.id = mixerId;
     var volId = (0, utils_1.cleanArr)(scratchApi.get('volume'))[0];
     var panId = (0, utils_1.cleanArr)(scratchApi.get('panning'))[0];
-    var sendIds = (0, utils_1.cleanArr)(scratchApi.get('sends'));
+    var sendIds = isChain ? [] : (0, utils_1.cleanArr)(scratchApi.get('sends'));
     for (var k = 0; k < free.length; k++) {
         var s = free[k];
         if (s &&
             s.isMain === isMain &&
+            s.isChain === isChain &&
             s.canBeArmed === canBeArmed &&
             s.sendApis.length === sendIds.length) {
             free[k] = null;
@@ -631,7 +663,7 @@ function readStripState(strip) {
         ho: strip.hasOutput ? 1 : 0,
         s: [],
     };
-    if (!strip.isMain) {
+    if (!strip.isMain && !strip.isChain) {
         var _a = (0, mixerUtils_1.xfadeAB)(strip.mixerApi), aOn = _a[0], bOn = _a[1];
         st.xa = aOn;
         st.xb = bOn;
@@ -686,6 +718,7 @@ function bindCold(stripIdx) {
             canBeArmed: false,
             hasOutput: false,
             isMain: false,
+            isChain: false,
             initialized: true,
         };
     }
@@ -693,13 +726,16 @@ function bindCold(stripIdx) {
     cold.stripIndex = stripIdx;
     cold.trackApi.id = info.id;
     cold.isMain = info.type === consts_1.TYPE_MAIN;
+    cold.isChain = info.type === consts_1.TYPE_CHAIN;
     cold.canBeArmed =
-        !cold.isMain && !!parseInt(cold.trackApi.get('can_be_armed').toString());
+        !cold.isMain &&
+            !cold.isChain &&
+            !!parseInt(cold.trackApi.get('can_be_armed').toString());
     cold.hasOutput = readHasOutput(cold);
     cold.mixerApi.id = (0, utils_1.cleanArr)(cold.trackApi.get('mixer_device'))[0];
     cold.volApi.id = (0, utils_1.cleanArr)(cold.mixerApi.get('volume'))[0];
     cold.panApi.id = (0, utils_1.cleanArr)(cold.mixerApi.get('panning'))[0];
-    var sendIds = (0, utils_1.cleanArr)(cold.mixerApi.get('sends'));
+    var sendIds = cold.isChain ? [] : (0, utils_1.cleanArr)(cold.mixerApi.get('sends'));
     var numSends = Math.min(sendIds.length, consts_1.MAX_SENDS);
     while (coldSendPool.length < numSends)
         coldSendPool.push(plainApi());
@@ -787,7 +823,7 @@ function applyWindow() {
     if (metersEnabled) {
         for (var tidStr in observersByTrackId) {
             var strip = observersByTrackId[tidStr];
-            if (isVisible(strip) && strip.hasOutput) {
+            if (isVisible(strip) && strip.hasOutput && !strip.isChain) {
                 ensureMeterApis(strip);
                 setMetersActive(strip, true);
             }
@@ -1091,7 +1127,9 @@ function toggleSolo(stripIdx) {
     var strip = getStrip(stripIdx);
     if (!strip)
         return;
-    var newState = (0, mixerUtils_1.toggleSolo)(strip.trackApi, scratchApi);
+    var newState = strip.isChain
+        ? toggleChainSolo(strip.trackApi)
+        : (0, mixerUtils_1.toggleSolo)(strip.trackApi, scratchApi);
     (0, utils_1.osc)(SA_SOLO[strip.stripIndex], newState);
     sendSoloCount();
 }
@@ -1111,7 +1149,7 @@ function disableRecord(stripIdx) {
 }
 function disableInput(stripIdx) {
     var strip = getStrip(stripIdx);
-    if (!strip)
+    if (!strip || strip.isChain)
         return;
     (0, mixerUtils_1.disableTrackInput)(strip.trackApi);
     sendRecordStatusForStrip(strip);
@@ -1124,14 +1162,14 @@ function sendRecordStatusForStrip(strip) {
 }
 function toggleXFadeA(stripIdx) {
     var strip = getStrip(stripIdx);
-    if (!strip)
+    if (!strip || strip.isChain)
         return;
     (0, mixerUtils_1.toggleXFade)(strip.mixerApi, 0);
     emitXFadeIfUnobserved(strip);
 }
 function toggleXFadeB(stripIdx) {
     var strip = getStrip(stripIdx);
-    if (!strip)
+    if (!strip || strip.isChain)
         return;
     (0, mixerUtils_1.toggleXFade)(strip.mixerApi, 2);
     emitXFadeIfUnobserved(strip);

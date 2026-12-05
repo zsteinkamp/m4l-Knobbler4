@@ -29,6 +29,11 @@ export const TYPE_DEVICE = 5
 export const TYPE_RACK = 6
 export const TYPE_CHILD_CHAIN = 7
 
+// mChn (app -> device): the app draws the rack chains Live shows in its mixer,
+// so /visibleTracks may list them (TYPE_CHAIN rows after their owner). Also a
+// device -> app capability: /toggleChains exists.
+export const CAPABILITY_MIXER_CHAINS = 'mChn'
+
 export const DEFAULT_COLOR = '990000'
 export const DEFAULT_COLOR_FF = DEFAULT_COLOR + 'FF'
 

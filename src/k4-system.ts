@@ -48,7 +48,7 @@ const log = logFactory(config)
 // focus moves on (k4-bluhand setPin).
 // 'cAct' = /clipActive activates or deactivates a clip (k4-clipView).
 const REPLY_CAPS =
-  ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY bPin cAct rChn'
+  ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY bPin cAct rChn mChn'
 
 let deviceVersion = ''
 let synRefreshTask: MaxTask = null

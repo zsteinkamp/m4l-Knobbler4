@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isMixerPageName = exports.FIELD_INDENT = exports.FIELD_COLOR = exports.FIELD_NAME = exports.FIELD_ID = exports.FIELD_TYPE = exports.nullString = exports.METER_FLUSH_MS = exports.PAUSE_MS = exports.MAX_SENDS = exports.MAX_NAME_LEN = exports.noFn = exports.DEFAULT_COLOR_FF = exports.DEFAULT_COLOR = exports.TYPE_CHILD_CHAIN = exports.TYPE_RACK = exports.TYPE_DEVICE = exports.TYPE_GROUP = exports.TYPE_MAIN = exports.TYPE_RETURN = exports.TYPE_CHAIN = exports.TYPE_TRACK = exports.VIEW_TARGET_BASE = exports.MAX_SLOTS = exports.MAX_PAGES = exports.LEGACY_UI_SLOTS = exports.SLOTS_PER_PAGE = exports.SLOTS_PER_ROW = exports.OUTLET_CONFIGURE = exports.OUTLET_PAGE = exports.OUTLET_REFRESH = exports.OUTLET_SHORTCUT_NAME = exports.OUTLET_MSGS = exports.OUTLET_OSC = exports.INLET_MSGS = void 0;
+exports.isMixerPageName = exports.FIELD_INDENT = exports.FIELD_COLOR = exports.FIELD_NAME = exports.FIELD_ID = exports.FIELD_TYPE = exports.nullString = exports.METER_FLUSH_MS = exports.PAUSE_MS = exports.MAX_SENDS = exports.MAX_NAME_LEN = exports.noFn = exports.DEFAULT_COLOR_FF = exports.DEFAULT_COLOR = exports.CAPABILITY_MIXER_CHAINS = exports.TYPE_CHILD_CHAIN = exports.TYPE_RACK = exports.TYPE_DEVICE = exports.TYPE_GROUP = exports.TYPE_MAIN = exports.TYPE_RETURN = exports.TYPE_CHAIN = exports.TYPE_TRACK = exports.VIEW_TARGET_BASE = exports.MAX_SLOTS = exports.MAX_PAGES = exports.LEGACY_UI_SLOTS = exports.SLOTS_PER_PAGE = exports.SLOTS_PER_ROW = exports.OUTLET_CONFIGURE = exports.OUTLET_PAGE = exports.OUTLET_REFRESH = exports.OUTLET_SHORTCUT_NAME = exports.OUTLET_MSGS = exports.OUTLET_OSC = exports.INLET_MSGS = void 0;
 exports.INLET_MSGS = 0;
 // [v8 knobbler] entry outlet map (shared by all folded-in modules):
 exports.OUTLET_OSC = 0; // OSC out -> [gate] -> [node.script] sender
@@ -30,6 +30,10 @@ exports.TYPE_GROUP = 4;
 exports.TYPE_DEVICE = 5;
 exports.TYPE_RACK = 6;
 exports.TYPE_CHILD_CHAIN = 7;
+// mChn (app -> device): the app draws the rack chains Live shows in its mixer,
+// so /visibleTracks may list them (TYPE_CHAIN rows after their owner). Also a
+// device -> app capability: /toggleChains exists.
+exports.CAPABILITY_MIXER_CHAINS = 'mChn';
 exports.DEFAULT_COLOR = '990000';
 exports.DEFAULT_COLOR_FF = exports.DEFAULT_COLOR + 'FF';
 var noFn = function () { };

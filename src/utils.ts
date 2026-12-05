@@ -161,6 +161,9 @@ export type TrackInfo = {
   color: string
   path: string
   parentId: number
+  // A track or chain whose rack can list its chains in Live's mixer (the
+  // fold button), and the object whose is_showing_chains toggles them.
+  canShowChains?: boolean
 }
 
 // Cached typed accessor for the shared visibleTracks dict entry. Each [v8]

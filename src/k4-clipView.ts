@@ -10,7 +10,7 @@ import {
 } from './utils'
 import { detach, disableObs, ensureObs, obsById, reArm } from './liveApi'
 import config from './k4-config'
-import { noFn, TYPE_RETURN, TYPE_MAIN, TYPE_GROUP } from './consts'
+import { noFn, TYPE_RETURN, TYPE_MAIN, TYPE_GROUP, TYPE_CHAIN } from './consts'
 import { CLIP_EMPTY, CLIP_RECORDING, NO_SLOT, clipCellState } from './clipState'
 import {
   CAPABILITY_PREFETCH,
@@ -99,6 +99,15 @@ let viewApi: LiveAPI = null
 let trackIds: number[] = []
 let trackPaths: string[] = []
 let trackIsGroup: boolean[] = []
+// Rack chains Live shows in its mixer get a column (so the grid lines up with
+// the mixer strips, as in Live's Session view) but have no clip slots: the
+// column is always empty and takes no commands.
+let trackIsChain: boolean[] = []
+
+// A column that has clip slots.
+function isClipCol(col: number): boolean {
+  return col >= 0 && col < trackPaths.length && !trackIsChain[col]
+}
 
 // Visible window (track and scene ranges)
 let leftTrack = -1
@@ -200,8 +209,12 @@ let trackSlotIds: Record<number, number[]> = {}
 function ensureTrackSlotIds(trackIdx: number): number[] {
   let arr = trackSlotIds[trackIdx]
   if (arr) return arr
-  scratchApi.id = trackIds[trackIdx]
-  arr = cleanArr(scratchApi.get('clip_slots'))
+  if (trackIsChain[trackIdx]) {
+    arr = []
+  } else {
+    scratchApi.id = trackIds[trackIdx]
+    arr = cleanArr(scratchApi.get('clip_slots'))
+  }
   trackSlotIds[trackIdx] = arr
   return arr
 }
@@ -468,12 +481,14 @@ function visibleTracks() {
   trackIds = []
   trackPaths = []
   trackIsGroup = []
+  trackIsChain = []
   for (let i = 0; i < tracks.length; i++) {
     const t = tracks[i]
     if (t.type === TYPE_RETURN || t.type === TYPE_MAIN) continue
     trackIds.push(t.id)
     trackPaths.push(t.path)
     trackIsGroup.push(t.type === TYPE_GROUP)
+    trackIsChain.push(t.type === TYPE_CHAIN)
   }
   // Column indices may have shifted, so everything the app cached off-screen is
   // suspect — re-send it all.
@@ -592,6 +607,16 @@ function createTrackPlayObservers(trackIdx: number): TrackPlayObservers {
 
   const trackId = trackIds[trackIdx]
   tObs.trackIdx = trackIdx
+
+  if (trackIsChain[trackIdx]) {
+    // Nothing plays on a chain. A pooled struct may still be subscribed.
+    parkTrackPlay(tObs)
+    tObs.playingSlot = -1
+    tObs.firedSlot = -1
+    tObs.armed = false
+    tObs.playingClipId = -1
+    return tObs
+  }
 
   // Read initial values (by id — no path interning)
   cellInitApi.id = trackId
@@ -790,6 +815,17 @@ function readCellState(col: number, row: number): CellObservers {
   }
   obs.trackIdx = col
   obs.sceneIdx = row
+  if (trackIsChain[col]) {
+    obs.hasClip = false
+    obs.cell.state = CLIP_EMPTY
+    obs.cell.name = ''
+    obs.cell.color = ''
+    obs.cell.ps = 0
+    obs.cell.hc = 0
+    obs.cell.hsb = 0
+    obs.cell.muted = 0
+    return obs
+  }
   const tObs = trackPlayObservers[col]
   obs.hasClip = readCellInto(
     cellInitApi,
@@ -875,6 +911,7 @@ function cellEntry(entry: any, cell: ClipCell, isGroup: boolean): any {
 // before obs.*Api is assigned. Group slots showed it: their observers are the
 // ones a pooled struct often lacks, so a group slot could stay empty for good.
 function attachCellObservers(obs: CellObservers) {
+  if (trackIsChain[obs.trackIdx]) return
   const sid = slotId(obs.trackIdx, obs.sceneIdx)
 
   // has_stop_button
@@ -1652,7 +1689,7 @@ function prefetchStep(): number {
   if (pfColPos >= pfCols.length) return -1
   const col = pfCols[pfColPos]
   if (!pfSlots) {
-    if (col >= trackIds.length) {
+    if (col >= trackIds.length || trackIsChain[col]) {
       pfColPos++
       return 0
     }
@@ -1816,7 +1853,7 @@ function clipLaunch(jsonStr: string) {
   const trackIdx = parseInt(parsed[0].toString())
   const sceneIdx = parseInt(parsed[1].toString())
 
-  if (trackIdx < 0 || trackIdx >= trackPaths.length) return
+  if (!isClipCol(trackIdx)) return
   if (sceneIdx < 0 || sceneIdx >= totalScenes) return
 
   const selectOnLaunch = shouldSelectOnLaunch()
@@ -1831,7 +1868,7 @@ function clipRecord(jsonStr: string) {
   const trackIdx = parseInt(parsed[0].toString())
   const sceneIdx = parseInt(parsed[1].toString())
 
-  if (trackIdx < 0 || trackIdx >= trackPaths.length) return
+  if (!isClipCol(trackIdx)) return
   if (sceneIdx < 0 || sceneIdx >= totalScenes) return
 
   const selectOnLaunch = shouldSelectOnLaunch()
@@ -1846,7 +1883,7 @@ function clipDelete(jsonStr: string) {
   const trackIdx = parseInt(parsed[0].toString())
   const sceneIdx = parseInt(parsed[1].toString())
 
-  if (trackIdx < 0 || trackIdx >= trackPaths.length) return
+  if (!isClipCol(trackIdx)) return
   if (sceneIdx < 0 || sceneIdx >= totalScenes) return
 
   scratchApi.path = trackPaths[trackIdx] + ' clip_slots ' + sceneIdx
@@ -1860,7 +1897,7 @@ function clipSetStopButton(jsonStr: string) {
   const sceneIdx = parseInt(parsed[1].toString())
   const val = parseInt(parsed[2].toString())
 
-  if (trackIdx < 0 || trackIdx >= trackPaths.length) return
+  if (!isClipCol(trackIdx)) return
   if (sceneIdx < 0 || sceneIdx >= totalScenes) return
 
   scratchApi.path = trackPaths[trackIdx] + ' clip_slots ' + sceneIdx
@@ -1875,7 +1912,7 @@ function clipActive(jsonStr: string) {
   const sceneIdx = parseInt(parsed[1].toString())
   const val = parseInt(parsed[2].toString())
 
-  if (trackIdx < 0 || trackIdx >= trackPaths.length) return
+  if (!isClipCol(trackIdx)) return
   if (sceneIdx < 0 || sceneIdx >= totalScenes) return
 
   const slotPath = trackPaths[trackIdx] + ' clip_slots ' + sceneIdx
@@ -1888,7 +1925,7 @@ function clipActive(jsonStr: string) {
 function clipStop(trackIdx: number) {
   ensureApis()
   const idx = parseInt(trackIdx.toString())
-  if (idx < 0 || idx >= trackPaths.length) return
+  if (!isClipCol(idx)) return
 
   scratchApi.path = trackPaths[idx]
   scratchApi.call('stop_all_clips')
@@ -1932,7 +1969,7 @@ function clipColor(jsonStr: string) {
   const sceneIdx = parseInt(parsed[1].toString())
   const hexStr = parsed[2].toString()
 
-  if (trackIdx < 0 || trackIdx >= trackPaths.length) return
+  if (!isClipCol(trackIdx)) return
   if (sceneIdx < 0 || sceneIdx >= totalScenes) return
 
   // Pre-validate on the slot to avoid v8's noisy 'invalid path' warning when
@@ -1965,7 +2002,7 @@ function clipsUpdate(jsonStr: string) {
     const u = updates[i]
     const trackIdx = parseInt(u.t.toString())
     const sceneIdx = parseInt(u.sc.toString())
-    if (trackIdx < 0 || trackIdx >= trackPaths.length) continue
+    if (!isClipCol(trackIdx)) continue
     if (sceneIdx < 0 || sceneIdx >= totalScenes) continue
 
     // Pre-validate on the slot to avoid v8's noisy 'invalid path' warning

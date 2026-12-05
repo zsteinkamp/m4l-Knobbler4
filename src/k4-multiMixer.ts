@@ -22,6 +22,7 @@ import {
   TYPE_TRACK,
   TYPE_RETURN,
   TYPE_MAIN,
+  TYPE_CHAIN,
   DEFAULT_COLOR,
   isMixerPageName,
 } from './consts'
@@ -78,7 +79,39 @@ type StripObservers = {
   canBeArmed: boolean
   hasOutput: boolean
   isMain: boolean
+  // A rack chain Live shows in its mixer (TYPE_CHAIN in the track list). It
+  // has mute/solo/volume/pan like a track but no arm, meters or crossfade, and
+  // its sends go to the rack's return chains, so the mixer gives it none.
+  isChain: boolean
   initialized: boolean
+}
+
+function isChainApi(api: LiveAPI): boolean {
+  return /Chain$/.test(String(api.type))
+}
+
+// A chain's solo is exclusive among its rack's chains (when Live's Exclusive
+// Solo is on), not among the set's tracks.
+function toggleChainSolo(chainApi: LiveAPI) {
+  const chainId = parseInt(chainApi.id.toString())
+  const next = parseInt(chainApi.get('solo').toString()) ? 0 : 1
+  if (next) {
+    scratchApi.path = 'live_set'
+    if (parseInt(scratchApi.get('exclusive_solo').toString()) === 1) {
+      scratchApi.id = chainId
+      scratchApi.id = parseInt(scratchApi.get('canonical_parent')[1] as any)
+      const siblings = cleanArr(scratchApi.get('chains')).concat(
+        cleanArr(scratchApi.get('return_chains'))
+      )
+      for (let i = 0; i < siblings.length; i++) {
+        if (siblings[i] === chainId) continue
+        scratchApi.id = siblings[i]
+        scratchApi.set('solo', 0)
+      }
+    }
+  }
+  chainApi.set('solo', next)
+  return next
 }
 
 // ---------------------------------------------------------------------------
@@ -361,7 +394,7 @@ function onDevicesChange(strip: StripObservers) {
   strip.hasOutput = has
   if (!isVisible(strip)) return
   osc(SA_HASOUTPUT[strip.stripIndex], has ? 1 : 0)
-  if (metersEnabled && has) {
+  if (metersEnabled && has && !strip.isChain) {
     ensureMeterApis(strip)
     setMetersActive(strip, true)
   } else {
@@ -395,6 +428,7 @@ function createStripObservers(
     canBeArmed: false,
     hasOutput: false,
     isMain: false,
+    isChain: false,
     initialized: false,
   }
 
@@ -405,13 +439,16 @@ function createStripObservers(
   scratchApi.id = trackId
   const trackPath = scratchApi.unquotedpath
   strip.isMain = trackPath.indexOf('master_track') > -1
+  strip.isChain = isChainApi(scratchApi)
   strip.canBeArmed =
-    !strip.isMain && !!parseInt(scratchApi.get('can_be_armed').toString())
+    !strip.isMain &&
+    !strip.isChain &&
+    !!parseInt(scratchApi.get('can_be_armed').toString())
   const mixerId = cleanArr(scratchApi.get('mixer_device'))[0]
   scratchApi.id = mixerId
   const volId = cleanArr(scratchApi.get('volume'))[0]
   const panId = cleanArr(scratchApi.get('panning'))[0]
-  const sendIds = cleanArr(scratchApi.get('sends'))
+  const sendIds = strip.isChain ? [] : cleanArr(scratchApi.get('sends'))
 
   // Color API — separate observer for track color changes
   strip.colorApi = obsById(
@@ -516,7 +553,7 @@ function createStripObservers(
       osc(SA_XFADEB[strip.stripIndex], xVal === 2 ? 1 : 0)
     }
   })
-  if (!strip.isMain) {
+  if (!strip.isMain && !strip.isChain) {
     strip.mixerApi.property = 'crossfade_assign'
   }
 
@@ -614,7 +651,9 @@ function repointStrip(
   if (strip.soloApi) reArm(strip.soloApi, trackId, 'solo')
   if (strip.armApi) reArm(strip.armApi, trackId, 'arm')
   strip.mixerApi.id = mixerId
-  if (!strip.isMain) strip.mixerApi.property = 'crossfade_assign'
+  if (!strip.isMain && !strip.isChain) {
+    strip.mixerApi.property = 'crossfade_assign'
+  }
   reArm(strip.volApi, volId, 'value')
   reArm(strip.volAutoApi, volId, 'automation_state')
   reArm(strip.panApi, panId, 'value')
@@ -648,19 +687,21 @@ function takeAndRepoint(
   scratchApi.id = trackId
   const trackPath = scratchApi.unquotedpath
   const isMain = trackPath.indexOf('master_track') > -1
+  const isChain = isChainApi(scratchApi)
   const canBeArmed =
-    !isMain && !!parseInt(scratchApi.get('can_be_armed').toString())
+    !isMain && !isChain && !!parseInt(scratchApi.get('can_be_armed').toString())
   const mixerId = cleanArr(scratchApi.get('mixer_device'))[0]
   scratchApi.id = mixerId
   const volId = cleanArr(scratchApi.get('volume'))[0]
   const panId = cleanArr(scratchApi.get('panning'))[0]
-  const sendIds = cleanArr(scratchApi.get('sends'))
+  const sendIds = isChain ? [] : cleanArr(scratchApi.get('sends'))
 
   for (let k = 0; k < free.length; k++) {
     const s = free[k]
     if (
       s &&
       s.isMain === isMain &&
+      s.isChain === isChain &&
       s.canBeArmed === canBeArmed &&
       s.sendApis.length === sendIds.length
     ) {
@@ -821,7 +862,7 @@ function readStripState(strip: StripObservers): StripState {
     ho: strip.hasOutput ? 1 : 0,
     s: [],
   }
-  if (!strip.isMain) {
+  if (!strip.isMain && !strip.isChain) {
     const [aOn, bOn] = xfadeAB(strip.mixerApi)
     st.xa = aOn
     st.xb = bOn
@@ -879,6 +920,7 @@ function bindCold(stripIdx: number): StripObservers {
       canBeArmed: false,
       hasOutput: false,
       isMain: false,
+      isChain: false,
       initialized: true,
     }
   }
@@ -886,13 +928,16 @@ function bindCold(stripIdx: number): StripObservers {
   cold.stripIndex = stripIdx
   cold.trackApi.id = info.id
   cold.isMain = info.type === TYPE_MAIN
+  cold.isChain = info.type === TYPE_CHAIN
   cold.canBeArmed =
-    !cold.isMain && !!parseInt(cold.trackApi.get('can_be_armed').toString())
+    !cold.isMain &&
+    !cold.isChain &&
+    !!parseInt(cold.trackApi.get('can_be_armed').toString())
   cold.hasOutput = readHasOutput(cold)
   cold.mixerApi.id = cleanArr(cold.trackApi.get('mixer_device'))[0]
   cold.volApi.id = cleanArr(cold.mixerApi.get('volume'))[0]
   cold.panApi.id = cleanArr(cold.mixerApi.get('panning'))[0]
-  const sendIds = cleanArr(cold.mixerApi.get('sends'))
+  const sendIds = cold.isChain ? [] : cleanArr(cold.mixerApi.get('sends'))
   const numSends = Math.min(sendIds.length, MAX_SENDS)
   while (coldSendPool.length < numSends) coldSendPool.push(plainApi())
   cold.sendApis = coldSendPool.slice(0, numSends)
@@ -979,7 +1024,7 @@ function applyWindow() {
   if (metersEnabled) {
     for (const tidStr in observersByTrackId) {
       const strip = observersByTrackId[tidStr]
-      if (isVisible(strip) && strip.hasOutput) {
+      if (isVisible(strip) && strip.hasOutput && !strip.isChain) {
         ensureMeterApis(strip)
         setMetersActive(strip, true)
       } else {
@@ -1286,7 +1331,9 @@ function toggleMute(stripIdx: number) {
 function toggleSolo(stripIdx: number) {
   const strip = getStrip(stripIdx)
   if (!strip) return
-  const newState = toggleSoloShared(strip.trackApi, scratchApi)
+  const newState = strip.isChain
+    ? toggleChainSolo(strip.trackApi)
+    : toggleSoloShared(strip.trackApi, scratchApi)
   osc(SA_SOLO[strip.stripIndex], newState)
   sendSoloCount()
 }
@@ -1307,7 +1354,7 @@ function disableRecord(stripIdx: number) {
 
 function disableInput(stripIdx: number) {
   const strip = getStrip(stripIdx)
-  if (!strip) return
+  if (!strip || strip.isChain) return
   disableTrackInput(strip.trackApi)
   sendRecordStatusForStrip(strip)
 }
@@ -1321,14 +1368,14 @@ function sendRecordStatusForStrip(strip: StripObservers) {
 
 function toggleXFadeA(stripIdx: number) {
   const strip = getStrip(stripIdx)
-  if (!strip) return
+  if (!strip || strip.isChain) return
   toggleXFadeShared(strip.mixerApi, 0)
   emitXFadeIfUnobserved(strip)
 }
 
 function toggleXFadeB(stripIdx: number) {
   const strip = getStrip(stripIdx)
-  if (!strip) return
+  if (!strip || strip.isChain) return
   toggleXFadeShared(strip.mixerApi, 2)
   emitXFadeIfUnobserved(strip)
 }

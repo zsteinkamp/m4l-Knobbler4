@@ -1,5 +1,6 @@
 import {
   cleanArr,
+  clientHasCap,
   colorToString,
   dequote,
   logFactory,
@@ -10,7 +11,7 @@ import {
   truncate,
   TrackInfo,
 } from './utils'
-import { apiId, apiValid } from './liveApi'
+import { apiId, apiValid, disableObs, obsById, reArm } from './liveApi'
 import config from './k4-config'
 import {
   noFn,
@@ -18,7 +19,9 @@ import {
   TYPE_RETURN,
   TYPE_MAIN,
   TYPE_GROUP,
+  TYPE_CHAIN,
   MAX_NAME_LEN,
+  CAPABILITY_MIXER_CHAINS,
 } from './consts'
 
 const log = logFactory(config)
@@ -43,6 +46,7 @@ let trackList: TrackInfo[] = []
 // cover list membership and folding.
 let selTrackNameApi: LiveAPI = null
 let selTrackColorApi: LiveAPI = null
+let selTrackDevicesApi: LiveAPI = null
 let trackUpdateDebounceTask: MaxTask = null
 
 function ensureApis() {
@@ -53,8 +57,75 @@ function ensureApis() {
 // Track List Builder
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Rack chains in the mixer
+// ---------------------------------------------------------------------------
+// Live's mixer can unfold a track's rack into one strip per chain (the track's
+// is_showing_chains), and a rack inside a chain the same way (that rack's
+// is_showing_chains). For an app with CAPABILITY_MIXER_CHAINS those chains are
+// listed right after their owner as TYPE_CHAIN rows whose parentId is the
+// owner, so the app draws them like a group's children; a Drum Rack's return
+// chains follow its chains. Nothing in visible_tracks changes when chains are
+// shown, so the list keeps its own watches (see rebindWatches).
+
+// Non-observing reader for the chain walk; scratchApi belongs to the outer
+// track loop.
+let chainApi: LiveAPI = null
+function chainReader(id: number): LiveAPI {
+  if (!chainApi) chainApi = new LiveAPI(noFn, '')
+  chainApi.id = id
+  return chainApi
+}
+
+// The rack a track or chain unfolds: its first device that can show chains.
+function showableRack(ownerId: number): number {
+  const devices = cleanArr(chainReader(ownerId).get('devices'))
+  for (let i = 0; i < devices.length; i++) {
+    const api = chainReader(devices[i])
+    if (api.type === 'RackDevice' && +api.get('can_show_chains')) {
+      return devices[i]
+    }
+  }
+  return 0
+}
+
+// Watches collected while building, bound by rebindWatches: [id, property].
+let watchList: [number, string][] = []
+
+function appendChains(ret: TrackInfo[], ownerId: number, rackId: number) {
+  watchList.push([rackId, 'chains'], [rackId, 'return_chains'])
+  const rack = chainReader(rackId)
+  const ids = cleanArr(rack.get('chains')).concat(
+    cleanArr(rack.get('return_chains'))
+  )
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i]
+    const api = chainReader(id)
+    const entry: TrackInfo = {
+      id: id,
+      type: TYPE_CHAIN,
+      name: truncate(dequote(api.get('name').toString()), MAX_NAME_LEN),
+      color: colorToString(api.get('color').toString()),
+      path: api.unquotedpath,
+      parentId: ownerId,
+    }
+    ret.push(entry)
+    watchList.push([id, 'name'], [id, 'color'], [id, 'devices'])
+    const nested = showableRack(id)
+    if (nested) {
+      entry.canShowChains = true
+      watchList.push([nested, 'is_showing_chains'])
+      if (+chainReader(nested).get('is_showing_chains')) {
+        appendChains(ret, id, nested)
+      }
+    }
+  }
+}
+
 function buildTrackList(): TrackInfo[] {
   const ret: TrackInfo[] = []
+  const withChains = clientHasCap(CAPABILITY_MIXER_CHAINS)
+  watchList = []
 
   // visible tracks (respects group folding)
   scratchApi.path = 'live_set'
@@ -63,14 +134,23 @@ function buildTrackList(): TrackInfo[] {
     scratchApi.id = id
     const isFoldable = parseInt(scratchApi.get('is_foldable').toString())
     const parentId = cleanArr(scratchApi.get('group_track'))[0] || 0
-    ret.push({
+    const entry: TrackInfo = {
       id: id,
       type: isFoldable ? TYPE_GROUP : TYPE_TRACK,
       name: truncate(scratchApi.get('name').toString(), MAX_NAME_LEN),
       color: colorToString(scratchApi.get('color').toString()),
       path: scratchApi.unquotedpath,
       parentId: parentId,
-    })
+    }
+    ret.push(entry)
+    if (withChains && !isFoldable && +scratchApi.get('can_show_chains')) {
+      entry.canShowChains = true
+      watchList.push([id, 'is_showing_chains'])
+      if (+scratchApi.get('is_showing_chains')) {
+        const rackId = showableRack(id)
+        if (rackId) appendChains(ret, id, rackId)
+      }
+    }
   }
 
   // return tracks
@@ -111,7 +191,16 @@ function buildTrackList(): TrackInfo[] {
 function sendVisibleTracks() {
   // Send to app via chunked OSC
   const items = trackList.map(function (t) {
-    return [t.type, t.id, t.name, t.color, null, null, t.parentId]
+    return [
+      t.type,
+      t.id,
+      t.name,
+      t.color,
+      null,
+      null,
+      t.parentId,
+      t.canShowChains ? 1 : 0,
+    ]
   })
   osc('/visibleTracks', items)
 
@@ -168,30 +257,106 @@ function scheduleTrackUpdate() {
 // Watchers
 // ---------------------------------------------------------------------------
 
-function onVisibleTracksChange(args: any[]) {
-  if (args[0] !== 'visible_tracks') return
+function rebuild() {
   ensureApis()
   trackList = buildTrackList()
+  rebindWatches()
   sendVisibleTracks()
+}
+
+function onVisibleTracksChange(args: any[]) {
+  if (args[0] !== 'visible_tracks') return
+  rebuild()
 }
 
 function onReturnTracksChange(args: any[]) {
   if (args[0] !== 'return_tracks') return
+  rebuild()
+}
+
+// Chain watches: owners' is_showing_chains, shown racks' chains and
+// return_chains, and each listed chain's name, color and devices (a rack added
+// to a chain makes it unfoldable). One pool, grow-only, re-pointed by id and
+// parked, never torn down (teardown leaks symbols; see CLAUDE.md). Any real
+// change rebuilds the list; re-pointing fires each callback once with the
+// current value, which `binding` ignores.
+const chainWatches: LiveAPI[] = []
+let binding = false
+
+let rebuildTask: MaxTask = null
+function scheduleRebuild() {
+  if (binding) return
+  if (!rebuildTask) {
+    rebuildTask = new Task(function () {
+      rebuild()
+    }) as MaxTask
+  }
+  rebuildTask.cancel()
+  rebuildTask.schedule(50)
+}
+
+function onChainWatch(args: any[]) {
+  if (binding || args[0] === 'id') return
+  scheduleRebuild()
+}
+
+function rebindWatches() {
+  binding = true
+  for (let i = chainWatches.length; i < watchList.length; i++) {
+    chainWatches.push(obsById(0, onChainWatch))
+  }
+  for (let i = 0; i < chainWatches.length; i++) {
+    if (i < watchList.length) {
+      reArm(chainWatches[i], watchList[i][0], watchList[i][1])
+    } else {
+      disableObs(chainWatches[i])
+    }
+  }
+  binding = false
+}
+
+// A rack added to or removed from the selected track makes it (un)foldable.
+// Fires on every selection change too, so it rebuilds only when the track's
+// can_show_chains disagrees with the list.
+function onSelTrackDevicesChange(args: any[]) {
+  if (args[0] !== 'devices') return
+  if (!clientHasCap(CAPABILITY_MIXER_CHAINS)) return
+  const t = findTrack(apiId(selTrackDevicesApi))
+  if (!t || t.type !== TYPE_TRACK) return
+  const can = !!+selTrackDevicesApi.get('can_show_chains')
+  if (can !== !!t.canShowChains) scheduleRebuild()
+}
+
+// /toggleChains <id>: show or hide a track's or chain's rack chains in Live's
+// mixer, which the watches turn into a new list.
+function toggleChains(val: any) {
   ensureApis()
-  trackList = buildTrackList()
-  sendVisibleTracks()
+  const id = parseInt(val)
+  if (!id) return
+  scratchApi.id = id
+  if (!apiValid(scratchApi)) return
+  let target = 0
+  if (scratchApi.type === 'Track') {
+    if (+scratchApi.get('can_show_chains')) target = id
+  } else if (/Chain$/.test(scratchApi.type)) {
+    target = showableRack(id)
+  }
+  if (!target) return
+  scratchApi.id = target
+  scratchApi.set(
+    'is_showing_chains',
+    +scratchApi.get('is_showing_chains') ? 0 : 1
+  )
 }
 
 // ---------------------------------------------------------------------------
 // Incoming Messages
 // ---------------------------------------------------------------------------
 
+// Rebuilt every time: it's asked once per connect, and the app's capabilities
+// (whether to list chains) arrive with that connect.
 function requestVisibleTracks() {
-  ensureApis()
-  if (trackList.length === 0) {
-    trackList = buildTrackList()
-  }
-  sendVisibleTracks()
+  rebuild()
 }
 
 // ---------------------------------------------------------------------------
@@ -260,14 +425,23 @@ function init(c: AppContext) {
     selTrackColorApi.property = 'color'
   }
 
-  trackList = buildTrackList()
-  sendVisibleTracks()
+  if (!selTrackDevicesApi) {
+    selTrackDevicesApi = new LiveAPI(
+      onSelTrackDevicesChange,
+      'live_set view selected_track'
+    )
+    selTrackDevicesApi.mode = 1
+    selTrackDevicesApi.property = 'devices'
+  }
+
+  rebuild()
 }
 
 const routes: Route[] = [
   { prefix: '/requestVisibleTracks', parse: 'bare', fn: requestVisibleTracks },
   { prefix: '/nav/renameTrack', parse: 'val', fn: renameTrack },
   { prefix: '/nav/colorTrack', parse: 'val', fn: colorTrack },
+  { prefix: '/toggleChains', parse: 'val', fn: toggleChains },
 ]
 
 log('reloaded k4-visibleTracks')
