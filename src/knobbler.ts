@@ -20,6 +20,7 @@ import { OUTLET_PAGE } from './consts'
 import * as bluhand from './k4-bluhand'
 import * as focus from './k4-focus'
 import * as pluginWindow from './k4-pluginWindow'
+import * as rackChains from './k4-rackChains'
 import * as currentParam from './k4-currentParam'
 import * as multiMixer from './k4-multiMixer'
 import * as sidebarMixer from './k4-sidebarMixer'
@@ -56,6 +57,7 @@ const ctx: AppContext = {
   knobbler: { bkMap: KnobblerCore.bkMap },
   sidebar: { sidebarMeters: sidebarMixer.sidebarMeters },
   pluginWindow: { deviceChanged: pluginWindow.deviceChanged },
+  rackChains: { deviceChanged: rackChains.deviceChanged },
   gotoDevice: bluhand.gotoDevice,
   gotoTrack: bluhand.gotoTrack,
   focus: {
@@ -310,6 +312,7 @@ const ROUTES: Route[] = ([] as Route[]).concat(
   bluhand.routes,
   focus.routes,
   pluginWindow.routes,
+  rackChains.routes,
   currentParam.routes,
   multiMixer.routes,
   sidebarMixer.routes,
@@ -460,6 +463,7 @@ function init() {
   // Before bluhand: its device observers fire on init and call through to
   // ctx.pluginWindow, which needs its persisted setting already loaded.
   pluginWindow.init(ctx)
+  rackChains.init(ctx)
   bluhand.init(ctx)
   currentParam.init(ctx)
   multiMixer.init(ctx)

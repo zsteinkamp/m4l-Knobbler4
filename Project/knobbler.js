@@ -14,6 +14,7 @@ var consts_1 = require("./consts");
 var bluhand = require("./k4-bluhand");
 var focus = require("./k4-focus");
 var pluginWindow = require("./k4-pluginWindow");
+var rackChains = require("./k4-rackChains");
 var currentParam = require("./k4-currentParam");
 var multiMixer = require("./k4-multiMixer");
 var sidebarMixer = require("./k4-sidebarMixer");
@@ -46,6 +47,7 @@ var ctx = {
     knobbler: { bkMap: KnobblerCore.bkMap },
     sidebar: { sidebarMeters: sidebarMixer.sidebarMeters },
     pluginWindow: { deviceChanged: pluginWindow.deviceChanged },
+    rackChains: { deviceChanged: rackChains.deviceChanged },
     gotoDevice: bluhand.gotoDevice,
     gotoTrack: bluhand.gotoTrack,
     focus: {
@@ -277,7 +279,7 @@ function initAll() {
     KnobblerCore.refresh();
 }
 // --- Route table (merged from every migrated module) -----------------------
-var ROUTES = [].concat(bluhand.routes, focus.routes, pluginWindow.routes, currentParam.routes, multiMixer.routes, sidebarMixer.routes, clipView.routes, visibleTracks.routes, tracksDevices.routes, shortcuts.routes, system.routes, dbg.routes, knobblerRoutes, entryRoutes);
+var ROUTES = [].concat(bluhand.routes, focus.routes, pluginWindow.routes, rackChains.routes, currentParam.routes, multiMixer.routes, sidebarMixer.routes, clipView.routes, visibleTracks.routes, tracksDevices.routes, shortcuts.routes, system.routes, dbg.routes, knobblerRoutes, entryRoutes);
 ROUTES.sort(function (a, b) { return (a.prefix.length > b.prefix.length ? -1 : 1); });
 function getSlotNum(prefix, address) {
     var matches = address.substring(prefix.length).match(/^\d+/);
@@ -391,6 +393,7 @@ function init() {
     // Before bluhand: its device observers fire on init and call through to
     // ctx.pluginWindow, which needs its persisted setting already loaded.
     pluginWindow.init(ctx);
+    rackChains.init(ctx);
     bluhand.init(ctx);
     currentParam.init(ctx);
     multiMixer.init(ctx);

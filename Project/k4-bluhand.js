@@ -137,6 +137,7 @@ function onParameterChange() {
     // something with no device) so the last window still closes.
     if (ctx) {
         ctx.pluginWindow.deviceChanged((0, liveApi_1.apiId)(api));
+        ctx.rackChains.deviceChanged((0, liveApi_1.apiId)(api));
     }
     if (!(0, liveApi_1.apiValid)(api)) {
         // The pinned device was deleted: let go and follow focus again.
