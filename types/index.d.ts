@@ -47,7 +47,10 @@ interface AppContext {
   // deviceId is 0 when focus landed somewhere with no device.
   pluginWindow: { deviceChanged(deviceId: number): void }
   // The Bluhand Chains view follows the device Bluhand shows (-> k4-rackChains).
-  rackChains: { deviceChanged(deviceId: number): void }
+  rackChains: {
+    deviceChanged(deviceId: number): void
+    paramIdFor(address: string): number // a /rack/... control -> its parameter id
+  }
   gotoDevice(deviceId: string): void // recall navigation (-> bluhand)
   gotoTrack(trackId: string): void // selects a track, unfolding enclosing groups (-> bluhand)
   // Knobbler's current track/device pointer (-> k4-focus). Locked = sync with

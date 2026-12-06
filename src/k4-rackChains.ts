@@ -554,6 +554,40 @@ function rackCmd(address: string, val: any) {
   }
 }
 
+// The Live parameter id behind a Chains view address, for mapping it to a
+// Knobbler slot: /rack/sel, /rack/<N>/vol, pan, sendK or mute (the chain's
+// activator). 0 when the address names nothing mappable. Read from the rack
+// itself, not the strips: by the time a Knobbler slot is tapped the app has
+// left Bluhand, the Chains view has stopped observing, and the strips are
+// parked. Bluhand still shows the rack, so rackId is still current.
+function paramIdFor(address: string): number {
+  if (!state.rackId) return 0
+  const rack = reader(state.rackId)
+  if (!apiValid(rack)) return 0
+  const parts = String(address).split('/') // ['', 'rack', '3', 'vol']
+  if (parts[2] === 'sel') {
+    return /\bchain_selector\b/.test(rack.info)
+      ? firstId(rack, 'chain_selector')
+      : 0
+  }
+  const idx = parseInt(parts[2])
+  // Same order as bind(): the chains, then the return chains.
+  const chainIds = cleanArr(rack.get('chains')).concat(
+    cleanArr(rack.get('return_chains')).slice(0, MAX_SENDS)
+  )
+  if (isNaN(idx) || idx < 0 || idx >= chainIds.length) return 0
+  const mixerId = firstId(reader(chainIds[idx]), 'mixer_device')
+  if (!mixerId) return 0
+  const mixer = reader(mixerId)
+  const sub = parts[3]
+  if (sub === 'vol') return firstId(mixer, 'volume')
+  if (sub === 'pan') return firstId(mixer, 'panning')
+  if (sub === 'mute') return firstId(mixer, 'chain_activator')
+  const m = SEND_RE.exec(sub)
+  if (m && !m[1]) return cleanArr(mixer.get('sends'))[parseInt(m[2]) - 1] || 0
+  return 0
+}
+
 function init(c: AppContext) {
   setOscSink(c.osc) // own utils instance -> shared batch buffer (see CLAUDE.md)
   ctx = c
@@ -565,4 +599,4 @@ const routes: Route[] = [
   { prefix: '/rack/', parse: 'custom', fn: rackCmd, coalesce: true },
 ]
 
-export { routes, init, deviceChanged }
+export { routes, init, deviceChanged, paramIdFor }

@@ -28,7 +28,7 @@
 // /rack/N/{vol,volDefault,pan,panDefault,sendK,sendDefaultK,toggleMute,
 // toggleSolo} strip commands, which match what MixerStrip sends.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deviceChanged = exports.init = exports.routes = void 0;
+exports.paramIdFor = exports.deviceChanged = exports.init = exports.routes = void 0;
 var k4_config_1 = require("./k4-config");
 var utils_1 = require("./utils");
 var liveApi_1 = require("./liveApi");
@@ -528,6 +528,46 @@ function rackCmd(address, val) {
             return toggleSolo(strip);
     }
 }
+// The Live parameter id behind a Chains view address, for mapping it to a
+// Knobbler slot: /rack/sel, /rack/<N>/vol, pan, sendK or mute (the chain's
+// activator). 0 when the address names nothing mappable. Read from the rack
+// itself, not the strips: by the time a Knobbler slot is tapped the app has
+// left Bluhand, the Chains view has stopped observing, and the strips are
+// parked. Bluhand still shows the rack, so rackId is still current.
+function paramIdFor(address) {
+    if (!state.rackId)
+        return 0;
+    var rack = reader(state.rackId);
+    if (!(0, liveApi_1.apiValid)(rack))
+        return 0;
+    var parts = String(address).split('/'); // ['', 'rack', '3', 'vol']
+    if (parts[2] === 'sel') {
+        return /\bchain_selector\b/.test(rack.info)
+            ? firstId(rack, 'chain_selector')
+            : 0;
+    }
+    var idx = parseInt(parts[2]);
+    // Same order as bind(): the chains, then the return chains.
+    var chainIds = (0, utils_1.cleanArr)(rack.get('chains')).concat((0, utils_1.cleanArr)(rack.get('return_chains')).slice(0, consts_1.MAX_SENDS));
+    if (isNaN(idx) || idx < 0 || idx >= chainIds.length)
+        return 0;
+    var mixerId = firstId(reader(chainIds[idx]), 'mixer_device');
+    if (!mixerId)
+        return 0;
+    var mixer = reader(mixerId);
+    var sub = parts[3];
+    if (sub === 'vol')
+        return firstId(mixer, 'volume');
+    if (sub === 'pan')
+        return firstId(mixer, 'panning');
+    if (sub === 'mute')
+        return firstId(mixer, 'chain_activator');
+    var m = SEND_RE.exec(sub);
+    if (m && !m[1])
+        return (0, utils_1.cleanArr)(mixer.get('sends'))[parseInt(m[2]) - 1] || 0;
+    return 0;
+}
+exports.paramIdFor = paramIdFor;
 function init(c) {
     (0, utils_1.setOscSink)(c.osc); // own utils instance -> shared batch buffer (see CLAUDE.md)
     ctx = c;

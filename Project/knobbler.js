@@ -47,7 +47,10 @@ var ctx = {
     knobbler: { bkMap: KnobblerCore.bkMap },
     sidebar: { sidebarMeters: sidebarMixer.sidebarMeters },
     pluginWindow: { deviceChanged: pluginWindow.deviceChanged },
-    rackChains: { deviceChanged: rackChains.deviceChanged },
+    rackChains: {
+        deviceChanged: rackChains.deviceChanged,
+        paramIdFor: rackChains.paramIdFor,
+    },
     gotoDevice: bluhand.gotoDevice,
     gotoTrack: bluhand.gotoTrack,
     focus: {

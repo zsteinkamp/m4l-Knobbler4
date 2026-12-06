@@ -781,6 +781,15 @@ function mkMap(slot, mixerPath) {
         return;
     }
     var parts = String(mixerPath).split('/'); // ['', 'mixer', '3', 'vol'] or ['', 'mixer', 'vol']
+    // Bluhand's Chains view: Chain Select and the shown rack's chain controls.
+    if (parts[1] === 'rack') {
+        var id = ctx.rackChains.paramIdFor(mixerPath);
+        if (id)
+            bkMap(slot, id);
+        else
+            log('mkMap: nothing mappable at ' + mixerPath);
+        return;
+    }
     if (parts.length < 3 || parts[1] !== 'mixer') {
         log('mkMap: unrecognized path ' + mixerPath);
         return;
@@ -806,6 +815,8 @@ function mkMap(slot, mixerPath) {
         return;
     }
     var trackPath = null;
+    // A rack chain unfolded in the mixer: its mute is chain_activator.
+    var isChain = false;
     if (stripIdx === null || isNaN(stripIdx)) {
         // Single-strip variant: resolve against Knobbler's current track (focus;
         // Live's selection when locked).
@@ -823,6 +834,7 @@ function mkMap(slot, mixerPath) {
             return;
         }
         trackPath = list[stripIdx].path;
+        isChain = list[stripIdx].type === consts_1.TYPE_CHAIN;
     }
     if (!trackPath)
         return;
@@ -836,7 +848,11 @@ function mkMap(slot, mixerPath) {
     else if (ctrl === 'mute') {
         // mute is exposed as mixer_device.track_activator (inverted: activator=1
         // means unmuted) — bind as a normal parameter
-        paramPath = trackPath + ' mixer_device track_activator';
+        paramPath =
+            trackPath +
+                (isChain
+                    ? ' mixer_device chain_activator'
+                    : ' mixer_device track_activator');
     }
     else if (ctrl === 'crossfader') {
         // NOTE: crossfade_assign is an int property on mixer_device (0=A, 1=off,

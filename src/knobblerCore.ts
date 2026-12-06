@@ -22,6 +22,7 @@ import {
   MAX_SLOTS,
   SLOTS_PER_PAGE,
   SLOTS_PER_ROW,
+  TYPE_CHAIN,
   noFn,
   nullString,
   OUTLET_MSGS,
@@ -844,6 +845,13 @@ function mkMap(slot: number, mixerPath: string) {
     return
   }
   const parts = String(mixerPath).split('/') // ['', 'mixer', '3', 'vol'] or ['', 'mixer', 'vol']
+  // Bluhand's Chains view: Chain Select and the shown rack's chain controls.
+  if (parts[1] === 'rack') {
+    const id = ctx.rackChains.paramIdFor(mixerPath)
+    if (id) bkMap(slot, id)
+    else log('mkMap: nothing mappable at ' + mixerPath)
+    return
+  }
   if (parts.length < 3 || parts[1] !== 'mixer') {
     log('mkMap: unrecognized path ' + mixerPath)
     return
@@ -870,6 +878,8 @@ function mkMap(slot: number, mixerPath: string) {
   }
 
   let trackPath: string = null
+  // A rack chain unfolded in the mixer: its mute is chain_activator.
+  let isChain = false
   if (stripIdx === null || isNaN(stripIdx)) {
     // Single-strip variant: resolve against Knobbler's current track (focus;
     // Live's selection when locked).
@@ -886,6 +896,7 @@ function mkMap(slot: number, mixerPath: string) {
       return
     }
     trackPath = list[stripIdx].path
+    isChain = list[stripIdx].type === TYPE_CHAIN
   }
   if (!trackPath) return
 
@@ -897,7 +908,11 @@ function mkMap(slot: number, mixerPath: string) {
   } else if (ctrl === 'mute') {
     // mute is exposed as mixer_device.track_activator (inverted: activator=1
     // means unmuted) — bind as a normal parameter
-    paramPath = trackPath + ' mixer_device track_activator'
+    paramPath =
+      trackPath +
+      (isChain
+        ? ' mixer_device chain_activator'
+        : ' mixer_device track_activator')
   } else if (ctrl === 'crossfader') {
     // NOTE: crossfade_assign is an int property on mixer_device (0=A, 1=off,
     // 2=B), NOT a DeviceParameter — setPath can't bind it. Same situation as
