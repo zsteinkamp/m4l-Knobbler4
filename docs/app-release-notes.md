@@ -6,6 +6,12 @@
 
 These are the release notes for the Knobbler **app** on your iPad, iPhone or Android device. For the Max for Live **device** changelog, see the [GitHub releases](https://github.com/zsteinkamp/m4l-Knobbler4/releases). Notes marked _(iOS only)_ or _(Android only)_ apply to just that platform.
 
+### 2026.12.5 — December 5, 2026
+
+- Racks now unfold in the Mixer and Split pages like groups do, just as in Live’s mixer: tap the arrow on an Instrument or Drum Rack track to show a strip for each chain, with volume, pan, mute and solo. Racks inside a chain unfold too, and folding in Knobbler folds in Live. Requires Knobbler4 device v82 or newer
+- New Chains view in Bluhand (Pro): on a rack, switch from Macros to Chains for a mixer strip per chain, with sends on a Drum Rack, plus the rack’s Chain Select. Requires Knobbler4 device v82 or newer
+- Layout mode has a delete button on each mapped slot, to unmap it in one tap
+
 ### 2026.12.3 — December 3, 2026
 
 - Activate or deactivate a clip: hold it on the Clips or Split page and tap Deactivate Clip. Deactivated clips now show gray with a stop square, as they do in Live. Requires Knobbler4 device v81 or newer

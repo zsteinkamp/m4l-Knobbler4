@@ -1,7 +1,28 @@
 {
-  "generated": "2026-12-04T11:35:26.963Z",
+  "generated": "2026-12-10T20:53:57.522Z",
   "repo": "zsteinkamp/m4l-Knobbler4",
   "appReleases": [
+    {
+      "side": "app",
+      "version": "2026.12.5",
+      "date": "2026-12-05",
+      "approx": false,
+      "title": "Rack chains in the Mixer and Bluhand",
+      "notes": [
+        {
+          "text": "Racks now unfold in the Mixer and Split pages like groups do, just as in Live’s mixer: tap the arrow on an Instrument or Drum Rack track to show a strip for each chain, with volume, pan, mute and solo. Racks inside a chain unfold too, and folding in Knobbler folds in Live. Requires Knobbler4 device v82 or newer",
+          "tag": null
+        },
+        {
+          "text": "New Chains view in Bluhand (Pro): on a rack, switch from Macros to Chains for a mixer strip per chain, with sends on a Drum Rack, plus the rack’s Chain Select. Requires Knobbler4 device v82 or newer",
+          "tag": null
+        },
+        {
+          "text": "Layout mode has a delete button on each mapped slot, to unmap it in one tap",
+          "tag": null
+        }
+      ]
+    },
     {
       "side": "app",
       "version": "2026.12.3",
@@ -1159,6 +1180,25 @@
   "deviceReleases": [
     {
       "side": "device",
+      "version": "v82",
+      "date": "2026-12-10",
+      "approx": false,
+      "title": "Rack chains in the Mixer and Bluhand",
+      "notes": [
+        "Rack chains come to the app! Needs Knobbler app 2026.12.5 or newer.",
+        "- **Mixer and Split pages:** racks unfold like groups, just as in Live's mixer. Tap the arrow on an Instrument or Drum Rack track for a strip per chain, with volume, pan, mute and solo. Folding in the app folds in Live, and racks inside a chain unfold too.",
+        "- **Bluhand Chains view (Pro):** on a rack, switch from Macros to Chains for a mixer strip per chain, with sends on a Drum Rack, plus the rack's Chain Select.",
+        "- A chain control that a rack macro is mapped to shows the green circle and follows the macro, as in Live.",
+        "- Chain volume, pan, mute, sends and Chain Select can be mapped to Knobbler slots."
+      ],
+      "images": [
+        "https://github.com/user-attachments/assets/d6bf289a-0a74-4d1d-860c-aa51905ca4ab",
+        "https://github.com/user-attachments/assets/e80d2d8e-a049-4f7d-9158-e3cef955d75e"
+      ],
+      "videos": []
+    },
+    {
+      "side": "device",
       "version": "v81",
       "date": "2026-12-04",
       "approx": false,
@@ -1170,7 +1210,9 @@
         "**Fixes**",
         "- A group track's clip slot could stay empty in the app, for example after duplicating a scene."
       ],
-      "images": [],
+      "images": [
+        "https://github.com/user-attachments/assets/3acfc652-05d1-49de-a91d-810b8ece922e"
+      ],
       "videos": []
     },
     {
