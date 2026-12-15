@@ -112,11 +112,16 @@ OriginalSimpler:
       1: 'S/C On'
       2: 'S/C Listen'
       3: 'S/C EQ On'
+  # Glue's Compression bank repeats S/C EQ Freq where Peak Clip In belongs.
   GlueCompressor:
+    Compression:
+      6: 'Peak Clip In'
     Sidechain:
       1: 'External'
-      2: 'Listen'
-      3: 'S/C EQ On'
+      2: 'S/C Mix'
+      3: 'S/C Gain'
+      4: '-'
+      5: 'S/C EQ On'
   MultibandDynamics:
     Sidechain:
       1: 'External'
