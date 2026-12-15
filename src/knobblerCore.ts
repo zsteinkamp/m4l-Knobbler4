@@ -1802,6 +1802,13 @@ function bindParam(slot: number, paramPath: string): boolean {
 // should be: a remap in Live shows on the macro's next value change.
 function probeSteps(slot: number, force = false) {
   const p = param[slot]
+  // Only a macro-shaped parameter can have steps. Anything else keeps the
+  // value list it was bound with: clearing it here turned every quantized
+  // parameter (Delay's Freeze, a filter type) into a fader on Knobbler.
+  if (!p.maybeSteps) {
+    p.steps = null
+    return
+  }
   const steps = p.maybeSteps
     ? macroSteps(
         p.id,

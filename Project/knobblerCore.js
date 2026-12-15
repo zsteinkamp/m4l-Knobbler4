@@ -1630,6 +1630,13 @@ function bindParam(slot, paramPath) {
 function probeSteps(slot, force) {
     if (force === void 0) { force = false; }
     var p = param[slot];
+    // Only a macro-shaped parameter can have steps. Anything else keeps the
+    // value list it was bound with: clearing it here turned every quantized
+    // parameter (Delay's Freeze, a filter type) into a fader on Knobbler.
+    if (!p.maybeSteps) {
+        p.steps = null;
+        return;
+    }
     var steps = p.maybeSteps
         ? (0, deviceParam_1.macroSteps)(p.id, function (v) { return (0, utils_1.dequote)(String((0, deviceParam_1.valueString)(paramObj[slot], v))); }, p.min, p.max, force)
         : null;
