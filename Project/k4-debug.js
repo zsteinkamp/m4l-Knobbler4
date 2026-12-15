@@ -420,6 +420,157 @@ function audit() {
         ' devices; missing: ' +
         out.missing.join(', '));
 }
+// --- /debug/buildSet ----------------------------------------------------------
+// A test set with every built-in device, for checking Bluhand's layouts:
+// adds a MIDI track per instrument (named after it), one MIDI track holding
+// every MIDI effect, and audio tracks holding the audio effects, eight to a
+// track. Appends to the open set (undoable); names this Live doesn't have are
+// skipped and reported. Save the set yourself afterward. Send it "all".
+var AUDIT_INSTRUMENTS = AUDIT_MIDI_TRACK.slice(0, AUDIT_MIDI_TRACK.indexOf('Arpeggiator'));
+var AUDIT_MIDI_FX = AUDIT_MIDI_TRACK.slice(AUDIT_MIDI_TRACK.indexOf('Arpeggiator'));
+var BUILD_FX_PER_TRACK = 8;
+function buildSet(arg) {
+    // "all" builds everything, "midi" only the instrument and MIDI effect
+    // tracks, "audio" only the audio effect tracks; anything else is a comma
+    // list of devices ("_" for a space: String_Studio). No argument does
+    // nothing, so a stray message can't build a second copy.
+    var part = (Array.isArray(arg) ? arg.join(' ') : String(arg || ''))
+        .replace(/_/g, ' ')
+        .trim();
+    if (!part)
+        return;
+    var song = new LiveAPI(consts_1.noFn, 'live_set');
+    var track = new LiveAPI(consts_1.noFn);
+    var missing = [];
+    var added = 0;
+    // A default track template can put devices on every new track (audio
+    // effects, which an instrument or MIDI effect can't follow), so each new
+    // track starts empty.
+    var newTrack = function (midi, name) {
+        song.call(midi ? 'create_midi_track' : 'create_audio_track', -1);
+        var idx = song.getcount('tracks') - 1;
+        track.path = 'live_set tracks ' + idx;
+        track.set('name', name);
+        while (track.getcount('devices') > 0)
+            track.call('delete_device', 0);
+    };
+    var add = function (name) {
+        var before = track.getcount('devices');
+        track.call('insert_device', name, before);
+        if (track.getcount('devices') === before) {
+            missing.push(name);
+            return false;
+        }
+        added++;
+        return true;
+    };
+    // Any other argument: a comma list of devices, one new track each.
+    if (part !== 'all' && part !== 'midi' && part !== 'audio') {
+        part.split(',').forEach(function (n) {
+            var name = n.trim();
+            var midi = AUDIT_MIDI_TRACK.indexOf(name) > -1;
+            newTrack(midi, name);
+            if (!add(name))
+                song.call('delete_track', song.getcount('tracks') - 1);
+        });
+        log('buildSet: ' + added + ' added; failed: ' + missing.join(', '));
+        writeTextFile('/tmp/k4_build.txt', 'list "' + part + '": ' + added + ' added; failed: ' + missing.join(', '));
+        return;
+    }
+    if (part !== 'audio') {
+        AUDIT_INSTRUMENTS.forEach(function (n) {
+            newTrack(true, n);
+            if (!add(n))
+                song.call('delete_track', song.getcount('tracks') - 1);
+        });
+        newTrack(true, 'MIDI Effects');
+        AUDIT_MIDI_FX.forEach(function (n) { return add(n); });
+    }
+    if (part === 'midi') {
+        log('buildSet: ' + added + ' devices; not in this Live: ' + missing.join(', '));
+        return;
+    }
+    for (var i = 0; i < AUDIT_AUDIO_TRACK.length; i += BUILD_FX_PER_TRACK) {
+        var names = AUDIT_AUDIO_TRACK.slice(i, i + BUILD_FX_PER_TRACK);
+        newTrack(false, 'FX: ' + names[0] + ' -');
+        names.forEach(function (n) { return add(n); });
+    }
+    var msg = added + ' devices; not in this Live: ' + missing.join(', ');
+    log('buildSet: ' + msg);
+    (0, utils_1.osc)('/debug/buildSet', msg);
+}
+// /debug/stripLeading <name,name,...>: on every track, delete devices from the
+// START of the chain while their name is in the list (a default track
+// template's devices, ahead of the ones /debug/buildSet added). Undoable.
+function stripLeading(arg) {
+    var names = String(arg || '')
+        .split(',')
+        .map(function (n) { return n.trim().toLowerCase(); })
+        .filter(function (n) { return n; });
+    if (!names.length)
+        return;
+    var song = new LiveAPI(consts_1.noFn, 'live_set');
+    var track = new LiveAPI(consts_1.noFn);
+    var dev = new LiveAPI(consts_1.noFn);
+    var removed = 0;
+    var count = song.getcount('tracks');
+    for (var t = 0; t < count; t++) {
+        track.path = 'live_set tracks ' + t;
+        // Each name at most once per track, so a test chain that itself starts
+        // with one of them (an FX track opening with Utility) keeps it.
+        var left = names.slice();
+        while (track.getcount('devices') > 0) {
+            dev.path = 'live_set tracks ' + t + ' devices 0';
+            var k = left.indexOf(String(dev.get('name')).toLowerCase());
+            if (k < 0)
+                break;
+            left.splice(k, 1);
+            track.call('delete_device', 0);
+            removed++;
+        }
+    }
+    log('stripLeading: removed ' + removed);
+    (0, utils_1.osc)('/debug/stripLeading', 'removed ' + removed);
+}
+// /debug/tracks: every track's name and device chain, written to
+// /tmp/k4_tracks.json (read without redirecting the device's replies).
+function dumpTracks() {
+    var song = new LiveAPI(consts_1.noFn, 'live_set');
+    var track = new LiveAPI(consts_1.noFn);
+    var dev = new LiveAPI(consts_1.noFn);
+    var out = [];
+    var count = song.getcount('tracks');
+    for (var t = 0; t < count; t++) {
+        track.path = 'live_set tracks ' + t;
+        var devs = [];
+        var n = track.getcount('devices');
+        for (var d = 0; d < n; d++) {
+            dev.path = 'live_set tracks ' + t + ' devices ' + d;
+            devs.push(String(dev.get('name')));
+        }
+        out.push({ name: String(track.get('name')), devices: devs });
+    }
+    writeTextFile('/tmp/k4_tracks.json', JSON.stringify(out));
+}
+// /debug/deleteTracks <i,j,...>: delete tracks by 0-based index (highest
+// first, so the others keep their numbers), or "returns" for every return
+// track. Undoable.
+function deleteTracks(arg) {
+    var song = new LiveAPI(consts_1.noFn, 'live_set');
+    // "returns" deletes every return track.
+    if (String(arg).trim() === 'returns') {
+        for (var i = song.getcount('return_tracks') - 1; i >= 0; i--) {
+            song.call('delete_return_track', i);
+        }
+        return;
+    }
+    String(arg || '')
+        .split(',')
+        .map(function (x) { return parseInt(x); })
+        .filter(function (x) { return !isNaN(x); })
+        .sort(function (a, b) { return b - a; })
+        .forEach(function (i) { return song.call('delete_track', i); });
+}
 var ctx = null;
 function debugInfo(arg) {
     if (!infoApi)
@@ -601,6 +752,10 @@ var routes = [
     { prefix: '/debug/inputRouting', parse: 'bare', fn: inputRouting },
     { prefix: '/debug/info', parse: 'val', fn: debugInfo },
     { prefix: '/debug/audit', parse: 'bare', fn: audit },
+    { prefix: '/debug/buildSet', parse: 'val', fn: buildSet },
+    { prefix: '/debug/tracks', parse: 'bare', fn: dumpTracks },
+    { prefix: '/debug/deleteTracks', parse: 'val', fn: deleteTracks },
+    { prefix: '/debug/stripLeading', parse: 'val', fn: stripLeading },
     { prefix: '/debug/watch', parse: 'val', fn: debugWatch },
 ];
 exports.routes = routes;
