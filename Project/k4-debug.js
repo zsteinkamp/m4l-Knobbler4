@@ -315,7 +315,9 @@ function debugInfo(arg) {
         var names = [];
         for (var i = 0; i < paramIds.length; i++) {
             infoApi.id = paramIds[i];
-            names.push(i + ':' + String(infoApi.get('name')));
+            var name = String(infoApi.get('name'));
+            var orig = String(infoApi.get('original_name'));
+            names.push(i + ':' + name + (orig !== name ? ' (' + orig + ')' : ''));
         }
         out.params = names;
     }

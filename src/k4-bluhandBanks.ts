@@ -180,6 +180,11 @@ function getParamNameToIdx(
       }
       param.id = paramId
       paramNameToIdx[param.get('name').toString()] = idx
+      // Push names some devices' parameters by their original (internal)
+      // name, e.g. Meld's "MeldVoice_EngineA_Oscillator_Macro1" for "A Osc
+      // Shape". A display name wins where the two collide.
+      const orig = String(param.get('original_name') || '')
+      if (orig && paramNameToIdx[orig] === undefined) paramNameToIdx[orig] = idx
     })
     nameLookupCache[lookupCacheKey] = paramNameToIdx
   }

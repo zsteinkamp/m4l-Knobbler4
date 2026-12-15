@@ -99,7 +99,71 @@ OriginalSimpler:
     1: 'Ve Attack @ Multi Sample=On ; Mode'
     8: 'Volume @ Multi Sample=On ; Zoom'
 
+# Meld: Push labels its switches differently from the parameters (Osc A is
+# MeldVoice_EngineA_On); Bluhand finds a parameter by its original name too.
+InstrumentMeld:
+  _aliases:
+    'Osc A': 'MeldVoice_EngineA_On'
+    'Osc B': 'MeldVoice_EngineB_On'
+    'Filter A': 'MeldVoice_EngineA_Filter_On'
+    'Filter B': 'MeldVoice_EngineB_Filter_On'
+    'LFO 1 A Sync': 'MeldVoice_EngineA_Lfo1_Sync'
+    'LFO 1 B Sync': 'MeldVoice_EngineB_Lfo1_Sync'
+    'LFO 1 A Retrigger': 'MeldVoice_EngineA_Lfo1_Retrigger'
+    'LFO 1 B Retrigger': 'MeldVoice_EngineB_Lfo1_Retrigger'
+    'LFO 2 A Sync': 'MeldVoice_EngineA_Lfo2_Sync'
+    'LFO 2 B Sync': 'MeldVoice_EngineB_Lfo2_Sync'
+    'LFO 2 A Retrigger': 'MeldVoice_EngineA_Lfo2_Retrigger'
+    'LFO 2 B Retrigger': 'MeldVoice_EngineB_Lfo2_Retrigger'
+    'Link Envelopes': 'MeldVoice_LinkAmpEnvelopes'
+    'Limiter': 'MeldVoice_LimiterOn'
+    'Glide A': 'MeldVoice_EngineA_GlideMode'
+    'Glide B': 'MeldVoice_EngineB_GlideMode'
+    'Use Scale': 'MeldVoice_UseScale'
+
 '13.0':
+  # Meld's first page is Main (both engines' type, shape, tone and filter
+  # cutoff) over Osc, which Push fills with the shown engine's copies of
+  # those. Osc instead holds what Main doesn't: the engine switch, its on/off,
+  # pitch, keytracking and reset. Push's transpose follows "Is Effectively
+  # Following Scale", which only Push knows; Meld's Scale Aware stands in.
+  InstrumentMeld:
+    Osc:
+      - 'Selected Engine'
+      - 'MeldVoice_EngineA_On @ Selected Engine=A ; MeldVoice_EngineB_On'
+      - 'MeldVoice_EngineA_Oscillator_Pitch_TransposeOctaves @ Selected Engine=A ; MeldVoice_EngineB_Oscillator_Pitch_TransposeOctaves'
+      - 'MeldVoice_EngineA_Oscillator_Pitch_Transpose @ Selected Engine=A && MeldVoice_UseScale=Off ; MeldVoice_EngineA_Oscillator_Pitch_TransposeScaleDegrees @ Selected Engine=A ; MeldVoice_EngineB_Oscillator_Pitch_Transpose @ Selected Engine=B && MeldVoice_UseScale=Off ; MeldVoice_EngineB_Oscillator_Pitch_TransposeScaleDegrees'
+      - 'MeldVoice_EngineA_Oscillator_Pitch_Detune @ Selected Engine=A ; MeldVoice_EngineB_Oscillator_Pitch_Detune'
+      - 'MeldVoice_EngineA_Oscillator_Pitch_Keytracking @ Selected Engine=A ; MeldVoice_EngineB_Oscillator_Pitch_Keytracking'
+      - 'MeldVoice_EngineA_Oscillator_Reset @ Selected Engine=A ; MeldVoice_EngineB_Oscillator_Reset'
+      - 'MeldVoice_EngineA_Oscillator_ResetToVoiceOffset @ Selected Engine=A ; MeldVoice_EngineB_Oscillator_ResetToVoiceOffset'
+    # Each switch with what it switches. Matrix is all Push-only (its
+    # amounts are Push's own), so it gives way to a Switches bank.
+    Filters:
+      5: 'MeldVoice_EngineA_Filter_On @ Selected Engine=A ; MeldVoice_EngineB_Filter_On'
+    LFO 1:
+      8: 'MeldVoice_EngineA_Lfo1_Sync @ Selected Engine=A ; MeldVoice_EngineB_Lfo1_Sync'
+    LFO 2:
+      4: 'MeldVoice_EngineA_Lfo2_Sync @ Selected Engine=A ; MeldVoice_EngineB_Lfo2_Sync'
+      5: 'MeldVoice_EngineA_Lfo2_Retrigger @ Selected Engine=A ; MeldVoice_EngineB_Lfo2_Retrigger'
+    Mix:
+      4: 'MeldVoice_EngineA_On'
+      8: 'MeldVoice_EngineB_On'
+    Settings:
+      3: 'MeldVoice_UseScale'
+    Matrix: ['-', '-', '-', '-', '-', '-', '-', '-']
+    _add:
+      Switches:
+        - 'MeldVoice_LinkAmpEnvelopes'
+        - 'MeldVoice_EngineA_GlideMode'
+        - 'MeldVoice_EngineB_GlideMode'
+        - 'MeldVoice_LimiterOn'
+        - 'MeldVoice_EngineA_Lfo1_Retrigger @ Selected Engine=A ; MeldVoice_EngineB_Lfo1_Retrigger'
+        - '-'
+        - '-'
+        - '-'
+    _order:
+      [Main, Osc, Filters, Envelopes, LFO 1, LFO 2, Mix, Global/Out, Settings, Switches, Matrix]
   # Live 13's sidechain banks open with three routing selectors Bluhand can't
   # show (Input Type, Input Channel, Position). Their switches go there, in
   # one order on every device: External, Listen, then S/C EQ On beside the
@@ -224,7 +288,7 @@ OriginalSimpler:
       1: 'External'
       2: 'S/C Mix'
       3: 'S/C Gain'
-      4: '-'
+      4: 'Listen'
       5: 'S/C EQ On'
   MultibandDynamics:
     Sidechain:
@@ -284,11 +348,21 @@ OriginalSimpler:
       8: 'LFO 1 @ Select LFO=LFO 1 ; LFO 2 @ Select LFO=LFO 2 ; LFO 3 @ Select LFO=LFO 3'
 
   # Auto Shift: each switch where Push shows a control Bluhand can't.
+  # Each remaining switch beside the knob it belongs with.
+  Collision:
+    Mix:
+      8: 'Structure'
+  Shifter:
+    Env Follow:
+      6: 'RM Drive'
+    Sidechain:
+      6: 'RM Drive'
   AutoShift:
     Detail:
       6: 'Live Mode'
     Quantizer:
       4: 'Use Scale'
+      5: 'Smooth'
     MIDI:
       1: 'MIDI In'
       2: 'Mono Poly'

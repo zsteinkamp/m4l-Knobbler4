@@ -340,7 +340,9 @@ function debugInfo(arg: any) {
     const names: string[] = []
     for (let i = 0; i < paramIds.length; i++) {
       infoApi.id = paramIds[i]
-      names.push(i + ':' + String(infoApi.get('name')))
+      const name = String(infoApi.get('name'))
+      const orig = String(infoApi.get('original_name'))
+      names.push(i + ':' + name + (orig !== name ? ' (' + orig + ')' : ''))
     }
     out.params = names
   }

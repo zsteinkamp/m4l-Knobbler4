@@ -330,6 +330,44 @@ const OPERATOR: Record<string, ControlDef> = {
   },
 }
 
+// Meld: the shown engine is Live's own (MeldDevice.selected_engine), so it
+// follows Live's device view; the rest are Push's view switches.
+const MELD: Record<string, ControlDef> = {
+  'Selected Engine': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'selected_engine',
+    items: ['A', 'B'],
+  },
+  'Selected Env': { kind: 'selector', items: ['Amp', 'Mod'] },
+  'Envelope View': { kind: 'selector', items: ['Time', 'Slope'] },
+  'LFO1 Effect': { kind: 'selector', items: ['Effect 1', 'Effect 2'] },
+  'Selected Modulation Page': {
+    kind: 'selector',
+    items: ['Matrix', 'MIDI', 'Cross'],
+  },
+  // "Stack" in Meld's UI.
+  UnisonVoices: {
+    kind: 'prop',
+    on: 'device',
+    prop: 'unison_voices',
+    items: ['Off', '2', '3'],
+  },
+  PolyVoices: {
+    kind: 'prop',
+    on: 'device',
+    prop: 'poly_voices',
+    items: ['2', '3', '4', '5', '6', '8', '12'],
+  },
+  // mono_poly is 0 for mono, as on Wavetable.
+  MonoPoly: {
+    kind: 'prop',
+    on: 'device',
+    prop: 'mono_poly',
+    items: ['Mono', 'Poly'],
+  },
+}
+
 // EQ Eight: Push picks the shown band; the rest are Eq8Device properties.
 // Edit Mode picks the B channel (Right / Side) in Left/Right and Mid/Side.
 const EQ8: Record<string, ControlDef> = {
@@ -352,6 +390,7 @@ const EQ8: Record<string, ControlDef> = {
 const DEVICE_CONTROLS: Record<string, Record<string, ControlDef>> = {
   Delay: DELAY,
   Eq8: EQ8,
+  InstrumentMeld: MELD,
   Operator: OPERATOR,
   OriginalSimpler: SIMPLER,
   InstrumentVector: WAVETABLE,

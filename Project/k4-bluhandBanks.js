@@ -161,6 +161,12 @@ function getParamNameToIdx(deviceObj, paramIds) {
             }
             param_1.id = paramId;
             paramNameToIdx[param_1.get('name').toString()] = idx;
+            // Push names some devices' parameters by their original (internal)
+            // name, e.g. Meld's "MeldVoice_EngineA_Oscillator_Macro1" for "A Osc
+            // Shape". A display name wins where the two collide.
+            var orig = String(param_1.get('original_name') || '');
+            if (orig && paramNameToIdx[orig] === undefined)
+                paramNameToIdx[orig] = idx;
         });
         nameLookupCache[lookupCacheKey] = paramNameToIdx;
     }
