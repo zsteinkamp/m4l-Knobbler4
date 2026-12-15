@@ -148,6 +148,18 @@ What people are saying about Knobbler.
 
 ---
 
+> The amount you update this app blows me away and reminds me I need to make more music...
+>
+> — **u/neversummer427**, Reddit
+
+---
+
+> Thank you for putting in so much work!! This is my favorite Ableton companion ever
+>
+> — **u/Clear-Quantity2875**, Reddit
+
+---
+
 And one YouTube video title says it all:
 
 > **I CAN'T STOP USING THIS APP.**
