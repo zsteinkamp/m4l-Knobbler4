@@ -240,6 +240,8 @@ function parkObservers(slot) {
         slot.nameApi.id = 0;
     if (slot.autoApi)
         slot.autoApi.id = 0;
+    if (slot.stateApi)
+        slot.stateApi.id = 0;
 }
 // Bind slot (1-based) to a k4-controls control of the host device.
 function setControl(idx, name) {
@@ -329,6 +331,7 @@ function initSlots() {
             valueApi: null,
             nameApi: null,
             autoApi: null,
+            stateApi: null,
             paramId: 0,
             min: 0,
             max: 1,
@@ -392,6 +395,7 @@ function setParamIdx(idx, paramIdx) {
     // Only bind the name/automation observers once we know the id resolves.
     slot.nameApi = (0, liveApi_1.ensureObs)(slot.nameApi, pid, makeSlotCb(idx, 'name', onSlotNameChange), 'name');
     slot.autoApi = (0, liveApi_1.ensureObs)(slot.autoApi, pid, makeSlotCb(idx, 'automation_state', emitSlotAuto), 'automation_state');
+    slot.stateApi = (0, liveApi_1.ensureObs)(slot.stateApi, pid, makeSlotCb(idx, 'state', emitSlotAuto), 'state');
     var meta = (0, deviceParam_1.readParamMeta)(slot.valueApi);
     slot.min = meta.min;
     slot.max = meta.max;

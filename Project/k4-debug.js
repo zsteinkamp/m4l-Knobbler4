@@ -601,6 +601,11 @@ function debugInfo(arg) {
         path: String(infoApi.unquotedpath),
         info: String(infoApi.info),
     };
+    // A parameter: its value and whether Live lets it be changed.
+    if (out.type === 'DeviceParameter') {
+        ;
+        ['name', 'value', 'is_enabled', 'state', 'automation_state'].forEach(function (k) { return (out[k] = String(infoApi.get(k))); });
+    }
     var isRack = String(infoApi.get('can_have_chains')) === '1';
     var paramIds = [];
     if (isRack) {

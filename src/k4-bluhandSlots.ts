@@ -39,6 +39,9 @@ interface BluSlot {
   valueApi: LiveAPI
   nameApi: LiveAPI
   autoApi: LiveAPI
+  // is_enabled can't be observed; a parameter's `state` can, and changes with
+  // it (Scale's Base greys out while Use Current Scale is on).
+  stateApi: LiveAPI
   paramId: number
   min: number
   max: number
@@ -303,6 +306,7 @@ function parkObservers(slot: BluSlot) {
   if (slot.valueApi) slot.valueApi.id = 0
   if (slot.nameApi) slot.nameApi.id = 0
   if (slot.autoApi) slot.autoApi.id = 0
+  if (slot.stateApi) slot.stateApi.id = 0
 }
 
 // Bind slot (1-based) to a k4-controls control of the host device.
@@ -394,6 +398,7 @@ export function initSlots() {
       valueApi: null,
       nameApi: null,
       autoApi: null,
+      stateApi: null,
       paramId: 0,
       min: 0,
       max: 1,
@@ -467,6 +472,12 @@ export function setParamIdx(idx: number, paramIdx: number) {
     pid,
     makeSlotCb(idx, 'automation_state', emitSlotAuto),
     'automation_state'
+  )
+  slot.stateApi = ensureObs(
+    slot.stateApi,
+    pid,
+    makeSlotCb(idx, 'state', emitSlotAuto),
+    'state'
   )
 
   const meta = readParamMeta(slot.valueApi)
