@@ -7782,7 +7782,7 @@ var require_parser = __commonJS({
   "node_modules/xml2js/lib/parser.js"(exports2) {
     (function() {
       "use strict";
-      var bom, defaults, events, isEmpty, processItem, processors, sax, setImmediate, bind = function(fn, me) {
+      var bom, defaults, defineProperty, events, isEmpty, processItem, processors, sax, setImmediate, bind = function(fn, me) {
         return function() {
           return fn.apply(me, arguments);
         };
@@ -7814,6 +7814,15 @@ var require_parser = __commonJS({
           item = process2(item, key);
         }
         return item;
+      };
+      defineProperty = function(obj, key, value) {
+        var descriptor;
+        descriptor = /* @__PURE__ */ Object.create(null);
+        descriptor.value = value;
+        descriptor.writable = true;
+        descriptor.enumerable = true;
+        descriptor.configurable = true;
+        return Object.defineProperty(obj, key, descriptor);
       };
       exports2.Parser = function(superClass) {
         extend(Parser, superClass);
@@ -7875,13 +7884,13 @@ var require_parser = __commonJS({
         Parser.prototype.assignOrPush = function(obj, key, newValue) {
           if (!(key in obj)) {
             if (!this.options.explicitArray) {
-              return obj[key] = newValue;
+              return defineProperty(obj, key, newValue);
             } else {
-              return obj[key] = [newValue];
+              return defineProperty(obj, key, [newValue]);
             }
           } else {
             if (!(obj[key] instanceof Array)) {
-              obj[key] = [obj[key]];
+              defineProperty(obj, key, [obj[key]]);
             }
             return obj[key].push(newValue);
           }
@@ -7935,7 +7944,7 @@ var require_parser = __commonJS({
                   if (_this.options.mergeAttrs) {
                     _this.assignOrPush(obj, processedKey, newValue);
                   } else {
-                    obj[attrkey][processedKey] = newValue;
+                    defineProperty(obj[attrkey], processedKey, newValue);
                   }
                 }
               }
@@ -7978,7 +7987,11 @@ var require_parser = __commonJS({
                 }
               }
               if (isEmpty(obj)) {
-                obj = _this.options.emptyTag !== "" ? _this.options.emptyTag : emptyStr;
+                if (typeof _this.options.emptyTag === "function") {
+                  obj = _this.options.emptyTag();
+                } else {
+                  obj = _this.options.emptyTag !== "" ? _this.options.emptyTag : emptyStr;
+                }
               }
               if (_this.options.validator != null) {
                 xpath = "/" + function() {
@@ -8020,7 +8033,7 @@ var require_parser = __commonJS({
                   objClone = {};
                   for (key in obj) {
                     if (!hasProp.call(obj, key)) continue;
-                    objClone[key] = obj[key];
+                    defineProperty(objClone, key, obj[key]);
                   }
                   s[_this.options.childkey].push(objClone);
                   delete obj["#name"];
@@ -8035,7 +8048,7 @@ var require_parser = __commonJS({
                 if (_this.options.explicitRoot) {
                   old = obj;
                   obj = {};
-                  obj[nodeName] = old;
+                  defineProperty(obj, nodeName, old);
                 }
                 _this.resultObject = obj;
                 _this.saxParser.ended = true;
