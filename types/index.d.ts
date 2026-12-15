@@ -26,6 +26,10 @@ type MessageType = [string, ...(number | boolean | string)[]]
 type NameBank = {
   name: string
   paramNames: (string | number)[]
+  // Push's option buttons, by slot (k4-deviceParamMaps); '-' is none.
+  optionNames?: string[]
+  // The page holds one bank of 8 (an odd bank count's last page).
+  single?: boolean
 }
 type BluhandBank = {
   name: string

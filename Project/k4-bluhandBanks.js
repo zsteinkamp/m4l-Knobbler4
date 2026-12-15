@@ -81,7 +81,7 @@ function controlLookup(deviceType, deviceObj, paramIds, paramNameToIdx, selector
                 return selector(name, c.items);
             return propValueString(c, deviceObj);
         }
-        var idx = paramNameToIdx[name];
+        var idx = paramNameToIdx[(0, k4_controls_1.paramNameFor)(deviceType, name)];
         if (idx === undefined || !paramIds[idx])
             return null;
         return paramValueString(paramIds[idx]);
@@ -191,7 +191,7 @@ function conditionParamIds(deviceType, deviceObj, paramIds) {
     var paramNameToIdx = getParamNameToIdx(deviceObj, paramIds);
     var ids = [];
     names.forEach(function (n) {
-        var idx = paramNameToIdx[n];
+        var idx = paramNameToIdx[(0, k4_controls_1.paramNameFor)(deviceType, n)];
         if (idx !== undefined && paramIds[idx])
             ids.push(paramIds[idx]);
     });
@@ -255,79 +255,127 @@ function getBankParamArr(paramIds, deviceType, deviceObj, selector) {
         return getBasicParamArr(paramIds);
     }
     var paramNameToIdx = getParamNameToIdx(deviceObj, paramIds);
-    // A device whose banks use conditional slots is laid out by POSITION, like
-    // Push: a slot with nothing to show stays empty instead of closing up.
+    // A device whose banks use conditional slots, or that has option buttons,
+    // is laid out by POSITION, like Push: a slot with nothing to show stays
+    // empty instead of closing up (and an option button can take it).
     var positional = deviceParamMap.some(function (nameBank) {
-        return nameBank.paramNames.some(function (n) { return typeof n === 'string' && (0, k4_condSlots_1.isConditionalSlot)(n); });
+        return !!nameBank.optionNames ||
+            nameBank.paramNames.some(function (n) { return typeof n === 'string' && (0, k4_condSlots_1.isConditionalSlot)(n); });
     });
     var lookup = positional
         ? controlLookup(deviceType, deviceObj, paramIds, paramNameToIdx, selector)
         : null;
+    // One slot's entry: a parameter index, a control name, or -1 for nothing.
+    function entryFor(paramName) {
+        if (paramName === undefined || paramName === null)
+            return -1;
+        // can specify a param index instead of a name in the data structure
+        if (typeof paramName === 'number')
+            return paramName;
+        var name = String(paramName);
+        if (positional) {
+            name = (0, k4_condSlots_1.resolveSlot)(name, lookup);
+            if (name === null)
+                return -1;
+        }
+        // can have multiple options pipe-separated (e.g. for meld)
+        for (var _i = 0, _a = name.split('|'); _i < _a.length; _i++) {
+            var singleName = _a[_i];
+            // A control of that name wins over a parameter, as on Push. A
+            // read-only one (Multi Sample) is for conditions only.
+            var c = (0, k4_controls_1.controlFor)(deviceType, singleName);
+            if (c)
+                return c.kind === 'selector' || !c.readOnly ? singleName : -1;
+            var pIdx = paramNameToIdx[(0, k4_controls_1.paramNameFor)(deviceType, singleName)];
+            if (pIdx !== undefined)
+                return pIdx + 1;
+        }
+        // the world of parameters is a complicated one
+        return -1;
+    }
+    // Can this name ever show something on this device (a writable control or
+    // a parameter)? Zoom can't: Push-only, nothing in Live behind it.
+    function canShow(name) {
+        var c = (0, k4_controls_1.controlFor)(deviceType, name);
+        if (c)
+            return c.kind === 'selector' || !c.readOnly;
+        return paramNameToIdx[(0, k4_controls_1.paramNameFor)(deviceType, name)] !== undefined;
+    }
+    // A slot that is empty in EVERY state of the device. Only those take an
+    // option button: a slot that is merely empty right now (Simpler's Loop Fade
+    // with Warp on) would otherwise flip between the option and its parameter.
+    function alwaysEmpty(paramName) {
+        if (paramName === undefined || paramName === null)
+            return true;
+        if (typeof paramName === 'number')
+            return false;
+        return !(0, k4_condSlots_1.slotNames)(String(paramName)).some(canShow);
+    }
     var ret = [];
+    var shown = [];
+    // Whether the last page holds only one bank of 8, so another can pair in.
+    var lastHalf = false;
     deviceParamMap.forEach(function (nameBank) {
-        var row = {
-            name: nameBank.name,
-            paramIdxArr: [],
-        };
+        var options = nameBank.optionNames || [];
+        var row = { name: nameBank.name, paramIdxArr: [] };
         // paramNames can be sparse (k4-deviceParamMaps writes the second bank of
         // a pair at 8+), so walk by index.
-        for (var slot = 0; slot < nameBank.paramNames.length; slot++) {
-            var paramName = nameBank.paramNames[slot];
-            if (paramName === undefined) {
-                if (positional)
-                    row.paramIdxArr.push(-1);
+        var n = Math.max(nameBank.paramNames.length, options.length);
+        for (var slot = 0; slot < n; slot++) {
+            var entry = entryFor(nameBank.paramNames[slot]);
+            // A knob that never shows anything takes the option button above it.
+            if (entry === -1 && alwaysEmpty(nameBank.paramNames[slot])) {
+                var option = entryFor(options[slot]);
+                if (option !== -1 && shown.indexOf(option) < 0)
+                    entry = option;
+            }
+            if (entry === -1 && !positional)
                 continue;
-            }
-            var found = false;
-            var pIdx = null;
-            if (typeof paramName === 'number') {
-                // can specify a param index instead of a name in the data structure
-                row.paramIdxArr.push(paramName);
-                continue;
-            }
-            if (positional) {
-                paramName = (0, k4_condSlots_1.resolveSlot)(String(paramName), lookup);
-                if (paramName === null) {
-                    row.paramIdxArr.push(-1);
-                    continue;
-                }
-            }
-            var control = null;
-            for (var _i = 0, _a = paramName.toString().split('|'); _i < _a.length; _i++) {
-                var singleName = _a[_i];
-                // A control of that name wins over a parameter, as on Push. A
-                // read-only one (Multi Sample) is for conditions only.
-                var c = (0, k4_controls_1.controlFor)(deviceType, singleName);
-                if (c) {
-                    if (c.kind === 'selector' || !c.readOnly)
-                        control = singleName;
-                    break;
-                }
-                // can have multiple options pipe-separated (e.g. for meld)
-                pIdx = paramNameToIdx[singleName];
-                if (pIdx !== undefined) {
-                    found = true;
-                    break;
-                }
-            }
-            if (control) {
-                row.paramIdxArr.push(control);
-                continue;
-            }
-            if (!found) {
-                // the world of parameters is a complicated one
-                if (positional)
-                    row.paramIdxArr.push(-1);
-                continue;
-            }
-            row.paramIdxArr.push(pIdx + 1);
+            if (entry !== -1)
+                shown.push(entry);
+            row.paramIdxArr.push(entry);
         }
         // A page of Push-only controls Bluhand can't show (Simpler's Warp page
         // with no sample) would be all empty slots: leave it out.
         if (positional && row.paramIdxArr.every(function (e) { return e === -1; }))
             return;
         ret.push(row);
+        lastHalf = !!nameBank.single;
     });
+    // Option buttons with no empty slot under them go on Options pages after the
+    // banks, closed up. Push's actions (Simpler's Reverse, Wavetable's Add to
+    // Matrix) resolve to nothing and drop out.
+    var leftover = [];
+    deviceParamMap.forEach(function (nameBank) {
+        ;
+        (nameBank.optionNames || []).forEach(function (name) {
+            var e = entryFor(name);
+            if (e !== -1 && shown.indexOf(e) < 0 && leftover.indexOf(e) < 0) {
+                leftover.push(e);
+            }
+        });
+    });
+    // They make banks of 8 like any other (Options, Options 2, ...), paired two
+    // to a page, the first one pairing into a last page that has one bank only
+    // (Utility: "Main / Options").
+    for (var i = 0, k = 1; i < leftover.length; i += 8, k++) {
+        var bank = leftover.slice(i, i + 8);
+        while (bank.length < 8)
+            bank.push(-1);
+        var name = k === 1 ? 'Options' : 'Options ' + k;
+        if (lastHalf) {
+            var page = ret[ret.length - 1];
+            while (page.paramIdxArr.length < 8)
+                page.paramIdxArr.push(-1);
+            page.name += ' / ' + name;
+            page.paramIdxArr = page.paramIdxArr.concat(bank);
+            lastHalf = false;
+        }
+        else {
+            ret.push({ name: name, paramIdxArr: bank });
+            lastHalf = true;
+        }
+    }
     return ret;
 }
 exports.getBankParamArr = getBankParamArr;

@@ -1,6 +1,6 @@
 # Bluhand banks for devices Push doesn't define. Every other device's banks come
-# from Push (src/pushBanks.yaml, generated), with Bluhand's deliberate changes in
-# src/bankOverrides.yaml. A device listed here AND in pushBanks.yaml is an error.
+# from Push (src/pushBanks/<version>.yaml, generated), with Bluhand's deliberate changes in
+# src/bankOverrides.yaml. Used only for a Live version whose Push lacks the device.
 # Pipe-separated values (e.g. "Old Name|New Name") provide fallback matching
 # across Live versions where parameter names were renamed.
 

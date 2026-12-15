@@ -1,0 +1,6 @@
+MAIN_KEY = 'Main'
+PARAMETERS_KEY = 'Parameters'
+OPTIONS_KEY = 'Options'
+VIEW_DESCRIPTION_KEY = 'view_description'
+NAME_REMAPPING_KEY = 'name_remapping'
+PARAMETER_SPANS = 'parameter_spans'

@@ -11,7 +11,7 @@
 //          joined by " && " / " || ", evaluated left to right like Push's
 //          if_parameter(...).has_value(...).and_parameter(...) chains.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.condNames = exports.resolveSlot = exports.condHolds = exports.isConditionalSlot = void 0;
+exports.condNames = exports.slotNames = exports.resolveSlot = exports.condHolds = exports.isConditionalSlot = void 0;
 function isConditionalSlot(slot) {
     return slot === '-' || slot.indexOf(' @ ') > -1 || slot.indexOf(' ; ') > -1;
 }
@@ -55,6 +55,22 @@ function resolveSlot(slot, lookup) {
     return null;
 }
 exports.resolveSlot = resolveSlot;
+// Every name ("X|Y" split) any case of the slot can show, whatever the state.
+function slotNames(slot) {
+    var out = [];
+    slot.split(' ; ').forEach(function (c) {
+        var at = c.indexOf(' @ ');
+        var names = at > -1 ? c.slice(0, at) : c;
+        if (names === '-' || names === '')
+            return;
+        names.split('|').forEach(function (n) {
+            if (out.indexOf(n) < 0)
+                out.push(n);
+        });
+    });
+    return out;
+}
+exports.slotNames = slotNames;
 // Every control name a slot's conditions read, so the caller can watch them.
 function condNames(slot) {
     var out = [];

@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { getBankParamArr } from './k4-bluhandBanks'
+import { setLiveVersion } from './k4-bankTables'
+
+// These tests are written against Live 12.4's Push banks.
+setLiveVersion('12.4')
 
 // A stand-in for a Max device's LiveAPI handle: just its bank functions.
 function maxDevice(banks: { name: string; params: number[] }[]): LiveAPI {
@@ -48,7 +52,7 @@ describe('getBankParamArr for Max devices', () => {
 
 // Simpler: Push's conditional banks. A minimal LiveAPI over a table of
 // objects by id, enough for getBankParamArr's reads.
-describe('getBankParamArr for Simpler (conditional slots)', () => {
+describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
   type Obj = Record<string, any>
   // getBankParamArr caches its LiveAPI handles, so the stub reads whichever
   // table the running test installed.
@@ -95,6 +99,7 @@ describe('getBankParamArr for Simpler (conditional slots)', () => {
     'L Sync Rate',
     'F On',
     'Filter Freq',
+    'S Loop On',
   ]
   const paramIds = names.map((_, i) => 201 + i)
   function objects(device: Obj, sync: number) {
@@ -122,12 +127,11 @@ describe('getBankParamArr for Simpler (conditional slots)', () => {
         'OriginalSimpler',
         simpler(device)
       )
-      expect(banks[0].name).toBe('Global / Main')
-      // bankOverrides puts Global first, so Main is the page's second row
+      expect(banks[0].name).toBe('Main / Global')
 
       // Classic: Zoom has no Live equivalent -> empty; Start and End are the
       // sample's markers (k4-controls); then S Start ...
-      expect(banks[0].paramIdxArr.slice(8, 15)).toEqual([
+      expect(banks[0].paramIdxArr.slice(0, 7)).toEqual([
         -1,
         'Start',
         'End',
@@ -140,7 +144,7 @@ describe('getBankParamArr for Simpler (conditional slots)', () => {
     const multi = { playback_mode: 0, multi_sample_mode: 1, sample: ['id', 0] }
     withLive(objects(multi, 1), () => {
       const banks = getBankParamArr(paramIds, 'OriginalSimpler', simpler(multi))
-      expect(banks[0].paramIdxArr.slice(8, 12)).toEqual([
+      expect(banks[0].paramIdxArr.slice(0, 4)).toEqual([
         idx('Ve Attack'),
         idx('Ve Decay'),
         idx('Ve Sustain'),
@@ -192,5 +196,75 @@ describe('getBankParamArr for Simpler (conditional slots)', () => {
     ])
     // Fe On / Fe Attack aren't in this stub's parameters -> empty, in place
     expect(envSlots('Filter')).toEqual(['Env. Type', -1, -1])
+  })
+
+  it("lays out Push's option buttons as an Options bank", () => {
+    const device = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 0] }
+    withLive(objects(device, 1), () => {
+      const banks = getBankParamArr(
+        paramIds,
+        'OriginalSimpler',
+        simpler(device)
+      )
+      // Simpler's 7 banks leave Pan & PB alone on the last page: Options, a
+      // bank like any other, pairs in.
+      const options = banks.find((b) => b.name === 'Pan & PB / Options')
+      // Retrigger is a device property; Loop and LFO Sync Type are Push's
+      // names for S Loop On and L Sync; Push's actions (Reverse, Crop, ...)
+      // and parameters this stub lacks drop out.
+      expect(options.paramIdxArr.slice(8)).toEqual([
+        idx('S Loop On'), // Main's options come first, in Push's bank order
+        'Retrigger',
+        idx('L Sync'),
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+      ])
+    })
+  })
+
+  it('shows the Wavetable filter the Filter selector picks', () => {
+    const wtNames = ['Flt 1 Freq', 'Flt 2 Freq', 'Flt 1 Res', 'Flt 2 Res']
+    const wtIds = wtNames.map((_, i) => 301 + i)
+    const wtIdx = (n: string) => wtNames.indexOf(n) + 1
+    const o: Record<number, Obj> = {}
+    wtNames.forEach((n, i) => {
+      o[301 + i] = { name: n, value: 0, is_quantized: '0' }
+    })
+    const wavetable = {
+      id: 1,
+      get: (p: string) => (p === 'mono_poly' ? 1 : 0),
+    } as unknown as LiveAPI
+    const filterRow = (filter: string) => {
+      let out: (number | string)[] = []
+      withLive(o, () => {
+        const banks = getBankParamArr(
+          wtIds,
+          'InstrumentVector',
+          wavetable,
+          (name, items) => (name === 'Filter' ? filter : items[0])
+        )
+        const page = banks.find((b) => b.name.indexOf('Filters') === 0)
+        out = page.paramIdxArr.slice(0, 5)
+      })
+      return out
+    }
+    // slot 1 is the selector; Flt N On and Type aren't in this stub
+    expect(filterRow('1')).toEqual([
+      'Filter',
+      -1,
+      -1,
+      wtIdx('Flt 1 Freq'),
+      wtIdx('Flt 1 Res'),
+    ])
+    expect(filterRow('2')).toEqual([
+      'Filter',
+      -1,
+      -1,
+      wtIdx('Flt 2 Freq'),
+      wtIdx('Flt 2 Res'),
+    ])
   })
 })

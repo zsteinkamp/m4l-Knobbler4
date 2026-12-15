@@ -3,11 +3,12 @@
 // (ableton/v2/control_surface/*_decoration and Push2/<device>.py in Live's MIDI
 // Remote Scripts). Push's banks (src/pushBanks.yaml) name these alongside real
 // parameters, both as slots and in slot conditions, so the bank code asks this
-// table first. Two kinds:
+// table first. Three kinds:
 //
 //   prop      a property of the device or its sample ("Start" is the sample's
 //             start_marker). A Bluhand slot binds to it like a parameter, and
 //             a Knobbler slot can map it.
+//   alias     Push's own name for a parameter ("Loop" = Simpler's "S Loop On").
 //   selector  Push-only UI state that picks which parameters a bank shows
 //             ("Env. Type" = Volume/Filter/Pitch). Nothing in Live to read, so
 //             k4-bluhand keeps the value per device for the session, as Push
@@ -17,7 +18,8 @@
 // resolve to an empty slot. A control listed here wins over a parameter of the
 // same name, as on Push.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.formatProp = exports.propRange = exports.enumRaw = exports.enumIndex = exports.usesSample = exports.hasControls = exports.controlFor = void 0;
+exports.formatProp = exports.propRange = exports.enumRaw = exports.enumIndex = exports.usesSample = exports.hasControls = exports.paramNameFor = exports.controlFor = void 0;
+var k4_bankTables_1 = require("./k4-bankTables");
 var ON_OFF = ['Off', 'On'];
 var SIMPLER = {
     Mode: {
@@ -202,15 +204,118 @@ var SIMPLER = {
         int: true,
     },
     'Env. Type': { kind: 'selector', items: ['Volume', 'Filter', 'Pitch'] },
+    // Push's option buttons (Options pages)
+    Retrigger: { kind: 'prop', on: 'device', prop: 'retrigger', items: ON_OFF },
+    Loop: { kind: 'alias', param: 'S Loop On' },
+    LFO: { kind: 'alias', param: 'L On' },
+    'LFO Retrig': { kind: 'alias', param: 'L Retrig' },
+    'LFO Sync Type': { kind: 'alias', param: 'L Sync' },
+};
+// Wavetable (ableton/v2/control_surface/wavetable_decoration). Its banks are
+// steered by six selectors; the rest are InstrumentVector properties.
+// Category and Table (wavetable browsing) read lists Push gets from Live
+// (oscillator_*_wavetables), not listed yet: they resolve to empty slots.
+var EFFECT_MODES = ['None', 'Fm', 'Classic', 'Modern'];
+var WAVETABLE = {
+    Oscillator: { kind: 'selector', items: ['1', '2', 'S', 'Mix'] },
+    Filter: { kind: 'selector', items: ['1', '2'] },
+    // Main's filter knobs follow this; Push has no button for it (only Filter's).
+    'Internal Filter': { kind: 'selector', items: ['1', '2'] },
+    Envelopes: { kind: 'selector', items: ['Amp', 'Env2', 'Env3'] },
+    LFO: { kind: 'selector', items: ['LFO1', 'LFO2'] },
+    'Amp Env View': { kind: 'selector', items: ['Time', 'Slope'] },
+    'Mod Env View': { kind: 'selector', items: ['Time', 'Slope', 'Value'] },
+    // Push's Pitch knob combines Transp and Detune; Transp is the coarse half.
+    'Osc 1 Pitch': { kind: 'alias', param: 'Osc 1 Transp' },
+    'Osc 2 Pitch': { kind: 'alias', param: 'Osc 2 Transp' },
+    'Osc 1 Effect Type': {
+        kind: 'prop',
+        on: 'device',
+        prop: 'oscillator_1_effect_mode',
+        items: EFFECT_MODES,
+    },
+    'Osc 2 Effect Type': {
+        kind: 'prop',
+        on: 'device',
+        prop: 'oscillator_2_effect_mode',
+        items: EFFECT_MODES,
+    },
+    'Unison Mode': {
+        kind: 'prop',
+        on: 'device',
+        prop: 'unison_mode',
+        items: [
+            'None',
+            'Classic',
+            'Shimmer',
+            'Noise',
+            'Phase Sync',
+            'Position Spread',
+            'Random Note',
+        ],
+    },
+    'Unison Voices': {
+        kind: 'prop',
+        on: 'device',
+        prop: 'unison_voice_count',
+        min: 2,
+        max: 8,
+        int: true,
+    },
+    // mono_poly is 0 for mono, so On is 0 (Push: int(not mono_poly)).
+    'Mono On': {
+        kind: 'prop',
+        on: 'device',
+        prop: 'mono_poly',
+        items: ON_OFF,
+        values: [1, 0],
+    },
+    'Poly Voices': {
+        kind: 'prop',
+        on: 'device',
+        prop: 'poly_voices',
+        items: ['2', '3', '4', '5', '6', '7', '8', '16'],
+    },
+    'Filter Routing': {
+        kind: 'prop',
+        on: 'device',
+        prop: 'filter_routing',
+        items: ['Serial', 'Parallel', 'Split'],
+    },
+};
+// Delay (ableton/v2/control_surface/delay_decoration): Main shows the
+// channel this selector picks. Push also flips Link when it changes; Bluhand
+// leaves Link to its own slot.
+var DELAY = {
+    Channel: { kind: 'selector', items: ['L+R', 'Left', 'Right'] },
+    'L Sync Enum': { kind: 'alias', param: 'L Sync' },
+    'R Sync Enum': { kind: 'alias', param: 'R Sync' },
 };
 var DEVICE_CONTROLS = {
+    Delay: DELAY,
     OriginalSimpler: SIMPLER,
+    InstrumentVector: WAVETABLE,
 };
+// A control (prop or selector) of that name, or null. An alias isn't one: it
+// names a parameter, see paramNameFor.
 function controlFor(deviceType, name) {
     var table = DEVICE_CONTROLS[deviceType];
-    return (table && table[name]) || null;
+    var c = table && table[name];
+    return c && c.kind !== 'alias' ? c : null;
 }
 exports.controlFor = controlFor;
+// The parameter name Push's name stands for ("Loop" is Simpler's "S Loop On",
+// "Filter" is Delay's "Filter On"): this table's aliases, then the ones read
+// from Push's decorators for this Live version (scripts/push-banks/options.py).
+function paramNameFor(deviceType, name) {
+    var table = DEVICE_CONTROLS[deviceType];
+    var c = table && table[name];
+    if (c && c.kind === 'alias')
+        return c.param;
+    var pushed = (0, k4_bankTables_1.bankTable)().aliases[deviceType];
+    return (pushed && pushed[name]) || name;
+}
+exports.paramNameFor = paramNameFor;
 function hasControls(deviceType) {
     return !!DEVICE_CONTROLS[deviceType];
 }

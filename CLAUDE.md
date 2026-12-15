@@ -34,7 +34,7 @@ docker exec m4l-knobbler4-node-1 sh -c "cd /app && yarn build"
 docker exec m4l-knobbler4-node-1 sh -c "cd /app && yarn tsc --noEmit"
 docker exec m4l-knobbler4-node-1 sh -c "cd /app && yarn test"
 ```
-The container usually runs `npm run dev` (tsc --watch) on startup, so saving a `src/*.ts` edit auto-recompiles into `Project/`.
+The container usually runs `npm run dev` (tsc --watch) on startup, so saving a `src/*.ts` edit auto-recompiles into `Project/`. **But the watch can miss an edit** (a lost bind-mount event): on 2026-12-14 it recompiled the module that USED a new export and not the module that defined it, so Max threw `(0 , k4_controls_1.paramNameFor) is not a function`. After editing several files, run one `yarn -s tsc` in the container (it emits everything) before reloading the device, or check that no `src/X.ts` is newer than `Project/X.js`.
 
 **Run builds ONE AT A TIME — the devcontainer VM is memory-tight.** Docker Desktop's VM here is ~3.8 GiB and the `tsc --watch` dev chain idles near ~1 GiB, leaving only ~2.8 GiB headroom. A single `tsc` compile of this project (the generated 3000+-line `deviceParams.ts`) runs ~0.5–0.8 GiB, which is fine — but stacking several concurrent `yarn build`/`yarn tsc` invocations exhausts the VM, and the Linux OOM killer reaps `tsc --watch` (stops the container) and can destabilize `dockerd`/the bind-mount sync (symptoms: container exits with `did not receive an exit event`, or a *stale* `/app` mount where the container sees old source). Recovery: `docker restart` (re-syncs the mount); avoid `docker kill`. Prefer just saving the file and letting the watch recompile, or run one `yarn build` and wait for it. Optionally raise Docker Desktop memory to 6–8 GiB for headroom.
 
@@ -451,18 +451,26 @@ is in hand — e.g. telling the app to disable a control at handshake.
 Bluhand lays devices out the way Push does, from three files merged by
 `scripts/generateDeviceParams.js` into `src/deviceParams.ts`:
 
-- **`src/pushBanks.yaml` (generated, never edited):** Push's own banks,
-  transcribed from Live's `Push2/custom_bank_definitions.pyc` by
-  `scripts/push-banks/import.sh` (run on the Mac; it starts a
-  `python:3.11-slim` container, because the module is Live's bytecode and must
-  run under Live's Python minor version). Re-run after a Live update and review
-  the diff. Racks are skipped: k4-bluhand lays them out from their macros.
+- **`src/pushBanks/<major.minor>.yaml` (generated, never edited):** Push's own
+  banks for one Live version, transcribed by `scripts/push-banks/import.sh
+  "<Live.app>"` (run on the Mac; it starts a Python container matching the
+  bytecode's magic number: 3.11 for Live 12, 3.14 for Live 13, whose Push
+  scripts live in `Contents/Helpers/Push3.app/.../python/Push2`). Push's banks
+  really differ between versions (Live 13 renamed many parameters, e.g. Drift's
+  "Voice Mode" is "Global_VoiceMode", and added devices), so deviceParams holds
+  one table per version (`BANK_TABLES`) and `k4-bankTables` picks the running
+  Live's major.minor, else the closest older one, else the oldest. Re-import
+  after each Live update (and each beta) and review the diff. Racks are
+  skipped: k4-bluhand lays them out from their macros.
 - **`src/bankOverrides.yaml`:** our deliberate changes to Push's banks: replace
-  a slot (`6: '...'`), replace a bank (a list), or reorder banks (`_order`).
+  a slot (`6: '...'`), replace a bank (a list), or reorder banks (`_order`). None
+  are in use at present: Bluhand follows Push as is.
   The generator throws when an override no longer matches the base, so a Live
   update that renames a bank fails the build instead of silently dropping it.
-- **`src/deviceBanks.yaml`:** only devices Push doesn't define (Auto Filter 2,
-  Auto Pan 2). Listing a Push device there is an error.
+- **`src/deviceBanks.yaml`:** devices a version's Push doesn't define (Live
+  12's lacks Auto Filter 2 and Auto Pan 2; Live 13's has them, and its own
+  definition wins). Overrides apply to every version that has the device, and
+  one that no longer matches a version's banks fails the build.
 
 **Conditional slots (`k4-condSlots`).** 43 of Push's devices pick a slot's
 parameter by device state: `"A @ cond ; B @ cond ; C"`, first true case wins,
@@ -494,6 +502,21 @@ device's decorator to add one (`dis` the pyc under Python 3.11; the property
 names are in its `setup_parameters`). Simpler's voice counts come from
 `Live.SimplerDevice.get_available_voice_numbers`, which M4L can't call, so
 that list is hand-written.
+
+**Option buttons (`_options`, `_aliases`).** Push gives each bank up to 7
+buttons in its upper row (toggles, page switches, actions); option *i* sits over
+knob *i + 1*. Bluhand puts an option into its bank's slot only when that slot is
+empty in EVERY device state (`alwaysEmpty`: every name it could show is
+unknown to the device), so nothing flips between an option and a parameter;
+the rest close up into Options banks of 8 that pair like any other bank (Utility
+reads "Main / Options"). Actions resolve to nothing and drop out. Push often
+names an option differently from its parameter ("L Delay Sync" = Delay's
+"L Sync"): `scripts/push-banks/options.py` runs every Push2 decorator's
+`__init__` against recording stubs, maps decorators to device classes through
+Push2's `device_decorator_factory`, and import.sh writes the result as
+`_aliases` (→ `DEVICE_ALIASES`, read by `paramNameFor`). Options whose
+parameter follows a selector (Wavetable's Osc) aren't fixed aliases and are
+described by hand in k4-controls.
 
 **Value encoding traps.** A two-choice control or parameter draws as a toggle in
 the app, which treats any nonzero value as on, so it must be sent as exactly

@@ -1,16 +1,18 @@
 # Transcribes Push's own device banks (Push2/custom_bank_definitions in Live's
-# MIDI Remote Scripts) into src/pushBanks.yaml, the base layer of Bluhand's
+# MIDI Remote Scripts) into src/pushBanks/<major.minor>.yaml, the base layer of Bluhand's
 # banks. Run through ./import.sh, which supplies the compiled module.
 #
 # The module is Live's bytecode, so it must run under the same Python minor
-# version Live ships (3.11 for Live 12). It only imports two names from
-# ableton.v2.control_surface, which the stub package next to this file fakes:
+# version Live ships (3.11 for Live 12, 3.14 for Live 13; import.sh picks it).
+# It only imports a few names (Live 12 from ableton.v2.control_surface, Live 13
+# from Push2.banking_util etc.), which the stub packages next to this file fake:
 # `use(name)` records its chained calls instead of building a control.
 #
 # Slot syntax written (see src/k4-condSlots.ts): "A @ cond ; B @ cond ; C",
 # "-" for an empty slot, conditions "Name=Value" / "Name!=Value" / "Name?"
 # joined by " && " / " || ", evaluated left to right.
 
+import json
 import marshal
 import os
 import sys
@@ -67,9 +69,13 @@ def quote(text):
     return "'" + text.replace("'", "''") + "'"
 
 
-def main(pyc_path, live_version):
+def main(pyc_path, live_version, aliases_path=None):
+    aliases = json.load(open(aliases_path)) if aliases_path else {}
     code = marshal.loads(open(pyc_path, 'rb').read()[16:])
-    mod = types.ModuleType('custom_bank_definitions')
+    # Live 13 imports .banking_util / .parameter_slot_description: run it as
+    # part of the stub Push2 package.
+    mod = types.ModuleType('Push2.custom_bank_definitions')
+    mod.__package__ = 'Push2'
     exec(code, mod.__dict__)
     out = [
         '# GENERATED from Live ' + live_version + "'s Push2/custom_bank_definitions",
@@ -81,12 +87,28 @@ def main(pyc_path, live_version):
         if dev in SKIP:
             continue
         out.append(dev + ':')
-        for bank, d in mod.BANK_DEFINITIONS[dev].items():
+        banks = mod.BANK_DEFINITIONS[dev]
+        for bank, d in banks.items():
             out.append('  ' + quote(bank) + ':')
             for s in d['Parameters']:
                 out.append('    - ' + quote(slot(s)))
+        # Push's upper button row for each bank: toggles, page switches and
+        # actions. Bluhand shows the ones it can bind on Options pages.
+        with_options = [(b, d['Options']) for b, d in banks.items() if d.get('Options')]
+        if with_options:
+            out.append('  _options:')
+            for bank, opts in with_options:
+                out.append('    ' + quote(bank) + ':')
+                for s in opts:
+                    out.append('      - ' + quote(slot(s)))
+        # Push's option names for real parameters ("Filter" = "Filter On"),
+        # from options.py.
+        if aliases.get(dev):
+            out.append('  _aliases:')
+            for name, param in sorted(aliases[dev].items()):
+                out.append('    ' + quote(name) + ': ' + quote(param))
     print('\n'.join(out))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])

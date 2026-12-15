@@ -6,12 +6,13 @@
 import { noFn } from './consts'
 import { deviceParamMapFor } from './k4-deviceParamMaps'
 import { MAX_DEVICES } from './deviceParams'
-import { controlFor, enumIndex, PropControl } from './k4-controls'
+import { controlFor, enumIndex, paramNameFor, PropControl } from './k4-controls'
 import {
   condNames,
   ControlLookup,
   isConditionalSlot,
   resolveSlot,
+  slotNames,
 } from './k4-condSlots'
 
 type RecordNameToIdx = Record<string, number>
@@ -88,7 +89,7 @@ function controlLookup(
       if (c.kind === 'selector') return selector(name, c.items)
       return propValueString(c, deviceObj)
     }
-    const idx = paramNameToIdx[name]
+    const idx = paramNameToIdx[paramNameFor(deviceType, name)]
     if (idx === undefined || !paramIds[idx]) return null
     return paramValueString(paramIds[idx])
   }
@@ -209,7 +210,7 @@ export function conditionParamIds(
   const paramNameToIdx = getParamNameToIdx(deviceObj, paramIds)
   const ids: number[] = []
   names.forEach((n) => {
-    const idx = paramNameToIdx[n]
+    const idx = paramNameToIdx[paramNameFor(deviceType, n)]
     if (idx !== undefined && paramIds[idx]) ids.push(paramIds[idx])
   })
   return ids
@@ -281,78 +282,117 @@ export function getBankParamArr(
 
   const paramNameToIdx = getParamNameToIdx(deviceObj, paramIds)
 
-  // A device whose banks use conditional slots is laid out by POSITION, like
-  // Push: a slot with nothing to show stays empty instead of closing up.
-  const positional = deviceParamMap.some((nameBank) =>
-    nameBank.paramNames.some(
-      (n) => typeof n === 'string' && isConditionalSlot(n)
-    )
+  // A device whose banks use conditional slots, or that has option buttons,
+  // is laid out by POSITION, like Push: a slot with nothing to show stays
+  // empty instead of closing up (and an option button can take it).
+  const positional = deviceParamMap.some(
+    (nameBank) =>
+      !!nameBank.optionNames ||
+      nameBank.paramNames.some(
+        (n) => typeof n === 'string' && isConditionalSlot(n)
+      )
   )
   const lookup = positional
     ? controlLookup(deviceType, deviceObj, paramIds, paramNameToIdx, selector)
     : null
 
-  const ret: BluhandBank[] = []
-  deviceParamMap.forEach((nameBank) => {
-    const row: BluhandBank = {
-      name: nameBank.name,
-      paramIdxArr: [],
+  // One slot's entry: a parameter index, a control name, or -1 for nothing.
+  function entryFor(paramName: string | number): number | string {
+    if (paramName === undefined || paramName === null) return -1
+    // can specify a param index instead of a name in the data structure
+    if (typeof paramName === 'number') return paramName
+    let name = String(paramName)
+    if (positional) {
+      name = resolveSlot(name, lookup)
+      if (name === null) return -1
     }
+    // can have multiple options pipe-separated (e.g. for meld)
+    for (const singleName of name.split('|')) {
+      // A control of that name wins over a parameter, as on Push. A
+      // read-only one (Multi Sample) is for conditions only.
+      const c = controlFor(deviceType, singleName)
+      if (c) return c.kind === 'selector' || !c.readOnly ? singleName : -1
+      const pIdx = paramNameToIdx[paramNameFor(deviceType, singleName)]
+      if (pIdx !== undefined) return pIdx + 1
+    }
+    // the world of parameters is a complicated one
+    return -1
+  }
+
+  // Can this name ever show something on this device (a writable control or
+  // a parameter)? Zoom can't: Push-only, nothing in Live behind it.
+  function canShow(name: string): boolean {
+    const c = controlFor(deviceType, name)
+    if (c) return c.kind === 'selector' || !c.readOnly
+    return paramNameToIdx[paramNameFor(deviceType, name)] !== undefined
+  }
+  // A slot that is empty in EVERY state of the device. Only those take an
+  // option button: a slot that is merely empty right now (Simpler's Loop Fade
+  // with Warp on) would otherwise flip between the option and its parameter.
+  function alwaysEmpty(paramName: string | number): boolean {
+    if (paramName === undefined || paramName === null) return true
+    if (typeof paramName === 'number') return false
+    return !slotNames(String(paramName)).some(canShow)
+  }
+
+  const ret: BluhandBank[] = []
+  const shown: (number | string)[] = []
+  // Whether the last page holds only one bank of 8, so another can pair in.
+  let lastHalf = false
+  deviceParamMap.forEach((nameBank) => {
+    const options = nameBank.optionNames || []
+    const row: BluhandBank = { name: nameBank.name, paramIdxArr: [] }
     // paramNames can be sparse (k4-deviceParamMaps writes the second bank of
     // a pair at 8+), so walk by index.
-    for (let slot = 0; slot < nameBank.paramNames.length; slot++) {
-      let paramName = nameBank.paramNames[slot]
-      if (paramName === undefined) {
-        if (positional) row.paramIdxArr.push(-1)
-        continue
+    const n = Math.max(nameBank.paramNames.length, options.length)
+    for (let slot = 0; slot < n; slot++) {
+      let entry = entryFor(nameBank.paramNames[slot])
+      // A knob that never shows anything takes the option button above it.
+      if (entry === -1 && alwaysEmpty(nameBank.paramNames[slot])) {
+        const option = entryFor(options[slot])
+        if (option !== -1 && shown.indexOf(option) < 0) entry = option
       }
-      let found = false
-      let pIdx = null
-      if (typeof paramName === 'number') {
-        // can specify a param index instead of a name in the data structure
-        row.paramIdxArr.push(paramName)
-        continue
-      }
-      if (positional) {
-        paramName = resolveSlot(String(paramName), lookup)
-        if (paramName === null) {
-          row.paramIdxArr.push(-1)
-          continue
-        }
-      }
-      let control: string = null
-      for (const singleName of paramName.toString().split('|')) {
-        // A control of that name wins over a parameter, as on Push. A
-        // read-only one (Multi Sample) is for conditions only.
-        const c = controlFor(deviceType, singleName)
-        if (c) {
-          if (c.kind === 'selector' || !c.readOnly) control = singleName
-          break
-        }
-        // can have multiple options pipe-separated (e.g. for meld)
-        pIdx = paramNameToIdx[singleName]
-        if (pIdx !== undefined) {
-          found = true
-          break
-        }
-      }
-      if (control) {
-        row.paramIdxArr.push(control)
-        continue
-      }
-      if (!found) {
-        // the world of parameters is a complicated one
-        if (positional) row.paramIdxArr.push(-1)
-        continue
-      }
-      row.paramIdxArr.push(pIdx + 1)
+      if (entry === -1 && !positional) continue
+      if (entry !== -1) shown.push(entry)
+      row.paramIdxArr.push(entry)
     }
-
     // A page of Push-only controls Bluhand can't show (Simpler's Warp page
     // with no sample) would be all empty slots: leave it out.
     if (positional && row.paramIdxArr.every((e) => e === -1)) return
     ret.push(row)
+    lastHalf = !!nameBank.single
   })
+
+  // Option buttons with no empty slot under them go on Options pages after the
+  // banks, closed up. Push's actions (Simpler's Reverse, Wavetable's Add to
+  // Matrix) resolve to nothing and drop out.
+  const leftover: (number | string)[] = []
+  deviceParamMap.forEach((nameBank) => {
+    ;(nameBank.optionNames || []).forEach((name) => {
+      const e = entryFor(name)
+      if (e !== -1 && shown.indexOf(e) < 0 && leftover.indexOf(e) < 0) {
+        leftover.push(e)
+      }
+    })
+  })
+  // They make banks of 8 like any other (Options, Options 2, ...), paired two
+  // to a page, the first one pairing into a last page that has one bank only
+  // (Utility: "Main / Options").
+  for (let i = 0, k = 1; i < leftover.length; i += 8, k++) {
+    const bank = leftover.slice(i, i + 8)
+    while (bank.length < 8) bank.push(-1)
+    const name = k === 1 ? 'Options' : 'Options ' + k
+    if (lastHalf) {
+      const page = ret[ret.length - 1]
+      while (page.paramIdxArr.length < 8) page.paramIdxArr.push(-1)
+      page.name += ' / ' + name
+      page.paramIdxArr = page.paramIdxArr.concat(bank)
+      lastHalf = false
+    } else {
+      ret.push({ name, paramIdxArr: bank })
+      lastHalf = true
+    }
+  }
 
   return ret
 }

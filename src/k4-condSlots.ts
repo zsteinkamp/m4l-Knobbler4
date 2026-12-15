@@ -54,6 +54,20 @@ export function resolveSlot(slot: string, lookup: ControlLookup): string {
   return null
 }
 
+// Every name ("X|Y" split) any case of the slot can show, whatever the state.
+export function slotNames(slot: string): string[] {
+  const out: string[] = []
+  slot.split(' ; ').forEach((c) => {
+    const at = c.indexOf(' @ ')
+    const names = at > -1 ? c.slice(0, at) : c
+    if (names === '-' || names === '') return
+    names.split('|').forEach((n) => {
+      if (out.indexOf(n) < 0) out.push(n)
+    })
+  })
+  return out
+}
+
 // Every control name a slot's conditions read, so the caller can watch them.
 export function condNames(slot: string): string[] {
   const out: string[] = []

@@ -7,7 +7,7 @@
 import { colorToString, dequote, osc, setOscSink } from './utils'
 import { noFn } from './consts'
 import {
-  ControlDef,
+  SelectorControl,
   controlFor,
   enumIndex,
   enumRaw,
@@ -51,7 +51,7 @@ interface BluSlot {
   steps: MacroSteps | null
   // A k4-controls control instead of a parameter (paramId stays 0). For a
   // property, valueApi observes it on `objId` (the device or its sample).
-  control: ControlDef
+  control: PropControl | SelectorControl
   controlName: string
   objId: number
   sampleLength: number
