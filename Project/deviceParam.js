@@ -16,7 +16,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     return to.concat(ar || Array.prototype.slice.call(from));
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.propToStep = exports.stepToProp = exports.stepValue = exports.macroSteps = exports.clearMacroStepsCache = exports.probeMacroSteps = exports.isNumericLabel = exports.MAX_MACRO_STEPS = exports.valueString = exports.readParamMeta = exports.propToValue = exports.valueToProp = void 0;
+exports.propToStep = exports.choiceProp = exports.stepToProp = exports.stepValue = exports.macroSteps = exports.clearMacroStepsCache = exports.probeMacroSteps = exports.isNumericLabel = exports.MAX_MACRO_STEPS = exports.valueString = exports.readParamMeta = exports.propToValue = exports.valueToProp = void 0;
 var utils_1 = require("./utils");
 // Map a raw parameter value in [min,max] to a 0..1 proportion, remapped through
 // the output sub-range [outMin,outMax]. Clamped to 0..1.
@@ -179,6 +179,14 @@ function stepToProp(k, count) {
     return count > 1 ? Math.min(1, (k + 0.01) / (count - 1)) : 0;
 }
 exports.stepToProp = stepToProp;
+// /valN for the k-th of `count` choices. Two choices draw as a toggle in the
+// app (SliderButton), which reads any nonzero value as on, so they get exactly
+// 0/1, as a two-value parameter's scaled value does; more get MultiButton's
+// index encoding (stepToProp).
+function choiceProp(k, count) {
+    return count === 2 ? (k > 0 ? 1 : 0) : stepToProp(k, count);
+}
+exports.choiceProp = choiceProp;
 function propToStep(prop, count) {
     return Math.max(0, Math.min(count - 1, Math.floor(prop * (count - 1))));
 }

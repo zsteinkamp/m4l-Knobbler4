@@ -44,7 +44,7 @@ var log = (0, utils_1.logFactory)(k4_config_1.default);
 // require() doesn't share module state across files in [v8]).
 var ctx = {
     osc: oscBatch.send,
-    knobbler: { bkMap: KnobblerCore.bkMap },
+    knobbler: { bkMap: KnobblerCore.bkMap, bkMapPath: KnobblerCore.bkMapPath },
     sidebar: { sidebarMeters: sidebarMixer.sidebarMeters },
     pluginWindow: { deviceChanged: pluginWindow.deviceChanged },
     rackChains: {

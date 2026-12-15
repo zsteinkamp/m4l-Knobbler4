@@ -446,6 +446,62 @@ version read (`live_app` → `get_major_version`/`get_minor_version`/
 `get_bugfix_version`) only for what must be answered *before* a suitable object
 is in hand — e.g. telling the app to disable a control at handshake.
 
+## Bluhand banks: Push's layouts, overrides, and device controls
+
+Bluhand lays devices out the way Push does, from three files merged by
+`scripts/generateDeviceParams.js` into `src/deviceParams.ts`:
+
+- **`src/pushBanks.yaml` (generated, never edited):** Push's own banks,
+  transcribed from Live's `Push2/custom_bank_definitions.pyc` by
+  `scripts/push-banks/import.sh` (run on the Mac; it starts a
+  `python:3.11-slim` container, because the module is Live's bytecode and must
+  run under Live's Python minor version). Re-run after a Live update and review
+  the diff. Racks are skipped: k4-bluhand lays them out from their macros.
+- **`src/bankOverrides.yaml`:** our deliberate changes to Push's banks: replace
+  a slot (`6: '...'`), replace a bank (a list), or reorder banks (`_order`).
+  The generator throws when an override no longer matches the base, so a Live
+  update that renames a bank fails the build instead of silently dropping it.
+- **`src/deviceBanks.yaml`:** only devices Push doesn't define (Auto Filter 2,
+  Auto Pan 2). Listing a Push device there is an error.
+
+**Conditional slots (`k4-condSlots`).** 43 of Push's devices pick a slot's
+parameter by device state: `"A @ cond ; B @ cond ; C"`, first true case wins,
+`-` is an empty slot. A device with any conditional slot is laid out by
+POSITION (an unresolvable slot stays empty instead of closing up, so the rest
+keep Push's places), a page that resolves to all-empty is dropped, and
+k4-bluhand observes exactly what the conditions read (parameters via
+`conditionParamIds`, properties via `conditionProps`) and re-lays out when one
+changes, re-sending the bank only if the layout actually changed.
+
+**Device controls (`k4-controls`).** Push's device DECORATORS
+(`ableton/v2/control_surface/*_decoration`, `Push2/<device>.py`) add controls
+that aren't parameters; Push's banks name them like parameters, in slots and in
+conditions. `DEVICE_CONTROLS` describes them per device class, and a control
+wins over a parameter of the same name, as on Push. Two kinds:
+- **prop:** a property of the device or its sample (Simpler's Start =
+  `sample.start_marker`, Warp Mode = `sample.warp_mode`). A Bluhand slot binds
+  to it like a parameter (`Slots.setControl`), and it maps onto Knobbler: the
+  stored path is `"<device path> ctl <name>"` (knobblerCore "Control slots"),
+  so persistence, moves, swaps and the structure watchers need nothing new.
+  A sample control re-binds when the device loads another sample.
+- **selector:** Push-only UI state that picks what a bank shows (Simpler's
+  Env. Type). Kept by k4-bluhand per device id for the session, as Push does
+  (lost on set reload, like the Bluhand lock). Shown as buttons; never mapped
+  to Knobbler.
+Push-only controls with nothing in Live behind them (Zoom, Nudge) aren't listed
+and resolve to an empty slot. Only Simpler is described so far; read a
+device's decorator to add one (`dis` the pyc under Python 3.11; the property
+names are in its `setup_parameters`). Simpler's voice counts come from
+`Live.SimplerDevice.get_available_voice_numbers`, which M4L can't call, so
+that list is hand-written.
+
+**Value encoding traps.** A two-choice control or parameter draws as a toggle in
+the app, which treats any nonzero value as on, so it must be sent as exactly
+0/1 (`choiceProp`), never MultiButton's `(k + 0.01)/(n - 1)`. And a LiveAPI
+observer fires when it's armed: set a slot's kind flags (`isVariations`,
+`ctlDef`) only once the handle the callback reads is stored, or that first
+call reads a half-built slot.
+
 ## Live 13 differences (found in the beta, Nov 2026)
 
 - **Return tracks report `can_be_armed = 1`** but have no input routing:

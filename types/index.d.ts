@@ -29,7 +29,8 @@ type NameBank = {
 }
 type BluhandBank = {
   name: string
-  paramIdxArr: number[]
+  // parameter index (1-based), -1 = empty, or a k4-controls control name
+  paramIdxArr: (number | string)[]
 }
 
 // Orchestrator context: the entry owns the live module singletons + shared
@@ -41,7 +42,11 @@ interface AppContext {
   // instance to this in init() via setOscSink(ctx.osc) — require() gives every
   // file a separate utils instance, so the batch buffer is reached through ctx.
   osc(addr: string, val: any): void
-  knobbler: { bkMap(knobblerSlot: number, paramId: number): void }
+  knobbler: {
+    bkMap(knobblerSlot: number, paramId: number): void
+    // a Bluhand control slot (k4-controls): "<device path> ctl <name>"
+    bkMapPath(knobblerSlot: number, path: string): void
+  }
   sidebar: { sidebarMeters(val: number): void }
   // Plug-in editor windows follow the focused device (-> k4-pluginWindow).
   // deviceId is 0 when focus landed somewhere with no device.

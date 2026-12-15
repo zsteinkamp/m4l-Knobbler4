@@ -1,0 +1,21 @@
+# Bluhand's deliberate changes to Push's banks (src/pushBanks.yaml, generated).
+# Keep each one small and say why, so a regenerated base after a Live update
+# still applies them.
+#
+#   Device:
+#     Bank name:           # must exist in pushBanks.yaml for that device
+#       6: 'slot'          # replace slot 6 (1-based) of that bank
+#     Other bank:          # ...or a list replaces the whole bank
+#       - 'slot'
+#     _order: [B, A, ...]  # reorder the banks (must list every one)
+#
+# Slot syntax: see src/k4-condSlots.ts.
+
+OriginalSimpler:
+  # Global first: the everyday controls (Glide, Transpose, Volume) on the first
+  # page, ahead of Main's sample editing.
+  _order: [Global, Main, Envelopes, Warp, Filter, LFO, Pan & PB]
+  Filter:
+    # Push leaves this slot empty for a Clean circuit and offers Filter Slope as
+    # a button; Bluhand has no button row, so Slope fills the empty slot.
+    6: 'Filter Morph @ Filter Type=Morph ; Filter Slope @ Filter Type=Lowpass && Filter Circuit - LP/HP=Clean ; Filter Slope @ Filter Type=Highpass && Filter Circuit - LP/HP=Clean ; Filter Slope @ Filter Type=Bandpass && Filter Circuit - BP/NO/Morph=Clean ; Filter Slope @ Filter Type=Notch && Filter Circuit - BP/NO/Morph=Clean ; Filter Drive'

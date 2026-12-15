@@ -45,3 +45,152 @@ describe('getBankParamArr for Max devices', () => {
     ])
   })
 })
+
+// Simpler: Push's conditional banks. A minimal LiveAPI over a table of
+// objects by id, enough for getBankParamArr's reads.
+describe('getBankParamArr for Simpler (conditional slots)', () => {
+  type Obj = Record<string, any>
+  // getBankParamArr caches its LiveAPI handles, so the stub reads whichever
+  // table the running test installed.
+  let current: Record<number, Obj> = {}
+  function withLive(objects: Record<number, Obj>, run: () => void) {
+    current = objects
+    const g = globalThis as any
+    const prev = g.LiveAPI
+    g.LiveAPI = class {
+      _id = 0
+      set id(v: number) {
+        this._id = v
+      }
+      get id() {
+        return this._id
+      }
+      get(prop: string) {
+        return current[this._id][prop]
+      }
+    }
+    try {
+      run()
+    } finally {
+      g.LiveAPI = prev
+    }
+  }
+
+  // Parameter ids 201.. in this order (Device On removed).
+  const names = [
+    'Ve Attack',
+    'Ve Decay',
+    'Ve Sustain',
+    'Ve Release',
+    'S Start',
+    'S Length',
+    'S Loop Length',
+    'S Loop Fade',
+    'Pan',
+    'Transpose',
+    'Detune',
+    'Volume',
+    'L Sync',
+    'L Rate',
+    'L Sync Rate',
+    'F On',
+    'Filter Freq',
+  ]
+  const paramIds = names.map((_, i) => 201 + i)
+  function objects(device: Obj, sync: number) {
+    const o: Record<number, Obj> = { 1: device }
+    names.forEach((n, i) => {
+      o[201 + i] = { name: n, value: 0, is_quantized: '0' }
+    })
+    o[201 + names.indexOf('L Sync')] = {
+      name: 'L Sync',
+      value: sync,
+      is_quantized: '1',
+      value_items: ['Free', 'Sync'],
+    }
+    return o
+  }
+  const simpler = (props: Obj) =>
+    ({ id: 1, get: (p: string) => props[p] }) as unknown as LiveAPI
+  const idx = (n: string) => names.indexOf(n) + 1
+
+  it('follows Mode and Multi Sample in Main, keeping Push positions', () => {
+    const device = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 0] }
+    withLive(objects(device, 1), () => {
+      const banks = getBankParamArr(
+        paramIds,
+        'OriginalSimpler',
+        simpler(device)
+      )
+      expect(banks[0].name).toBe('Global / Main')
+      // bankOverrides puts Global first, so Main is the page's second row
+
+      // Classic: Zoom has no Live equivalent -> empty; Start and End are the
+      // sample's markers (k4-controls); then S Start ...
+      expect(banks[0].paramIdxArr.slice(8, 15)).toEqual([
+        -1,
+        'Start',
+        'End',
+        idx('S Start'),
+        idx('S Length'),
+        idx('S Loop Length'),
+        idx('Detune'), // S Loop Fade only when Warp=Off; no sample -> fallback
+      ])
+    })
+    const multi = { playback_mode: 0, multi_sample_mode: 1, sample: ['id', 0] }
+    withLive(objects(multi, 1), () => {
+      const banks = getBankParamArr(paramIds, 'OriginalSimpler', simpler(multi))
+      expect(banks[0].paramIdxArr.slice(8, 12)).toEqual([
+        idx('Ve Attack'),
+        idx('Ve Decay'),
+        idx('Ve Sustain'),
+        idx('Ve Release'),
+      ])
+    })
+  })
+
+  it('switches L Rate / L Sync Rate on the L Sync parameter', () => {
+    const device = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 0] }
+    const lfoSlot = (sync: number) => {
+      let v = 0
+      withLive(objects(device, sync), () => {
+        const banks = getBankParamArr(
+          paramIds,
+          'OriginalSimpler',
+          simpler(device)
+        )
+        const page = banks.find((b) => b.name === 'Filter / LFO')
+        v = page.paramIdxArr[8 + 1] // LFO bank, slot 2
+      })
+      return v
+    }
+    expect(lfoSlot(0)).toBe(idx('L Rate'))
+    expect(lfoSlot(1)).toBe(idx('L Sync Rate'))
+  })
+
+  it('shows the envelope the Env. Type selector picks', () => {
+    const device = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 0] }
+    const envSlots = (envType: string) => {
+      let out: (number | string)[] = []
+      withLive(objects(device, 1), () => {
+        const banks = getBankParamArr(
+          paramIds,
+          'OriginalSimpler',
+          simpler(device),
+          (name, items) => (name === 'Env. Type' ? envType : items[0])
+        )
+        const page = banks.find((b) => b.name === 'Envelopes / Warp')
+        out = page.paramIdxArr.slice(0, 3)
+      })
+      return out
+    }
+    // slot 1 is the selector itself
+    expect(envSlots('Volume')).toEqual([
+      'Env. Type',
+      idx('Ve Attack'),
+      idx('Ve Decay'),
+    ])
+    // Fe On / Fe Attack aren't in this stub's parameters -> empty, in place
+    expect(envSlots('Filter')).toEqual(['Env. Type', -1, -1])
+  })
+})

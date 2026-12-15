@@ -20,6 +20,7 @@ var liveApi_1 = require("./liveApi");
 var k4_config_1 = require("./k4-config");
 var consts_1 = require("./consts");
 var k4_bluhandBanks_1 = require("./k4-bluhandBanks");
+var k4_controls_1 = require("./k4-controls");
 var k4_bluhandXY_1 = require("./k4-bluhandXY");
 var Slots = require("./k4-bluhandSlots");
 var log = (0, utils_1.logFactory)(k4_config_1.default);
@@ -38,6 +39,19 @@ var state = {
     currBank: 1,
     numBanks: 1,
     bankParamArr: [],
+    // Inputs of the last bank layout, so a conditional-slot change (Simpler's
+    // Mode, Warp, L Sync, ...) can re-lay out without a full device change.
+    layoutParamIds: [],
+    layoutDeviceType: '',
+    // Pooled observers for that state; re-pointed by id, never torn down.
+    condPropObs: [],
+    condSampleObs: [],
+    condParamObs: [],
+    layoutSampleId: 0,
+    // Selector controls (k4-controls), per device id, as Push keeps them: the
+    // value index by selector name. Lives for the session; ids don't survive a
+    // set reload, and a deleted device's entry is dropped by pruneSelectors.
+    selectors: {},
     cuePointsWatcher: null,
     cuePointNames: [],
     cuePointTimes: [],
@@ -79,8 +93,12 @@ function sendCurrBank() {
     while (bluBank.paramIdxArr.length < Slots.NUM_BLU_SLOTS) {
         bluBank.paramIdxArr.push(-1);
     }
-    bluBank.paramIdxArr.forEach(function (paramIdx, idx) {
-        Slots.setParamIdx(idx + 1, paramIdx);
+    Slots.setControlHost(state.layoutDeviceType, (0, liveApi_1.apiId)(state.paramsWatcher));
+    bluBank.paramIdxArr.forEach(function (entry, idx) {
+        if (typeof entry === 'string')
+            Slots.setControl(idx + 1, entry);
+        else
+            Slots.setParamIdx(idx + 1, entry);
     });
     sendBankNames();
 }
@@ -116,10 +134,15 @@ function bSetDefault(slot) {
 // slot `knobblerSlot`
 function bkMap(bluSlot, knobblerSlot) {
     var paramId = Slots.getParamId(bluSlot);
-    if (paramId === 0) {
+    if (paramId) {
+        ctx.knobbler.bkMap(knobblerSlot, paramId);
         return;
     }
-    ctx.knobbler.bkMap(knobblerSlot, paramId);
+    // A control that isn't a parameter (Simpler's Start, ...). A selector has
+    // no path: it only steers Bluhand's own layout.
+    var path = Slots.getControlPath(bluSlot);
+    if (path)
+        ctx.knobbler.bkMapPath(knobblerSlot, path);
 }
 // --- Selected device parameter tracking ------------------------------------
 var pcDebounce = new Task(onParameterChange);
@@ -214,18 +237,127 @@ function onParameterChange() {
         var varSelected = +api.get('selected_variation_index');
         (0, utils_1.osc)('/blu/variations', { count: varCount, selected: varSelected });
     }
-    state.bankParamArr = (0, k4_bluhandBanks_1.getBankParamArr)(paramIds, deviceType, api);
+    state.layoutParamIds = paramIds;
+    state.layoutDeviceType = deviceType;
+    layoutBanks();
+    bindCondWatchers();
+    debounceSendCurrBank();
+}
+function layoutBanks() {
+    state.bankParamArr = (0, k4_bluhandBanks_1.getBankParamArr)(state.layoutParamIds, state.layoutDeviceType, state.paramsWatcher, readSelector);
     state.numBanks = state.bankParamArr.length;
     computeXYPairs();
     if (state.currBank > state.numBanks) {
         state.currBank = state.numBanks;
     }
-    debounceSendCurrBank();
+}
+// --- Selectors (k4-controls) ---------------------------------------------
+// Push-only switches like Simpler's Env. Type that pick what a bank shows.
+// Kept per device for the session, as Push does.
+var MAX_SELECTOR_DEVICES = 64;
+function selectorIndex(name, items) {
+    var own = state.selectors[(0, liveApi_1.apiId)(state.paramsWatcher)];
+    var k = own ? own[name] : undefined;
+    return k !== undefined && k >= 0 && k < items.length ? k : 0;
+}
+function readSelector(name, items) {
+    return items[selectorIndex(name, items)];
+}
+function writeSelector(name, k) {
+    var id = (0, liveApi_1.apiId)(state.paramsWatcher);
+    if (!id)
+        return;
+    if (!state.selectors[id]) {
+        var ids = Object.keys(state.selectors);
+        if (ids.length >= MAX_SELECTOR_DEVICES)
+            delete state.selectors[+ids[0]];
+        state.selectors[id] = {};
+    }
+    state.selectors[id][name] = k;
+    // Re-lay out now: the bank on screen changes with it.
+    relayoutTask.cancel();
+    relayout(true);
+}
+// --- Conditional slots (Push's banks) ---------------------------------------
+// Push's banks show different parameters depending on device state: Simpler's
+// Mode, Multi Sample and warping (properties, k4-controls), or parameters like
+// L Sync and Filter Type (k4-condSlots). Watch exactly those and re-lay out
+// when one changes. A device without conditions leaves the pools unsubscribed.
+function relayout(force) {
+    if (!(0, liveApi_1.apiValid)(state.paramsWatcher))
+        return;
+    var before = JSON.stringify(state.bankParamArr);
+    layoutBanks();
+    // A new sample re-points the sample observers, and every slot bound to one
+    // of its controls.
+    var sampleChanged = bindSampleWatchers();
+    if (force || sampleChanged || JSON.stringify(state.bankParamArr) !== before) {
+        debounceSendCurrBank();
+    }
+}
+var relayoutTask = new Task(function () {
+    relayout(false);
+});
+function onCondChange() {
+    relayoutTask.cancel();
+    relayoutTask.schedule(30);
+}
+// Returns whether the sample changed since the last bind.
+function bindSampleWatchers() {
+    var type = state.layoutDeviceType;
+    var sampleId = (0, k4_controls_1.usesSample)(type) ? (0, k4_bluhandBanks_1.sampleIdOf)(state.paramsWatcher) : 0;
+    var changed = sampleId !== state.layoutSampleId;
+    state.layoutSampleId = sampleId;
+    var props = sampleId ? (0, k4_bluhandBanks_1.conditionProps)(type).sample : [];
+    var n = Math.max(props.length, state.condSampleObs.length);
+    for (var i = 0; i < n; i++) {
+        var prop = props[i];
+        if (prop) {
+            var o = state.condSampleObs[i];
+            if (o && (0, liveApi_1.apiId)(o) === sampleId && String(o.property) === prop)
+                continue;
+            state.condSampleObs[i] = (0, liveApi_1.ensureObs)(o, sampleId, onCondChange, prop);
+        }
+        else {
+            (0, liveApi_1.disableObs)(state.condSampleObs[i]);
+        }
+    }
+    return changed;
+}
+function bindCondWatchers() {
+    var type = state.layoutDeviceType;
+    var deviceId = (0, liveApi_1.apiId)(state.paramsWatcher);
+    var props = (0, k4_bluhandBanks_1.conditionProps)(type).device;
+    if ((0, k4_controls_1.usesSample)(type))
+        props.push('sample');
+    var n = Math.max(props.length, state.condPropObs.length);
+    for (var i = 0; i < n; i++) {
+        if (deviceId && props[i]) {
+            state.condPropObs[i] = (0, liveApi_1.ensureObs)(state.condPropObs[i], deviceId, onCondChange, props[i]);
+        }
+        else {
+            (0, liveApi_1.disableObs)(state.condPropObs[i]);
+        }
+    }
+    state.layoutSampleId = -1; // force: the device changed
+    bindSampleWatchers();
+    var ids = (0, k4_bluhandBanks_1.conditionParamIds)(type, state.paramsWatcher, state.layoutParamIds);
+    var m = Math.max(ids.length, state.condParamObs.length);
+    for (var i = 0; i < m; i++) {
+        if (i < ids.length) {
+            state.condParamObs[i] = (0, liveApi_1.ensureObs)(state.condParamObs[i], ids[i], onCondChange, 'value');
+        }
+        else {
+            (0, liveApi_1.disableObs)(state.condParamObs[i]);
+        }
+    }
 }
 // --- Auto XY ---------------------------------------------------------------
 var AUTO_XY_KEY = 'autoXY';
 var nameApi = null;
 function paramName(paramIdx) {
+    if (typeof paramIdx === 'string')
+        return paramIdx; // a k4-controls name
     var id = paramIdx > 0 ? state.allParamIds[paramIdx] || 0 : 0;
     if (!id)
         return '';
@@ -1002,6 +1134,7 @@ function init(c) {
         storedAutoXY === null || storedAutoXY === undefined ? true : !!+storedAutoXY;
     Slots.initSlots();
     Slots.setRenameHandler(onParamRename);
+    Slots.setSelectorHandlers(selectorIndex, writeSelector);
     initTransportObservers();
     initSongPosObservers();
     initNameColorObservers();

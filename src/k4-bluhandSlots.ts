@@ -5,6 +5,16 @@
 // approach. Driven by k4-bluhand (the [v8] entry) which owns the patcher I/O.
 
 import { colorToString, dequote, osc, setOscSink } from './utils'
+import { noFn } from './consts'
+import {
+  ControlDef,
+  controlFor,
+  enumIndex,
+  enumRaw,
+  formatProp,
+  PropControl,
+  propRange,
+} from './k4-controls'
 import { apiId, ensureObs } from './liveApi'
 import {
   isNumericLabel,
@@ -14,6 +24,7 @@ import {
   propToValue,
   readParamMeta,
   stepToProp,
+  choiceProp,
   stepValue,
   valueString,
   valueToProp,
@@ -38,6 +49,16 @@ interface BluSlot {
   // reading. `steps`: what the app was told, null = a dial.
   maybeSteps: boolean
   steps: MacroSteps | null
+  // A k4-controls control instead of a parameter (paramId stays 0). For a
+  // property, valueApi observes it on `objId` (the device or its sample).
+  control: ControlDef
+  controlName: string
+  objId: number
+  sampleLength: number
+  // The property valueApi observes: 'value' for a parameter, the control's
+  // property otherwise. The observer is created once with the first one, and
+  // its callback filters on this, so re-pointing it to another property works.
+  valueProp: string
 }
 
 // --- Live 13 macro steps -----------------------------------------------------
@@ -77,6 +98,10 @@ let slotColor = INVALID_COLOR
 
 function emitSlotValue(idx: number) {
   const slot = slots[idx - 1]
+  if (slot.control) {
+    if (!slot.binding && slot.allowOscOut) emitControlValue(idx)
+    return
+  }
   if (slot.binding || !slot.allowOscOut || slot.paramId === 0) {
     return
   }
@@ -97,7 +122,7 @@ function emitSlotValue(idx: number) {
       k = slot.steps ? slot.steps.items.indexOf(text) : -1
     }
     if (slot.steps) {
-      osc('/bval' + idx, stepToProp(Math.max(0, k), slot.steps.items.length))
+      osc('/bval' + idx, choiceProp(Math.max(0, k), slot.steps.items.length))
       osc('/bvalStr' + idx, str)
       return
     }
@@ -151,6 +176,15 @@ function emitEmptySlot(idx: number) {
   osc('/bquantItems' + idx, [])
 }
 
+function makeValueCb(idx: number) {
+  return function (args: IArguments) {
+    if (args[0] !== slots[idx - 1].valueProp) {
+      return
+    }
+    emitSlotValue(idx)
+  }
+}
+
 function makeSlotCb(idx: number, prop: string, fn: (idx: number) => void) {
   return function (args: IArguments) {
     if (args[0] !== prop) {
@@ -183,6 +217,142 @@ export function setDeviceParams(paramIds: number[]) {
   deviceParamIds = paramIds || []
 }
 
+// --- Controls (k4-controls): properties and selectors ------------------------
+// Bluhand binds these like parameters. What it needs from k4-bluhand: the
+// device they belong to, and its per-device selector store.
+
+let hostType = ''
+let hostDeviceId = 0
+let selectorGet: (name: string, items: string[]) => number = () => 0
+let selectorSet: (name: string, k: number) => void = noFn
+let hostApi: LiveAPI = null
+
+export function setControlHost(deviceType: string, deviceId: number) {
+  hostType = deviceType
+  hostDeviceId = deviceId
+}
+export function setSelectorHandlers(
+  get: (name: string, items: string[]) => number,
+  set: (name: string, k: number) => void
+) {
+  selectorGet = get
+  selectorSet = set
+}
+
+function controlRaw(slot: BluSlot): number {
+  const c = slot.control as PropControl
+  return parseFloat(String(slot.valueApi.get(c.prop)))
+}
+
+function emitControlValue(idx: number) {
+  const slot = slots[idx - 1]
+  const c = slot.control
+  if (c.kind === 'selector') {
+    const k = selectorGet(slot.controlName, c.items)
+    osc('/bval' + idx, choiceProp(k, c.items.length))
+    osc('/bvalStr' + idx, c.items[k])
+    return
+  }
+  if (!slot.objId) return
+  const raw = controlRaw(slot)
+  if (isNaN(raw)) return
+  if (c.items) {
+    const k = enumIndex(c, raw)
+    osc('/bval' + idx, choiceProp(Math.max(0, k), c.items.length))
+    osc('/bvalStr' + idx, k < 0 ? '' : c.items[k])
+    return
+  }
+  const range = propRange(c, slot.sampleLength)
+  osc('/bval' + idx, valueToProp(raw, range[0], range[1]))
+  osc(
+    '/bvalStr' + idx,
+    c.display === 'gain'
+      ? dequote(String(slot.valueApi.call('gain_display_string')))
+      : formatProp(c, raw, slot.sampleLength)
+  )
+}
+
+function parkObservers(slot: BluSlot) {
+  // id 0 rather than teardown — teardown leaks ~6 symbols each (CLAUDE.md)
+  if (slot.valueApi) slot.valueApi.id = 0
+  if (slot.nameApi) slot.nameApi.id = 0
+  if (slot.autoApi) slot.autoApi.id = 0
+}
+
+// Bind slot (1-based) to a k4-controls control of the host device.
+export function setControl(idx: number, name: string) {
+  const slot = slots[idx - 1]
+  const c = controlFor(hostType, name)
+  slot.binding = true
+  slot.paramId = 0
+  slot.maybeSteps = false
+  slot.steps = null
+  slot.control = c
+  slot.controlName = name
+  slot.objId = 0
+  slot.sampleLength = 0
+  parkObservers(slot)
+  if (!c || !hostDeviceId) {
+    slot.control = null
+    slot.binding = false
+    emitEmptySlot(idx)
+    return
+  }
+  if (c.kind === 'prop') {
+    let objId = hostDeviceId
+    if (c.on === 'sample') {
+      if (!hostApi) hostApi = new LiveAPI(noFn, '')
+      hostApi.id = hostDeviceId
+      const raw = hostApi.get('sample') as unknown as any[]
+      objId = raw && raw.length > 1 ? parseInt(String(raw[1])) || 0 : 0
+    }
+    if (!objId) {
+      // A Simpler with no sample: its sample controls have nothing to show.
+      slot.control = null
+      slot.binding = false
+      emitEmptySlot(idx)
+      return
+    }
+    slot.objId = objId
+    slot.valueProp = c.prop
+    slot.valueApi = ensureObs(slot.valueApi, objId, makeValueCb(idx), c.prop)
+    if (c.on === 'sample') {
+      slot.sampleLength = parseFloat(String(slot.valueApi.get('length'))) || 0
+    }
+  }
+  emitQuant(idx, c.items ? c.items.length : 0, c.items || [])
+  osc('/bval' + idx + 'color', slotColor)
+  osc('/bparam' + idx, name)
+  osc('/bparam' + idx + 'auto', 0)
+  slot.binding = false
+  emitControlValue(idx)
+}
+
+function controlVal(idx: number, value: number) {
+  const slot = slots[idx - 1]
+  const c = slot.control
+  if (c.kind === 'selector') {
+    const k = propToStep(value, c.items.length)
+    osc('/bval' + idx, choiceProp(k, c.items.length))
+    osc('/bvalStr' + idx, c.items[k])
+    selectorSet(slot.controlName, k)
+    return
+  }
+  if (!slot.objId || c.readOnly) return
+  slot.allowOscOut = false
+  slot.suppressTask.cancel()
+  slot.suppressTask.schedule(OSC_SUPPRESS_MS)
+  if (c.items) {
+    slot.valueApi.set(c.prop, enumRaw(c, propToStep(value, c.items.length)))
+  } else {
+    const range = propRange(c, slot.sampleLength)
+    const v = propToValue(value, range[0], range[1])
+    slot.valueApi.set(c.prop, c.int ? Math.round(v) : v)
+  }
+  // Echo the value Live kept (it may clamp), as the parameter path does.
+  emitControlValue(idx)
+}
+
 export function initSlots() {
   if (slots.length) {
     return
@@ -200,6 +370,11 @@ export function initSlots() {
       suppressTask: null,
       maybeSteps: false,
       steps: null,
+      control: null,
+      controlName: '',
+      objId: 0,
+      sampleLength: 0,
+      valueProp: 'value',
     }
     // Reuse one suppression Task per slot (cancel() does not free, and val()
     // fires on every inbound OSC value). The LiveAPI observers are created
@@ -219,31 +394,26 @@ export function initSlots() {
 export function setParamIdx(idx: number, paramIdx: number) {
   const slot = slots[idx - 1]
   slot.binding = true
+  slot.control = null
+  slot.controlName = ''
+  slot.objId = 0
 
   const targetId = paramIdx > 0 ? deviceParamIds[paramIdx] || 0 : 0
   slot.maybeSteps = false
   slot.steps = null
   if (!targetId) {
     slot.paramId = 0
-    if (slot.valueApi) {
-      // park the observers (id 0) rather than tearing them down — teardown
-      // leaks ~6 symbols each and never gives them back (CLAUDE.md)
-      slot.valueApi.id = 0
-      slot.nameApi.id = 0
-      slot.autoApi.id = 0
-    }
+    // A slot last bound to a control has a value observer but no name or
+    // automation observer, so park each one that exists.
+    parkObservers(slot)
     slot.binding = false
     emitEmptySlot(idx)
     return
   }
 
   // Lazy-create on first bind, re-point (free) thereafter.
-  slot.valueApi = ensureObs(
-    slot.valueApi,
-    targetId,
-    makeSlotCb(idx, 'value', emitSlotValue),
-    'value'
-  )
+  slot.valueProp = 'value'
+  slot.valueApi = ensureObs(slot.valueApi, targetId, makeValueCb(idx), 'value')
 
   const pid = apiId(slot.valueApi)
   slot.paramId = pid
@@ -286,6 +456,10 @@ export function setParamIdx(idx: number, paramIdx: number) {
 // suppressing the resulting value-observer echo back to OSC for a moment.
 export function val(idx: number, value: number) {
   const slot = slots[idx - 1]
+  if (slot && slot.control) {
+    controlVal(idx, value)
+    return
+  }
   if (!slot || slot.paramId === 0) {
     return
   }
@@ -309,10 +483,32 @@ export function val(idx: number, value: number) {
 
 export function setDefault(idx: number) {
   const slot = slots[idx - 1]
+  if (slot && slot.control) {
+    const c = slot.control
+    if (c.kind === 'prop' && c.default !== undefined && !c.readOnly) {
+      // a marker's default is a fraction of the sample
+      const v =
+        c.display === 'marker' ? c.default * slot.sampleLength : c.default
+      slot.valueApi.set(c.prop, c.int ? Math.round(v) : v)
+    }
+    return
+  }
   if (!slot || slot.paramId === 0) {
     return
   }
   slot.valueApi.set('value', parseFloat(slot.valueApi.get('default_value')))
+}
+
+// The Knobbler-mappable path of a slot bound to a property control
+// ("<device path> ctl <name>", see knobblerCore Control slots), or ''.
+export function getControlPath(idx: number): string {
+  const slot = slots[idx - 1]
+  if (!slot || !slot.control || slot.control.kind !== 'prop') return ''
+  if (slot.control.readOnly || !hostDeviceId) return ''
+  if (!hostApi) hostApi = new LiveAPI(noFn, '')
+  hostApi.id = hostDeviceId
+  const devicePath = String(hostApi.unquotedpath || '')
+  return devicePath ? devicePath + ' ctl ' + slot.controlName : ''
 }
 
 export function getParamId(idx: number): number {
@@ -324,7 +520,7 @@ export function getParamId(idx: number): number {
 export function setColor(colorVal: string) {
   slotColor = colorToString(colorVal).toLowerCase() + 'ff'
   for (let i = 1; i <= NUM_BLU_SLOTS; i++) {
-    if (slots[i - 1].paramId !== 0) {
+    if (slots[i - 1].paramId !== 0 || slots[i - 1].control) {
       osc('/bval' + i + 'color', slotColor)
     }
   }

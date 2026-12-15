@@ -15,6 +15,14 @@ import {
 } from './utils'
 import { apiId, apiValid, detach } from './liveApi'
 import {
+  controlFor,
+  enumIndex,
+  enumRaw,
+  formatProp,
+  PropControl,
+  propRange,
+} from './k4-controls'
+import {
   DEFAULT_COLOR_FF,
   LEGACY_UI_SLOTS,
   MAX_NAME_LEN,
@@ -36,6 +44,7 @@ import {
   propToStep,
   propToValue,
   stepToProp,
+  choiceProp,
   stepValue,
   valueString,
   valueToProp,
@@ -820,6 +829,13 @@ function viewUnmap(pos: number) {
   unmap(slotOfView(pos))
 }
 
+// A Bluhand control slot (k4-controls) mapped onto a Knobbler slot: its path
+// is "<device path> ctl <name>" (see Control slots).
+function bkMapPath(slot: number, path: string) {
+  if (!apiReady) return
+  setPath(slot, path)
+}
+
 function bkMap(slot: number, id: number) {
   if (!apiReady) return
   scratchApi.id = id
@@ -972,6 +988,7 @@ function init(slot: number, quiet?: boolean) {
     if (!quiet) osc(ADDR_VALSTR[slot], nullString)
   }
   paramObj[slot] = null
+  clearControl(slot)
   if (param[slot]) {
     param[slot].path = ''
     watchSlot(slot)
@@ -1060,6 +1077,15 @@ function setDefault(slot: number) {
     return
   }
   if (!allowUpdateFromOsc[slot]) {
+    return
+  }
+  if (isControlSlot(slot)) {
+    const c = ctlDef[slot]
+    if (c.default === undefined) return
+    writeControl(
+      slot,
+      c.display === 'marker' ? c.default * ctlSampleLength[slot] : c.default
+    )
     return
   }
   let defaultValue = paramObj[slot].get('default_value')
@@ -1207,6 +1233,16 @@ function checkDevicePresent(slot: number) {
     return
   }
 
+  // A control slot's path is its device's plus the control name.
+  if (isControlSlot(slot)) {
+    const parts = controlPathParts(param[slot].path)
+    const now = deviceObj[slot] && deviceObj[slot].unquotedpath
+    if (parts && now && now !== parts[0]) {
+      setPath(slot, controlPath(now, parts[1]))
+    }
+    return
+  }
+
   // check if path has changed (e.g. inserting a track above this one)
   if (paramObj[slot] && paramObj[slot].unquotedpath !== param[slot].path) {
     //log(
@@ -1301,11 +1337,11 @@ function bindVariations(slot: number, path: string): boolean {
   const pairLeft = isSlotInPair(slot)
   if (pairLeft !== null) xySplit(pairLeft)
 
+  // Arming the observer fires it at once, before paramObj[slot] is the rack:
+  // isVariations is only set below, so slotObjCallback ignores that call.
   const rack = reArmSlot(
     paramObj[slot],
-    (iargs: IArguments) => {
-      if (iargs[0] === 'variation_count') onVariationsChanged(slot)
-    },
+    (iargs: IArguments) => slotObjCallback(slot, iargs),
     path,
     'variation_count'
   )
@@ -1441,6 +1477,164 @@ function variationProp(slot: number): number {
   return count > 1 ? Math.min(1, (sel + 0.01) / (count - 1)) : 0
 }
 
+// --- Control slots ----------------------------------------------------------
+//
+// A slot can hold a device CONTROL that isn't a parameter (k4-controls: a
+// property of the device or its sample, e.g. Simpler's Start or Warp Mode),
+// mapped from a Bluhand slot showing it. Its stored path is the device's path
+// plus " ctl <name>", so persistence, moves, swaps and the structure watchers
+// carry it like any other path, as for a variations slot. It reports through
+// the parameter addresses: an enum works in index space (min 0, max n-1, its
+// labels as quantItems), a range in the property's own units.
+const CTL_TOKEN = ' ctl '
+const ctlDef: PropControl[] = []
+const ctlSampleLength: number[] = []
+const ctlSampleId: number[] = []
+const ctlSampleObj: LiveAPI[] = []
+
+function isControlSlot(slot: number): boolean {
+  return !!ctlDef[slot]
+}
+
+// "<device path> ctl <name>" -> [device path, name], or null.
+function controlPathParts(path: string): string[] {
+  const m = /^(.* devices \d+) ctl (.+)$/.exec(path || '')
+  return m ? [m[1], m[2]] : null
+}
+
+function controlPath(devicePath: string, name: string): string {
+  return devicePath + CTL_TOKEN + name
+}
+
+// The slot's value as Knobbler works in it: an enum's index, else the raw
+// property value.
+function readControl(slot: number): number {
+  const c = ctlDef[slot]
+  const raw = parseFloat(String(paramObj[slot].get(c.prop)))
+  if (isNaN(raw)) return 0
+  return c.items ? Math.max(0, enumIndex(c, raw)) : raw
+}
+
+function writeControl(slot: number, v: number) {
+  const c = ctlDef[slot]
+  if (c.items) {
+    const k = Math.max(0, Math.min(c.items.length - 1, Math.round(v)))
+    paramObj[slot].set(c.prop, enumRaw(c, k))
+  } else {
+    paramObj[slot].set(c.prop, c.int ? Math.round(v) : v)
+  }
+}
+
+function controlString(slot: number, v: number): string {
+  const c = ctlDef[slot]
+  if (c.items) return c.items[Math.round(v)] || nullString
+  if (c.display === 'gain') {
+    return dequote(String(paramObj[slot].call('gain_display_string')))
+  }
+  return formatProp(c, v, ctlSampleLength[slot])
+}
+
+// Display text for a value of any kind of slot.
+function slotValueString(slot: number, v: number): string {
+  return isControlSlot(slot)
+    ? controlString(slot, v)
+    : valueString(paramObj[slot], v)
+}
+
+// What every slot's value observer calls: the property it fires for says
+// which kind of slot it is serving, so one callback survives re-pointing the
+// observer between a parameter, a rack and a control.
+function slotObjCallback(slot: number, iargs: IArguments) {
+  if (isControlSlot(slot)) {
+    if (iargs[0] !== ctlDef[slot].prop) return
+    if (param[slot] && param[slot].allowParamValueUpdates) {
+      param[slot].val = readControl(slot)
+      sendVal(slot)
+    }
+    return
+  }
+  if (isVariationsSlot(slot)) {
+    if (iargs[0] === 'variation_count') onVariationsChanged(slot)
+    return
+  }
+  paramValueCallback(slot, iargs)
+}
+
+// Bind `slot` to a control of the device at `devicePath`. False if the device
+// has no such writable control (or, for a sample control, no sample).
+function bindControl(slot: number, devicePath: string, name: string): boolean {
+  scratchApi.path = devicePath
+  if (!apiValid(scratchApi)) return false
+  const c = controlFor(String(scratchApi.get('class_name')), name)
+  if (!c || c.kind !== 'prop' || c.readOnly) {
+    log(`No control "${name}" for slot ${slot}: ${devicePath}`)
+    return false
+  }
+  const objPath = c.on === 'sample' ? devicePath + ' sample' : devicePath
+  scratchApi.path = objPath
+  if (!apiValid(scratchApi)) return false
+  const sampleId = c.on === 'sample' ? apiId(scratchApi) : 0
+
+  const obj = reArmSlot(
+    paramObj[slot],
+    (iargs: IArguments) => slotObjCallback(slot, iargs),
+    objPath,
+    ''
+  )
+  paramObj[slot] = obj
+  param[slot].isVariations = false
+  parkMacros(slot)
+  ctlDef[slot] = c
+  ctlSampleId[slot] = sampleId
+  ctlSampleLength[slot] =
+    c.on === 'sample' ? parseFloat(String(obj.get('length'))) || 0 : 0
+  if (paramNameObj[slot]) paramNameObj[slot].property = ''
+  if (automationStateObj[slot]) automationStateObj[slot].property = ''
+
+  const range = c.items
+    ? [0, c.items.length - 1]
+    : propRange(c, ctlSampleLength[slot])
+  param[slot].id = apiId(obj)
+  param[slot].path = controlPath(devicePath, name)
+  param[slot].name = name
+  param[slot].min = range[0]
+  param[slot].max = range[1]
+  param[slot].quantItems = c.items ? c.items.slice() : []
+  param[slot].quant = param[slot].quantItems.length
+  param[slot].maybeSteps = false
+  param[slot].steps = null
+  param[slot].val = readControl(slot)
+  obj.property = c.prop
+
+  deviceObj[slot] = reArmSlot(
+    deviceObj[slot],
+    (iargs: IArguments) => deviceNameCallback(slot, iargs),
+    devicePath,
+    'name'
+  )
+  param[slot].deviceName = deviceObj[slot].get('name')
+
+  // A sample control follows the device to a newly loaded sample.
+  ctlSampleObj[slot] = reArmSlot(
+    ctlSampleObj[slot],
+    (iargs: IArguments) => {
+      if (iargs[0] !== 'sample' || !isControlSlot(slot)) return
+      scratchApi.path = deviceObj[slot].unquotedpath + ' sample'
+      if (apiId(scratchApi) !== ctlSampleId[slot])
+        setPath(slot, param[slot].path)
+    },
+    devicePath,
+    c.on === 'sample' ? 'sample' : ''
+  )
+  return true
+}
+
+// Leave control mode (the slot is becoming something else, or emptied).
+function clearControl(slot: number) {
+  ctlDef[slot] = null
+  if (ctlSampleObj[slot]) ctlSampleObj[slot].property = ''
+}
+
 function setPath(slot: number, paramPath: string) {
   //log(`SETPATH ${slot}: ${paramPath}`)
   if (!apiReady) {
@@ -1455,10 +1649,16 @@ function setPath(slot: number, paramPath: string) {
     //log(`skipping ${slot}: ${paramPath}`)
     return
   }
-  if (isDevicePath(paramPath)) {
-    if (!bindVariations(slot, paramPath)) return
-  } else if (!bindParam(slot, paramPath)) {
-    return
+  const ctl = controlPathParts(paramPath)
+  if (ctl) {
+    if (!bindControl(slot, ctl[0], ctl[1])) return
+  } else {
+    clearControl(slot)
+    if (isDevicePath(paramPath)) {
+      if (!bindVariations(slot, paramPath)) return
+    } else if (!bindParam(slot, paramPath)) {
+      return
+    }
   }
 
   const devicePath = deviceObj[slot].unquotedpath
@@ -1517,7 +1717,7 @@ function bindParam(slot: number, paramPath: string): boolean {
   // Re-point (or create) the param value observer, then validate the resolved id.
   const pv = reArmSlot(
     paramObj[slot],
-    (iargs: IArguments) => paramValueCallback(slot, iargs),
+    (iargs: IArguments) => slotObjCallback(slot, iargs),
     paramPath,
     ''
   )
@@ -1735,14 +1935,15 @@ function sendParamName(slot: number) {
 
 function sendAutomationState(slot: number) {
   initSlotIfNecessary(slot)
-  const automationState = isVariationsSlot(slot)
-    ? 0
-    : parseInt(
-        (paramObj &&
-          paramObj[slot] &&
-          paramObj[slot].get('automation_state')) ||
-          0
-      )
+  const automationState =
+    isVariationsSlot(slot) || isControlSlot(slot)
+      ? 0
+      : parseInt(
+          (paramObj &&
+            paramObj[slot] &&
+            paramObj[slot].get('automation_state')) ||
+            0
+        )
   //log('PAYLOAD ' + ADDR_PARAM_AUTO[slot] + ' ' + automationState)
   osc(ADDR_PARAM_AUTO[slot], automationState)
 }
@@ -1815,7 +2016,7 @@ function sendVal(slot: number) {
       k = p.steps ? p.steps.items.indexOf(text) : -1
     }
     if (p.steps) {
-      osc(ADDR_VAL[slot], stepToProp(Math.max(0, k), p.steps.items.length))
+      osc(ADDR_VAL[slot], choiceProp(Math.max(0, k), p.steps.items.length))
       osc(ADDR_VALSTR[slot], str)
       return
     }
@@ -1833,7 +2034,7 @@ function sendVal(slot: number) {
   )
   osc(
     ADDR_VALSTR[slot],
-    paramObj[slot] ? valueString(paramObj[slot], param[slot].val) : nullString
+    paramObj[slot] ? slotValueString(slot, param[slot].val) : nullString
   )
 }
 
@@ -1867,6 +2068,12 @@ function val(slot: number, val: number) {
         debouncedTask('allowUpdates', slot, allowUpdatesTask, 500)
       }
       //log('VAL ' + paramObj[slot] + ' ' + param[slot].val)
+      if (isControlSlot(slot)) {
+        writeControl(slot, param[slot].val)
+        param[slot].val = readControl(slot)
+        osc(ADDR_VALSTR[slot], controlString(slot, param[slot].val))
+        return
+      }
       paramObj[slot].set('value', param[slot].val)
       // get() the value from the param instead of re-using the val we
       // calculated above because buttons and whatnot will report the wrong
@@ -2000,14 +2207,20 @@ function pressSlot(rawVal: any) {
     })
     debouncedTask('allowUpdates', slot, allowUpdatesTask, 500)
   }
-  paramObj[slot].set('value', target)
-  param[slot].val = parseFloat(paramObj[slot].get('value'))
+  if (isControlSlot(slot)) {
+    writeControl(slot, target)
+    param[slot].val = readControl(slot)
+  } else {
+    paramObj[slot].set('value', target)
+    param[slot].val = parseFloat(paramObj[slot].get('value'))
+  }
   sendVal(slot)
   sendButton(slot)
 }
 
 export {
   addPage,
+  bkMapPath,
   bkMap,
   gotoTrackFor,
   importLegacyCustomName,

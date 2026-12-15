@@ -15,6 +15,8 @@ import {
 import {
   apiId,
   apiValid,
+  disableObs,
+  ensureObs,
   isChain,
   isDevice,
   isTrack,
@@ -24,7 +26,13 @@ import {
 } from './liveApi'
 import config from './k4-config'
 import { noFn } from './consts'
-import { getBankParamArr } from './k4-bluhandBanks'
+import {
+  conditionParamIds,
+  conditionProps,
+  getBankParamArr,
+  sampleIdOf,
+} from './k4-bluhandBanks'
+import { usesSample } from './k4-controls'
 import { allPairs, SLOTS_PER_BANK } from './k4-bluhandXY'
 import * as Slots from './k4-bluhandSlots'
 
@@ -46,6 +54,19 @@ const state = {
   currBank: 1,
   numBanks: 1,
   bankParamArr: [] as BluhandBank[],
+  // Inputs of the last bank layout, so a conditional-slot change (Simpler's
+  // Mode, Warp, L Sync, ...) can re-lay out without a full device change.
+  layoutParamIds: [] as number[],
+  layoutDeviceType: '',
+  // Pooled observers for that state; re-pointed by id, never torn down.
+  condPropObs: [] as LiveAPI[], // device properties (+ 'sample')
+  condSampleObs: [] as LiveAPI[], // the sample's warping / warp_mode
+  condParamObs: [] as LiveAPI[], // parameter values the slots read
+  layoutSampleId: 0,
+  // Selector controls (k4-controls), per device id, as Push keeps them: the
+  // value index by selector name. Lives for the session; ids don't survive a
+  // set reload, and a deleted device's entry is dropped by pruneSelectors.
+  selectors: {} as Record<number, Record<string, number>>,
   cuePointsWatcher: null as LiveAPI,
   cuePointNames: [] as LiveAPI[], // pooled; only the first cuePointCount are live
   cuePointTimes: [] as LiveAPI[],
@@ -91,8 +112,10 @@ function sendCurrBank() {
   while (bluBank.paramIdxArr.length < Slots.NUM_BLU_SLOTS) {
     bluBank.paramIdxArr.push(-1)
   }
-  bluBank.paramIdxArr.forEach((paramIdx, idx) => {
-    Slots.setParamIdx(idx + 1, paramIdx)
+  Slots.setControlHost(state.layoutDeviceType, apiId(state.paramsWatcher))
+  bluBank.paramIdxArr.forEach((entry, idx) => {
+    if (typeof entry === 'string') Slots.setControl(idx + 1, entry)
+    else Slots.setParamIdx(idx + 1, entry)
   })
   sendBankNames()
 }
@@ -131,10 +154,14 @@ function bSetDefault(slot: number) {
 // slot `knobblerSlot`
 function bkMap(bluSlot: number, knobblerSlot: number) {
   const paramId = Slots.getParamId(bluSlot)
-  if (paramId === 0) {
+  if (paramId) {
+    ctx.knobbler.bkMap(knobblerSlot, paramId)
     return
   }
-  ctx.knobbler.bkMap(knobblerSlot, paramId)
+  // A control that isn't a parameter (Simpler's Start, ...). A selector has
+  // no path: it only steers Bluhand's own layout.
+  const path = Slots.getControlPath(bluSlot)
+  if (path) ctx.knobbler.bkMapPath(knobblerSlot, path)
 }
 
 // --- Selected device parameter tracking ------------------------------------
@@ -239,15 +266,136 @@ function onParameterChange() {
     const varSelected = +api.get('selected_variation_index')
     osc('/blu/variations', { count: varCount, selected: varSelected })
   }
-  state.bankParamArr = getBankParamArr(paramIds, deviceType, api)
+  state.layoutParamIds = paramIds
+  state.layoutDeviceType = deviceType
+  layoutBanks()
+  bindCondWatchers()
+  debounceSendCurrBank()
+}
+
+function layoutBanks() {
+  state.bankParamArr = getBankParamArr(
+    state.layoutParamIds,
+    state.layoutDeviceType,
+    state.paramsWatcher,
+    readSelector
+  )
   state.numBanks = state.bankParamArr.length
   computeXYPairs()
 
   if (state.currBank > state.numBanks) {
     state.currBank = state.numBanks
   }
+}
 
-  debounceSendCurrBank()
+// --- Selectors (k4-controls) ---------------------------------------------
+// Push-only switches like Simpler's Env. Type that pick what a bank shows.
+// Kept per device for the session, as Push does.
+
+const MAX_SELECTOR_DEVICES = 64
+
+function selectorIndex(name: string, items: string[]): number {
+  const own = state.selectors[apiId(state.paramsWatcher)]
+  const k = own ? own[name] : undefined
+  return k !== undefined && k >= 0 && k < items.length ? k : 0
+}
+function readSelector(name: string, items: string[]): string {
+  return items[selectorIndex(name, items)]
+}
+function writeSelector(name: string, k: number) {
+  const id = apiId(state.paramsWatcher)
+  if (!id) return
+  if (!state.selectors[id]) {
+    const ids = Object.keys(state.selectors)
+    if (ids.length >= MAX_SELECTOR_DEVICES) delete state.selectors[+ids[0]]
+    state.selectors[id] = {}
+  }
+  state.selectors[id][name] = k
+  // Re-lay out now: the bank on screen changes with it.
+  relayoutTask.cancel()
+  relayout(true)
+}
+
+// --- Conditional slots (Push's banks) ---------------------------------------
+// Push's banks show different parameters depending on device state: Simpler's
+// Mode, Multi Sample and warping (properties, k4-controls), or parameters like
+// L Sync and Filter Type (k4-condSlots). Watch exactly those and re-lay out
+// when one changes. A device without conditions leaves the pools unsubscribed.
+
+function relayout(force: boolean) {
+  if (!apiValid(state.paramsWatcher)) return
+  const before = JSON.stringify(state.bankParamArr)
+  layoutBanks()
+  // A new sample re-points the sample observers, and every slot bound to one
+  // of its controls.
+  const sampleChanged = bindSampleWatchers()
+  if (force || sampleChanged || JSON.stringify(state.bankParamArr) !== before) {
+    debounceSendCurrBank()
+  }
+}
+const relayoutTask = new Task(function () {
+  relayout(false)
+})
+function onCondChange() {
+  relayoutTask.cancel()
+  relayoutTask.schedule(30)
+}
+
+// Returns whether the sample changed since the last bind.
+function bindSampleWatchers(): boolean {
+  const type = state.layoutDeviceType
+  const sampleId = usesSample(type) ? sampleIdOf(state.paramsWatcher) : 0
+  const changed = sampleId !== state.layoutSampleId
+  state.layoutSampleId = sampleId
+  const props = sampleId ? conditionProps(type).sample : []
+  const n = Math.max(props.length, state.condSampleObs.length)
+  for (let i = 0; i < n; i++) {
+    const prop = props[i]
+    if (prop) {
+      const o = state.condSampleObs[i]
+      if (o && apiId(o) === sampleId && String(o.property) === prop) continue
+      state.condSampleObs[i] = ensureObs(o, sampleId, onCondChange, prop)
+    } else {
+      disableObs(state.condSampleObs[i])
+    }
+  }
+  return changed
+}
+
+function bindCondWatchers() {
+  const type = state.layoutDeviceType
+  const deviceId = apiId(state.paramsWatcher)
+  const props = conditionProps(type).device
+  if (usesSample(type)) props.push('sample')
+  const n = Math.max(props.length, state.condPropObs.length)
+  for (let i = 0; i < n; i++) {
+    if (deviceId && props[i]) {
+      state.condPropObs[i] = ensureObs(
+        state.condPropObs[i],
+        deviceId,
+        onCondChange,
+        props[i]
+      )
+    } else {
+      disableObs(state.condPropObs[i])
+    }
+  }
+  state.layoutSampleId = -1 // force: the device changed
+  bindSampleWatchers()
+  const ids = conditionParamIds(type, state.paramsWatcher, state.layoutParamIds)
+  const m = Math.max(ids.length, state.condParamObs.length)
+  for (let i = 0; i < m; i++) {
+    if (i < ids.length) {
+      state.condParamObs[i] = ensureObs(
+        state.condParamObs[i],
+        ids[i],
+        onCondChange,
+        'value'
+      )
+    } else {
+      disableObs(state.condParamObs[i])
+    }
+  }
 }
 
 // --- Auto XY ---------------------------------------------------------------
@@ -255,7 +403,8 @@ function onParameterChange() {
 const AUTO_XY_KEY = 'autoXY'
 
 let nameApi: LiveAPI = null
-function paramName(paramIdx: number): string {
+function paramName(paramIdx: number | string): string {
+  if (typeof paramIdx === 'string') return paramIdx // a k4-controls name
   const id = paramIdx > 0 ? state.allParamIds[paramIdx] || 0 : 0
   if (!id) return ''
   if (!nameApi) nameApi = new LiveAPI(noFn, '')
@@ -1074,6 +1223,7 @@ function init(c: AppContext) {
     storedAutoXY === null || storedAutoXY === undefined ? true : !!+storedAutoXY
   Slots.initSlots()
   Slots.setRenameHandler(onParamRename)
+  Slots.setSelectorHandlers(selectorIndex, writeSelector)
   initTransportObservers()
   initSongPosObservers()
   initNameColorObservers()

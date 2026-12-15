@@ -198,6 +198,14 @@ export function stepToProp(k: number, count: number): number {
   return count > 1 ? Math.min(1, (k + 0.01) / (count - 1)) : 0
 }
 
+// /valN for the k-th of `count` choices. Two choices draw as a toggle in the
+// app (SliderButton), which reads any nonzero value as on, so they get exactly
+// 0/1, as a two-value parameter's scaled value does; more get MultiButton's
+// index encoding (stepToProp).
+export function choiceProp(k: number, count: number): number {
+  return count === 2 ? (k > 0 ? 1 : 0) : stepToProp(k, count)
+}
+
 export function propToStep(prop: number, count: number): number {
   return Math.max(0, Math.min(count - 1, Math.floor(prop * (count - 1))))
 }

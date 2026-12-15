@@ -9,10 +9,11 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     return to.concat(ar || Array.prototype.slice.call(from));
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.xySplit = exports.xyJoin = exports.viewUnmap = exports.viewName = exports.viewMin = exports.viewMax = exports.viewClearName = exports.val = exports.unmap = exports.uiPageSelect = exports.swap = exports.showPage = exports.showLegacyPage = exports.setSlotMode = exports.setPageOrder = exports.setDictPrefix = exports.setDefault = exports.renamePage = exports.refresh = exports.pressSlot = exports.moveCells = exports.mkMap = exports.mapPath = exports.initAll = exports.importLegacyPath = exports.importLegacyMin = exports.importLegacyMax = exports.importLegacyCustomName = exports.gotoTrackFor = exports.bkMap = exports.addPage = void 0;
+exports.xySplit = exports.xyJoin = exports.viewUnmap = exports.viewName = exports.viewMin = exports.viewMax = exports.viewClearName = exports.val = exports.unmap = exports.uiPageSelect = exports.swap = exports.showPage = exports.showLegacyPage = exports.setSlotMode = exports.setPageOrder = exports.setDictPrefix = exports.setDefault = exports.renamePage = exports.refresh = exports.pressSlot = exports.moveCells = exports.mkMap = exports.mapPath = exports.initAll = exports.importLegacyPath = exports.importLegacyMin = exports.importLegacyMax = exports.importLegacyCustomName = exports.gotoTrackFor = exports.bkMap = exports.bkMapPath = exports.addPage = void 0;
 var utils_1 = require("./utils");
 Object.defineProperty(exports, "setDictPrefix", { enumerable: true, get: function () { return utils_1.setDictPrefix; } });
 var liveApi_1 = require("./liveApi");
+var k4_controls_1 = require("./k4-controls");
 var consts_1 = require("./consts");
 var deviceParam_1 = require("./deviceParam");
 var k4_config_1 = require("./k4-config");
@@ -753,6 +754,14 @@ function viewUnmap(pos) {
     unmap(slotOfView(pos));
 }
 exports.viewUnmap = viewUnmap;
+// A Bluhand control slot (k4-controls) mapped onto a Knobbler slot: its path
+// is "<device path> ctl <name>" (see Control slots).
+function bkMapPath(slot, path) {
+    if (!apiReady)
+        return;
+    setPath(slot, path);
+}
+exports.bkMapPath = bkMapPath;
 function bkMap(slot, id) {
     if (!apiReady)
         return;
@@ -914,6 +923,7 @@ function init(slot, quiet) {
             (0, utils_1.osc)(ADDR_VALSTR[slot], consts_1.nullString);
     }
     paramObj[slot] = null;
+    clearControl(slot);
     if (param[slot]) {
         param[slot].path = '';
         watchSlot(slot);
@@ -1002,6 +1012,13 @@ function setDefault(slot) {
         return;
     }
     if (!allowUpdateFromOsc[slot]) {
+        return;
+    }
+    if (isControlSlot(slot)) {
+        var c = ctlDef[slot];
+        if (c.default === undefined)
+            return;
+        writeControl(slot, c.display === 'marker' ? c.default * ctlSampleLength[slot] : c.default);
         return;
     }
     var defaultValue = paramObj[slot].get('default_value');
@@ -1123,6 +1140,15 @@ function checkDevicePresent(slot) {
         init(slot);
         return;
     }
+    // A control slot's path is its device's plus the control name.
+    if (isControlSlot(slot)) {
+        var parts = controlPathParts(param[slot].path);
+        var now = deviceObj[slot] && deviceObj[slot].unquotedpath;
+        if (parts && now && now !== parts[0]) {
+            setPath(slot, controlPath(now, parts[1]));
+        }
+        return;
+    }
     // check if path has changed (e.g. inserting a track above this one)
     if (paramObj[slot] && paramObj[slot].unquotedpath !== param[slot].path) {
         //log(
@@ -1217,10 +1243,9 @@ function bindVariations(slot, path) {
     var pairLeft = isSlotInPair(slot);
     if (pairLeft !== null)
         xySplit(pairLeft);
-    var rack = reArmSlot(paramObj[slot], function (iargs) {
-        if (iargs[0] === 'variation_count')
-            onVariationsChanged(slot);
-    }, path, 'variation_count');
+    // Arming the observer fires it at once, before paramObj[slot] is the rack:
+    // isVariations is only set below, so slotObjCallback ignores that call.
+    var rack = reArmSlot(paramObj[slot], function (iargs) { return slotObjCallback(slot, iargs); }, path, 'variation_count');
     paramObj[slot] = rack;
     // A parameter's name and automation observers have nothing to watch here.
     if (paramNameObj[slot])
@@ -1340,6 +1365,145 @@ function variationProp(slot) {
         return -1;
     return count > 1 ? Math.min(1, (sel + 0.01) / (count - 1)) : 0;
 }
+// --- Control slots ----------------------------------------------------------
+//
+// A slot can hold a device CONTROL that isn't a parameter (k4-controls: a
+// property of the device or its sample, e.g. Simpler's Start or Warp Mode),
+// mapped from a Bluhand slot showing it. Its stored path is the device's path
+// plus " ctl <name>", so persistence, moves, swaps and the structure watchers
+// carry it like any other path, as for a variations slot. It reports through
+// the parameter addresses: an enum works in index space (min 0, max n-1, its
+// labels as quantItems), a range in the property's own units.
+var CTL_TOKEN = ' ctl ';
+var ctlDef = [];
+var ctlSampleLength = [];
+var ctlSampleId = [];
+var ctlSampleObj = [];
+function isControlSlot(slot) {
+    return !!ctlDef[slot];
+}
+// "<device path> ctl <name>" -> [device path, name], or null.
+function controlPathParts(path) {
+    var m = /^(.* devices \d+) ctl (.+)$/.exec(path || '');
+    return m ? [m[1], m[2]] : null;
+}
+function controlPath(devicePath, name) {
+    return devicePath + CTL_TOKEN + name;
+}
+// The slot's value as Knobbler works in it: an enum's index, else the raw
+// property value.
+function readControl(slot) {
+    var c = ctlDef[slot];
+    var raw = parseFloat(String(paramObj[slot].get(c.prop)));
+    if (isNaN(raw))
+        return 0;
+    return c.items ? Math.max(0, (0, k4_controls_1.enumIndex)(c, raw)) : raw;
+}
+function writeControl(slot, v) {
+    var c = ctlDef[slot];
+    if (c.items) {
+        var k = Math.max(0, Math.min(c.items.length - 1, Math.round(v)));
+        paramObj[slot].set(c.prop, (0, k4_controls_1.enumRaw)(c, k));
+    }
+    else {
+        paramObj[slot].set(c.prop, c.int ? Math.round(v) : v);
+    }
+}
+function controlString(slot, v) {
+    var c = ctlDef[slot];
+    if (c.items)
+        return c.items[Math.round(v)] || consts_1.nullString;
+    if (c.display === 'gain') {
+        return (0, utils_1.dequote)(String(paramObj[slot].call('gain_display_string')));
+    }
+    return (0, k4_controls_1.formatProp)(c, v, ctlSampleLength[slot]);
+}
+// Display text for a value of any kind of slot.
+function slotValueString(slot, v) {
+    return isControlSlot(slot)
+        ? controlString(slot, v)
+        : (0, deviceParam_1.valueString)(paramObj[slot], v);
+}
+// What every slot's value observer calls: the property it fires for says
+// which kind of slot it is serving, so one callback survives re-pointing the
+// observer between a parameter, a rack and a control.
+function slotObjCallback(slot, iargs) {
+    if (isControlSlot(slot)) {
+        if (iargs[0] !== ctlDef[slot].prop)
+            return;
+        if (param[slot] && param[slot].allowParamValueUpdates) {
+            param[slot].val = readControl(slot);
+            sendVal(slot);
+        }
+        return;
+    }
+    if (isVariationsSlot(slot)) {
+        if (iargs[0] === 'variation_count')
+            onVariationsChanged(slot);
+        return;
+    }
+    paramValueCallback(slot, iargs);
+}
+// Bind `slot` to a control of the device at `devicePath`. False if the device
+// has no such writable control (or, for a sample control, no sample).
+function bindControl(slot, devicePath, name) {
+    scratchApi.path = devicePath;
+    if (!(0, liveApi_1.apiValid)(scratchApi))
+        return false;
+    var c = (0, k4_controls_1.controlFor)(String(scratchApi.get('class_name')), name);
+    if (!c || c.kind !== 'prop' || c.readOnly) {
+        log("No control \"".concat(name, "\" for slot ").concat(slot, ": ").concat(devicePath));
+        return false;
+    }
+    var objPath = c.on === 'sample' ? devicePath + ' sample' : devicePath;
+    scratchApi.path = objPath;
+    if (!(0, liveApi_1.apiValid)(scratchApi))
+        return false;
+    var sampleId = c.on === 'sample' ? (0, liveApi_1.apiId)(scratchApi) : 0;
+    var obj = reArmSlot(paramObj[slot], function (iargs) { return slotObjCallback(slot, iargs); }, objPath, '');
+    paramObj[slot] = obj;
+    param[slot].isVariations = false;
+    parkMacros(slot);
+    ctlDef[slot] = c;
+    ctlSampleId[slot] = sampleId;
+    ctlSampleLength[slot] =
+        c.on === 'sample' ? parseFloat(String(obj.get('length'))) || 0 : 0;
+    if (paramNameObj[slot])
+        paramNameObj[slot].property = '';
+    if (automationStateObj[slot])
+        automationStateObj[slot].property = '';
+    var range = c.items
+        ? [0, c.items.length - 1]
+        : (0, k4_controls_1.propRange)(c, ctlSampleLength[slot]);
+    param[slot].id = (0, liveApi_1.apiId)(obj);
+    param[slot].path = controlPath(devicePath, name);
+    param[slot].name = name;
+    param[slot].min = range[0];
+    param[slot].max = range[1];
+    param[slot].quantItems = c.items ? c.items.slice() : [];
+    param[slot].quant = param[slot].quantItems.length;
+    param[slot].maybeSteps = false;
+    param[slot].steps = null;
+    param[slot].val = readControl(slot);
+    obj.property = c.prop;
+    deviceObj[slot] = reArmSlot(deviceObj[slot], function (iargs) { return deviceNameCallback(slot, iargs); }, devicePath, 'name');
+    param[slot].deviceName = deviceObj[slot].get('name');
+    // A sample control follows the device to a newly loaded sample.
+    ctlSampleObj[slot] = reArmSlot(ctlSampleObj[slot], function (iargs) {
+        if (iargs[0] !== 'sample' || !isControlSlot(slot))
+            return;
+        scratchApi.path = deviceObj[slot].unquotedpath + ' sample';
+        if ((0, liveApi_1.apiId)(scratchApi) !== ctlSampleId[slot])
+            setPath(slot, param[slot].path);
+    }, devicePath, c.on === 'sample' ? 'sample' : '');
+    return true;
+}
+// Leave control mode (the slot is becoming something else, or emptied).
+function clearControl(slot) {
+    ctlDef[slot] = null;
+    if (ctlSampleObj[slot])
+        ctlSampleObj[slot].property = '';
+}
 function setPath(slot, paramPath) {
     //log(`SETPATH ${slot}: ${paramPath}`)
     if (!apiReady) {
@@ -1354,12 +1518,20 @@ function setPath(slot, paramPath) {
         //log(`skipping ${slot}: ${paramPath}`)
         return;
     }
-    if ((0, utils_1.isDevicePath)(paramPath)) {
-        if (!bindVariations(slot, paramPath))
+    var ctl = controlPathParts(paramPath);
+    if (ctl) {
+        if (!bindControl(slot, ctl[0], ctl[1]))
             return;
     }
-    else if (!bindParam(slot, paramPath)) {
-        return;
+    else {
+        clearControl(slot);
+        if ((0, utils_1.isDevicePath)(paramPath)) {
+            if (!bindVariations(slot, paramPath))
+                return;
+        }
+        else if (!bindParam(slot, paramPath)) {
+            return;
+        }
     }
     var devicePath = deviceObj[slot].unquotedpath;
     var parentId = deviceObj[slot].get('canonical_parent');
@@ -1397,7 +1569,7 @@ function setPath(slot, paramPath) {
 // Bind `slot` to the parameter at `paramPath`. False if it doesn't resolve.
 function bindParam(slot, paramPath) {
     // Re-point (or create) the param value observer, then validate the resolved id.
-    var pv = reArmSlot(paramObj[slot], function (iargs) { return paramValueCallback(slot, iargs); }, paramPath, '');
+    var pv = reArmSlot(paramObj[slot], function (iargs) { return slotObjCallback(slot, iargs); }, paramPath, '');
     if (!(0, liveApi_1.apiValid)(pv)) {
         log("Invalid path for slot ".concat(slot, ": ").concat(paramPath));
         return false;
@@ -1569,7 +1741,7 @@ function sendParamName(slot) {
 }
 function sendAutomationState(slot) {
     initSlotIfNecessary(slot);
-    var automationState = isVariationsSlot(slot)
+    var automationState = isVariationsSlot(slot) || isControlSlot(slot)
         ? 0
         : parseInt((paramObj &&
             paramObj[slot] &&
@@ -1636,13 +1808,13 @@ function sendVal(slot) {
             k = p.steps ? p.steps.items.indexOf(text) : -1;
         }
         if (p.steps) {
-            (0, utils_1.osc)(ADDR_VAL[slot], (0, deviceParam_1.stepToProp)(Math.max(0, k), p.steps.items.length));
+            (0, utils_1.osc)(ADDR_VAL[slot], (0, deviceParam_1.choiceProp)(Math.max(0, k), p.steps.items.length));
             (0, utils_1.osc)(ADDR_VALSTR[slot], str);
             return;
         }
     }
     (0, utils_1.osc)(ADDR_VAL[slot], (0, deviceParam_1.valueToProp)(param[slot].val, param[slot].min, param[slot].max, outMin[slot], outMax[slot]));
-    (0, utils_1.osc)(ADDR_VALSTR[slot], paramObj[slot] ? (0, deviceParam_1.valueString)(paramObj[slot], param[slot].val) : consts_1.nullString);
+    (0, utils_1.osc)(ADDR_VALSTR[slot], paramObj[slot] ? slotValueString(slot, param[slot].val) : consts_1.nullString);
 }
 // new value received over OSC
 function val(slot, val) {
@@ -1668,6 +1840,12 @@ function val(slot, val) {
                 (0, utils_1.debouncedTask)('allowUpdates', slot, allowUpdatesTask, 500);
             }
             //log('VAL ' + paramObj[slot] + ' ' + param[slot].val)
+            if (isControlSlot(slot)) {
+                writeControl(slot, param[slot].val);
+                param[slot].val = readControl(slot);
+                (0, utils_1.osc)(ADDR_VALSTR[slot], controlString(slot, param[slot].val));
+                return;
+            }
             paramObj[slot].set('value', param[slot].val);
             // get() the value from the param instead of re-using the val we
             // calculated above because buttons and whatnot will report the wrong
@@ -1794,8 +1972,14 @@ function pressSlot(rawVal) {
         });
         (0, utils_1.debouncedTask)('allowUpdates', slot, allowUpdatesTask, 500);
     }
-    paramObj[slot].set('value', target);
-    param[slot].val = parseFloat(paramObj[slot].get('value'));
+    if (isControlSlot(slot)) {
+        writeControl(slot, target);
+        param[slot].val = readControl(slot);
+    }
+    else {
+        paramObj[slot].set('value', target);
+        param[slot].val = parseFloat(paramObj[slot].get('value'));
+    }
     sendVal(slot);
     sendButton(slot);
 }
