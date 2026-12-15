@@ -116,6 +116,66 @@ OriginalSimpler:
       1: 'S/C On'
       2: 'S/C Listen'
       3: 'S/C EQ On'
+  # Operator: the Oscillator selector (A-D) appears only on the Oscillators
+  # bank; it still picks the oscillator every other bank shows. Banks that
+  # opened with it close up instead. Osc Envelopes drops the On and Level
+  # Oscillators already shows beside it, and takes the envelope's Mode and
+  # Retrig/Loop from Osc Other.
+  Operator:
+    'Osc Envelopes':
+      - 'Envelope Feature Time/Level'
+      - 'Ae Attack @ Oscillator=A && Envelope Feature Time/Level=Time ; Ae Init @ Oscillator=A ; Be Attack @ Oscillator=B && Envelope Feature Time/Level=Time ; Be Init @ Oscillator=B ; Ce Attack @ Oscillator=C && Envelope Feature Time/Level=Time ; Ce Init @ Oscillator=C ; De Attack @ Oscillator=D && Envelope Feature Time/Level=Time ; De Init @ Oscillator=D'
+      - 'Ae Decay @ Oscillator=A && Envelope Feature Time/Level=Time ; Ae Peak @ Oscillator=A ; Be Decay @ Oscillator=B && Envelope Feature Time/Level=Time ; Be Peak @ Oscillator=B ; Ce Decay @ Oscillator=C && Envelope Feature Time/Level=Time ; Ce Peak @ Oscillator=C ; De Decay @ Oscillator=D && Envelope Feature Time/Level=Time ; De Peak @ Oscillator=D'
+      - 'Ae Sustain @ Oscillator=A ; Be Sustain @ Oscillator=B ; Ce Sustain @ Oscillator=C ; De Sustain @ Oscillator=D'
+      - 'Ae Release @ Oscillator=A && Envelope Feature Time/Level=Time ; Osc-A Lev < Vel @ Oscillator=A ; Be Release @ Oscillator=B && Envelope Feature Time/Level=Time ; Osc-B Lev < Vel @ Oscillator=B ; Ce Release @ Oscillator=C && Envelope Feature Time/Level=Time ; Osc-C Lev < Vel @ Oscillator=C ; De Release @ Oscillator=D && Envelope Feature Time/Level=Time ; Osc-D Lev < Vel @ Oscillator=D'
+      - 'Ae Mode @ Oscillator=A ; Be Mode @ Oscillator=B ; Ce Mode @ Oscillator=C ; De Mode @ Oscillator=D'
+      - 'Ae Retrig @ Oscillator=A && Ae Mode=Beat ; Ae Retrig @ Oscillator=A && Ae Mode=Sync ; Ae Loop @ Oscillator=A && Ae Mode=Loop ; Be Retrig @ Oscillator=B && Be Mode=Beat ; Be Retrig @ Oscillator=B && Be Mode=Sync ; Be Loop @ Oscillator=B && Be Mode=Loop ; Ce Retrig @ Oscillator=C && Ce Mode=Beat ; Ce Retrig @ Oscillator=C && Ce Mode=Sync ; Ce Loop @ Oscillator=C && Ce Mode=Loop ; De Retrig @ Oscillator=D && De Mode=Beat ; De Retrig @ Oscillator=D && De Mode=Sync ; De Loop @ Oscillator=D && De Mode=Loop ; -'
+      - '-'
+    'LFO Target':
+      - 'Osc-A < LFO @ Oscillator=A ; Osc-B < LFO @ Oscillator=B ; Osc-C < LFO @ Oscillator=C ; Osc-D < LFO @ Oscillator=D'
+      - 'Filt < LFO'
+      - 'LFO Amt A'
+      - 'LFO Dst B'
+      - 'LFO Amt B'
+      - 'LFO R < K'
+      - 'LFO < Vel'
+      - '-'
+    'Pitch Env Dest':
+      - 'Osc-A < Pe @ Oscillator=A ; Osc-B < Pe @ Oscillator=B ; Osc-C < Pe @ Oscillator=C ; Osc-D < Pe @ Oscillator=D'
+      - 'LFO < Pe'
+      - 'Pe Amt A'
+      - 'Pe Dst B'
+      - 'Pe Amt B'
+      - 'Glide On'
+      - 'Glide Time'
+      - '-'
+    'Osc Other':
+      - 'Osc-A Lev < Vel @ Oscillator=A ; Osc-B Lev < Vel @ Oscillator=B ; Osc-C Lev < Vel @ Oscillator=C ; Osc-D Lev < Vel @ Oscillator=D'
+      - 'A Freq<Vel @ Oscillator=A ; B Freq<Vel @ Oscillator=B ; C Freq<Vel @ Oscillator=C ; D Freq<Vel @ Oscillator=D'
+      - 'A Quantize @ Oscillator=A ; B Quantize @ Oscillator=B ; C Quantize @ Oscillator=C ; D Quantize @ Oscillator=D'
+      - 'Osc-A Retrig @ Oscillator=A ; Osc-B Retrig @ Oscillator=B ; Osc-C Retrig @ Oscillator=C ; Osc-D Retrig @ Oscillator=D'
+      - 'Osc-A Phase @ Oscillator=A ; Osc-B Phase @ Oscillator=B ; Osc-C Phase @ Oscillator=C ; Osc-D Phase @ Oscillator=D'
+      - '-'
+      - '-'
+      - '-'
+    'Velocity':
+      - 'Ae R < Vel @ Oscillator=A ; Be R < Vel @ Oscillator=B ; Ce R < Vel @ Oscillator=C ; De R < Vel @ Oscillator=D'
+      - 'Osc-A Lev < Vel @ Oscillator=A ; Osc-B Lev < Vel @ Oscillator=B ; Osc-C Lev < Vel @ Oscillator=C ; Osc-D Lev < Vel @ Oscillator=D'
+      - 'LFO < Vel'
+      - 'Filt < Vel'
+      - 'Pe R < Vel'
+      - 'Fe R < Vel'
+      - 'Le R < Vel'
+      - '-'
+    'Keyboard':
+      - 'Osc-A Lev < Key @ Oscillator=A ; Osc-B Lev < Key @ Oscillator=B ; Osc-C Lev < Key @ Oscillator=C ; Osc-D Lev < Key @ Oscillator=D'
+      - 'Filt < Key'
+      - 'Pan < Key'
+      - 'Time < Key'
+      - 'LFO R < K'
+      - '-'
+      - '-'
+      - '-'
   # Echo's first page is its whole delay: Main holds the core (Link, Channel
   # Mode, Feedback, levels, filters) and Delay each channel's Sync, time (Time,
   # 16th or Synced, per its sync), Sync Mode and Offset, so no knob appears
