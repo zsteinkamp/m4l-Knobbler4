@@ -798,6 +798,10 @@ The conventions used in this device:
 - **LCD displays** (value readouts) **and the LCD-styled page-tab strip** (`live.tab`): bg `live_lcd_bg`, text `live_lcd_control_fg`, dimmed/inactive text `live_lcd_control_fg_zombie`, selected-tab highlight `live_control_selection`, text-on-selected-tab `live_lcd_bg` (dark for contrast). `live.tab` color attrs: `bgcolor`/`activebgcolor`, `bgoncolor`, `textcolor`, `textoncolor`, `inactivetextoffcolor`, `inactivetextoncolor`, `focusbordercolor`.
 - Do **not** use the generic patcher tokens `theme_textcolor`/`theme_textcolor_inverse` on Live widgets — use the `live_*` family.
 
+## Bluhand bank prefetch (`bPre`)
+
+When the app advertises `bPre`, `sendCurrBank` (k4-bluhand) ends by scheduling a prefetch: every OTHER bank of the shown device is read once, nearest banks first, one bank per 15 ms Task tick, and sent as `/bPrefetch '{"bank": k, "v": {"/bval3": …, "/bparam3": …}}'`. `snapshotBank` (k4-bluhandSlots) reads each slot with one scratch LiveAPI re-pointed by id and no observers, producing exactly the fields a bound slot sends (quantItems as a JSON string, the way the app caches it). It runs once per device and layout (`prefetchKey` = device id + every bank's slot list), so a plain bank switch sends nothing more; `pushState` resets the key because a refreshing app has cleared its cache. The app stores the payload on that bank's page and skips the live bank. Live binding still follows every switch and corrects anything that went stale.
+
 ## Background prefetch (off-screen sweeps)
 
 Observers only cover the visible window (plus a warm margin), so on a set larger

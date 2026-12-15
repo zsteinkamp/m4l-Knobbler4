@@ -101,6 +101,54 @@ function sendCurrBank() {
             Slots.setParamIdx(idx + 1, entry);
     });
     sendBankNames();
+    schedulePrefetch();
+}
+// --- Bank prefetch (app capability bPre) ------------------------------------
+// After the shown bank is bound, read every other bank once and send it as
+// /bPrefetch, a bank at a time, so the app's other bank pages already hold
+// real values: switching to one shows it at once while its slots rebind. Done
+// once per device and layout; a plain bank switch changes neither, so it sends
+// nothing more. The live bind always follows and corrects anything stale.
+var CAPABILITY_BLUHAND_PREFETCH = 'bPre';
+var PREFETCH_STEP_MS = 15;
+var prefetchKey = '';
+var prefetchQueue = [];
+var prefetchTask = new Task(prefetchStep);
+function schedulePrefetch() {
+    if (!(0, utils_1.clientHasCap)(CAPABILITY_BLUHAND_PREFETCH))
+        return;
+    var banks = state.bankParamArr || [];
+    var key = (0, liveApi_1.apiId)(state.paramsWatcher) +
+        '|' +
+        JSON.stringify(banks.map(function (b) { return b.paramIdxArr; }));
+    if (key === prefetchKey)
+        return;
+    prefetchKey = key;
+    var curr = state.currBank - 1;
+    prefetchQueue = [];
+    // Nearest banks first: the ones a swipe reaches next.
+    for (var d = 1; d < banks.length; d++) {
+        if (curr + d < banks.length)
+            prefetchQueue.push(curr + d);
+        if (curr - d >= 0)
+            prefetchQueue.push(curr - d);
+    }
+    prefetchTask.cancel();
+    if (prefetchQueue.length)
+        prefetchTask.schedule(PREFETCH_STEP_MS);
+}
+function prefetchStep() {
+    var banks = state.bankParamArr || [];
+    while (prefetchQueue.length) {
+        var b = prefetchQueue.shift();
+        // The shown bank is live already; a switch may have made this one live.
+        if (b === state.currBank - 1 || !banks[b])
+            continue;
+        (0, utils_1.osc)('/bPrefetch', JSON.stringify({ bank: b, v: Slots.snapshotBank(banks[b].paramIdxArr) }));
+        break;
+    }
+    if (prefetchQueue.length)
+        prefetchTask.schedule(PREFETCH_STEP_MS);
 }
 function gotoBank(idx) {
     if (idx > 0 && idx <= state.numBanks) {
@@ -906,6 +954,8 @@ function pushState() {
     onVariationChange();
     (0, utils_1.osc)('/autoXY', state.autoXY ? 1 : 0);
     (0, utils_1.osc)('/bPin', state.pinnedId ? 1 : 0);
+    // A refreshing client cleared its cache: prefetch its idle pages again.
+    prefetchKey = '';
     sendCurrBank();
 }
 // --- Navigation ------------------------------------------------------------

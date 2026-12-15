@@ -8,6 +8,7 @@ import {
   cleanArr,
   dequote,
   isDeviceSupported,
+  clientHasCap,
   logFactory,
   setOscSink,
   osc,
@@ -118,6 +119,54 @@ function sendCurrBank() {
     else Slots.setParamIdx(idx + 1, entry)
   })
   sendBankNames()
+  schedulePrefetch()
+}
+
+// --- Bank prefetch (app capability bPre) ------------------------------------
+// After the shown bank is bound, read every other bank once and send it as
+// /bPrefetch, a bank at a time, so the app's other bank pages already hold
+// real values: switching to one shows it at once while its slots rebind. Done
+// once per device and layout; a plain bank switch changes neither, so it sends
+// nothing more. The live bind always follows and corrects anything stale.
+const CAPABILITY_BLUHAND_PREFETCH = 'bPre'
+const PREFETCH_STEP_MS = 15
+let prefetchKey = ''
+let prefetchQueue: number[] = []
+const prefetchTask = new Task(prefetchStep)
+
+function schedulePrefetch() {
+  if (!clientHasCap(CAPABILITY_BLUHAND_PREFETCH)) return
+  const banks = state.bankParamArr || []
+  const key =
+    apiId(state.paramsWatcher) +
+    '|' +
+    JSON.stringify(banks.map((b) => b.paramIdxArr))
+  if (key === prefetchKey) return
+  prefetchKey = key
+  const curr = state.currBank - 1
+  prefetchQueue = []
+  // Nearest banks first: the ones a swipe reaches next.
+  for (let d = 1; d < banks.length; d++) {
+    if (curr + d < banks.length) prefetchQueue.push(curr + d)
+    if (curr - d >= 0) prefetchQueue.push(curr - d)
+  }
+  prefetchTask.cancel()
+  if (prefetchQueue.length) prefetchTask.schedule(PREFETCH_STEP_MS)
+}
+
+function prefetchStep() {
+  const banks = state.bankParamArr || []
+  while (prefetchQueue.length) {
+    const b = prefetchQueue.shift()
+    // The shown bank is live already; a switch may have made this one live.
+    if (b === state.currBank - 1 || !banks[b]) continue
+    osc(
+      '/bPrefetch',
+      JSON.stringify({ bank: b, v: Slots.snapshotBank(banks[b].paramIdxArr) })
+    )
+    break
+  }
+  if (prefetchQueue.length) prefetchTask.schedule(PREFETCH_STEP_MS)
 }
 
 function gotoBank(idx: number) {
@@ -984,6 +1033,8 @@ function pushState() {
   onVariationChange()
   osc('/autoXY', state.autoXY ? 1 : 0)
   osc('/bPin', state.pinnedId ? 1 : 0)
+  // A refreshing client cleared its cache: prefetch its idle pages again.
+  prefetchKey = ''
   sendCurrBank()
 }
 

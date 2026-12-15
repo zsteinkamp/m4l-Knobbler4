@@ -5,7 +5,7 @@
 // state out over OSC, mirroring knobblerCore's scaling and feedback-suppression
 // approach. Driven by k4-bluhand (the [v8] entry) which owns the patcher I/O.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.setColor = exports.getParamId = exports.getControlPath = exports.setDefault = exports.val = exports.setParamIdx = exports.initSlots = exports.setControl = exports.setSelectorHandlers = exports.setControlHost = exports.setDeviceParams = exports.bindOsc = exports.setRenameHandler = exports.NUM_BLU_SLOTS = void 0;
+exports.snapshotBank = exports.setColor = exports.getParamId = exports.getControlPath = exports.setDefault = exports.val = exports.setParamIdx = exports.initSlots = exports.setControl = exports.setSelectorHandlers = exports.setControlHost = exports.setDeviceParams = exports.bindOsc = exports.setRenameHandler = exports.NUM_BLU_SLOTS = void 0;
 var utils_1 = require("./utils");
 var consts_1 = require("./consts");
 var k4_controls_1 = require("./k4-controls");
@@ -83,7 +83,7 @@ function emitSlotName(idx) {
     if (slot.binding || slot.paramId === 0) {
         return;
     }
-    (0, utils_1.osc)('/bparam' + idx, (0, utils_1.dequote)(slot.nameApi.get('name')[0]));
+    (0, utils_1.osc)('/bparam' + idx, (0, utils_1.dequote)(slot.valueApi.get('name')[0]));
 }
 // Called when a bound parameter is renamed in Live (not on bind), so Auto XY
 // can re-pair: renaming two rack macros to "X"/"Y" joins them on the spot.
@@ -106,7 +106,7 @@ function emitSlotAuto(idx) {
     if (slot.binding || slot.paramId === 0) {
         return;
     }
-    var st = parseInt(slot.autoApi.get('automation_state'));
+    var st = parseInt(slot.valueApi.get('automation_state'));
     var isEnabled = parseInt(slot.valueApi.get('is_enabled'));
     // bits 0-1: automation state; bit 2 (value 4): parameter disabled
     (0, utils_1.osc)('/bparam' + idx + 'auto', st + (isEnabled ? 0 : 4));
@@ -232,7 +232,29 @@ function refreshListSlots(changed) {
         }
     });
 }
+// Attach the deferred watchers of every slot still waiting for them.
+var WATCHER_DELAY_MS = 30;
+var watcherTask = new Task(bindWatchers);
+function bindWatchers() {
+    slots.forEach(function (slot, i) {
+        if (!slot.watchersPending)
+            return;
+        slot.watchersPending = false;
+        var pid = slot.paramId;
+        if (!pid || slot.control)
+            return;
+        var idx = i + 1;
+        // Attaching fires each callback once with the current value; the guard
+        // keeps that from re-emitting (and from re-pairing Auto XY on 'name').
+        slot.binding = true;
+        slot.nameApi = (0, liveApi_1.ensureObs)(slot.nameApi, pid, makeSlotCb(idx, 'name', onSlotNameChange), 'name');
+        slot.autoApi = (0, liveApi_1.ensureObs)(slot.autoApi, pid, makeSlotCb(idx, 'automation_state', emitSlotAuto), 'automation_state');
+        slot.stateApi = (0, liveApi_1.ensureObs)(slot.stateApi, pid, makeSlotCb(idx, 'state', emitSlotAuto), 'state');
+        slot.binding = false;
+    });
+}
 function parkObservers(slot) {
+    slot.watchersPending = false;
     // id 0 rather than teardown — teardown leaks ~6 symbols each (CLAUDE.md)
     if (slot.valueApi)
         slot.valueApi.id = 0;
@@ -345,6 +367,7 @@ function initSlots() {
             objId: 0,
             sampleLength: 0,
             valueProp: 'value',
+            watchersPending: false,
         };
         // Reuse one suppression Task per slot (cancel() does not free, and val()
         // fires on every inbound OSC value). The LiveAPI observers are created
@@ -392,10 +415,12 @@ function setParamIdx(idx, paramIdx) {
         emitEmptySlot(idx);
         return;
     }
-    // Only bind the name/automation observers once we know the id resolves.
-    slot.nameApi = (0, liveApi_1.ensureObs)(slot.nameApi, pid, makeSlotCb(idx, 'name', onSlotNameChange), 'name');
-    slot.autoApi = (0, liveApi_1.ensureObs)(slot.autoApi, pid, makeSlotCb(idx, 'automation_state', emitSlotAuto), 'automation_state');
-    slot.stateApi = (0, liveApi_1.ensureObs)(slot.stateApi, pid, makeSlotCb(idx, 'state', emitSlotAuto), 'state');
+    // The name, automation and enabled-state watchers only report LATER
+    // changes (the bind reads all three from valueApi), so they're attached just
+    // after the bank is bound: re-pointing them was most of a bank switch's cost.
+    slot.watchersPending = true;
+    watcherTask.cancel();
+    watcherTask.schedule(WATCHER_DELAY_MS);
     var meta = (0, deviceParam_1.readParamMeta)(slot.valueApi);
     slot.min = meta.min;
     slot.max = meta.max;
@@ -482,3 +507,108 @@ function setColor(colorVal) {
     }
 }
 exports.setColor = setColor;
+// --- Bank prefetch -------------------------------------------------------------
+// What the slots WOULD send for a bank that isn't bound, read once with no
+// observers, so the app can fill that bank's page before the user switches to
+// it (k4-bluhand sends these as /bPrefetch). Keys are device slot addresses, as
+// the bound slots send them; values as the app caches them (quantItems as a
+// JSON string). A slot that can't be read is left out, not blanked.
+var snapApi = null;
+function snapshotBank(entries) {
+    if (!snapApi)
+        snapApi = new LiveAPI(consts_1.noFn, '');
+    var out = {};
+    for (var i = 0; i < exports.NUM_BLU_SLOTS; i++) {
+        var idx = i + 1;
+        var entry = i < entries.length ? entries[i] : -1;
+        try {
+            if (typeof entry === 'string')
+                snapControl(out, idx, entry);
+            else
+                snapParam(out, idx, entry);
+        }
+        catch (e) {
+            // leave this slot to the live bind
+        }
+    }
+    return out;
+}
+exports.snapshotBank = snapshotBank;
+function snapEmpty(out, idx) {
+    out['/bkind' + idx] = '';
+    out['/bparam' + idx] = '';
+    out['/bparam' + idx + 'auto'] = 0;
+    out['/bval' + idx] = 0;
+    out['/bvalStr' + idx] = '';
+    out['/bval' + idx + 'color'] = INVALID_COLOR;
+    out['/bquant' + idx] = 0;
+    out['/bquantItems' + idx] = '[]';
+}
+function snapFields(out, idx, name, kind, items, prop, str, auto) {
+    out['/bkind' + idx] = kind;
+    out['/bparam' + idx] = name;
+    out['/bparam' + idx + 'auto'] = auto;
+    out['/bval' + idx] = prop;
+    out['/bvalStr' + idx] = str;
+    out['/bval' + idx + 'color'] = slotColor;
+    out['/bquant' + idx] = items.length;
+    out['/bquantItems' + idx] = JSON.stringify(items);
+}
+function snapParam(out, idx, paramIdx) {
+    var id = paramIdx > 0 ? deviceParamIds[paramIdx] || 0 : 0;
+    if (!id)
+        return snapEmpty(out, idx);
+    snapApi.id = id;
+    if ((0, liveApi_1.apiId)(snapApi) === 0)
+        return snapEmpty(out, idx);
+    var meta = (0, deviceParam_1.readParamMeta)(snapApi);
+    var v = parseFloat(snapApi.get('value'));
+    var str = String((0, deviceParam_1.valueString)(snapApi, v));
+    var auto = parseInt(snapApi.get('automation_state')) +
+        (parseInt(snapApi.get('is_enabled')) ? 0 : 4);
+    var name = (0, utils_1.dequote)(snapApi.get('name')[0]);
+    var maybeSteps = !meta.isQuantized && meta.min === 0 && meta.max === 127;
+    var steps = maybeSteps
+        ? (0, deviceParam_1.macroSteps)(id, function (x) { return (0, utils_1.dequote)(String((0, deviceParam_1.valueString)(snapApi, x))); }, meta.min, meta.max)
+        : null;
+    if (steps) {
+        var k = Math.max(0, steps.items.indexOf((0, utils_1.dequote)(str)));
+        snapFields(out, idx, name, '', steps.items, (0, deviceParam_1.choiceProp)(k, steps.items.length), str, auto);
+        return;
+    }
+    snapFields(out, idx, name, '', meta.quantItems, (0, deviceParam_1.valueToProp)(v, meta.min, meta.max), str, auto);
+}
+function snapControl(out, idx, name) {
+    var c = (0, k4_controls_1.controlFor)(hostType, name);
+    if (!c || !hostDeviceId)
+        return snapEmpty(out, idx);
+    if (c.kind === 'selector') {
+        var k = selectorGet(name, c.items);
+        snapFields(out, idx, name, 'sel', c.items, (0, deviceParam_1.choiceProp)(k, c.items.length), c.items[k], 0);
+        return;
+    }
+    var objId = hostDeviceId;
+    if (c.on === 'sample') {
+        snapApi.id = hostDeviceId;
+        var raw_1 = snapApi.get('sample');
+        objId = raw_1 && raw_1.length > 1 ? parseInt(String(raw_1[1])) || 0 : 0;
+    }
+    if (!objId)
+        return snapEmpty(out, idx);
+    snapApi.id = objId;
+    c = (0, k4_controls_1.withItems)(c, snapApi);
+    var sampleLength = c.on === 'sample' ? parseFloat(String(snapApi.get('length'))) || 0 : 0;
+    var raw = parseFloat(String(snapApi.get(c.prop)));
+    if (isNaN(raw))
+        return;
+    var kind = c.readOnly ? 'ro' : '';
+    if (c.items) {
+        var k = (0, k4_controls_1.enumIndex)(c, raw);
+        snapFields(out, idx, name, kind, c.items, (0, deviceParam_1.choiceProp)(Math.max(0, k), c.items.length), k < 0 ? '' : c.items[k], 0);
+        return;
+    }
+    var range = (0, k4_controls_1.propRange)(c, sampleLength);
+    snapFields(out, idx, name, kind, [], (0, deviceParam_1.valueToProp)(raw, range[0], range[1]), c.display === 'gain'
+        ? (0, utils_1.dequote)(String(snapApi.call('gain_display_string')))
+        : (0, k4_controls_1.formatProp)(c, raw, sampleLength), 0);
+}

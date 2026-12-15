@@ -63,6 +63,8 @@ interface BluSlot {
   // property otherwise. The observer is created once with the first one, and
   // its callback filters on this, so re-pointing it to another property works.
   valueProp: string
+  // Name/automation/state watchers to attach after the bank is bound.
+  watchersPending: boolean
 }
 
 // --- Live 13 macro steps -----------------------------------------------------
@@ -140,7 +142,7 @@ function emitSlotName(idx: number) {
   if (slot.binding || slot.paramId === 0) {
     return
   }
-  osc('/bparam' + idx, dequote(slot.nameApi.get('name')[0]))
+  osc('/bparam' + idx, dequote(slot.valueApi.get('name')[0]))
 }
 
 // Called when a bound parameter is renamed in Live (not on bind), so Auto XY
@@ -164,7 +166,7 @@ function emitSlotAuto(idx: number) {
   if (slot.binding || slot.paramId === 0) {
     return
   }
-  const st = parseInt(slot.autoApi.get('automation_state'))
+  const st = parseInt(slot.valueApi.get('automation_state'))
   const isEnabled = parseInt(slot.valueApi.get('is_enabled'))
   // bits 0-1: automation state; bit 2 (value 4): parameter disabled
   osc('/bparam' + idx + 'auto', st + (isEnabled ? 0 : 4))
@@ -301,7 +303,43 @@ function refreshListSlots(changed: number) {
   })
 }
 
+// Attach the deferred watchers of every slot still waiting for them.
+const WATCHER_DELAY_MS = 30
+const watcherTask = new Task(bindWatchers)
+function bindWatchers() {
+  slots.forEach((slot, i) => {
+    if (!slot.watchersPending) return
+    slot.watchersPending = false
+    const pid = slot.paramId
+    if (!pid || slot.control) return
+    const idx = i + 1
+    // Attaching fires each callback once with the current value; the guard
+    // keeps that from re-emitting (and from re-pairing Auto XY on 'name').
+    slot.binding = true
+    slot.nameApi = ensureObs(
+      slot.nameApi,
+      pid,
+      makeSlotCb(idx, 'name', onSlotNameChange),
+      'name'
+    )
+    slot.autoApi = ensureObs(
+      slot.autoApi,
+      pid,
+      makeSlotCb(idx, 'automation_state', emitSlotAuto),
+      'automation_state'
+    )
+    slot.stateApi = ensureObs(
+      slot.stateApi,
+      pid,
+      makeSlotCb(idx, 'state', emitSlotAuto),
+      'state'
+    )
+    slot.binding = false
+  })
+}
+
 function parkObservers(slot: BluSlot) {
+  slot.watchersPending = false
   // id 0 rather than teardown — teardown leaks ~6 symbols each (CLAUDE.md)
   if (slot.valueApi) slot.valueApi.id = 0
   if (slot.nameApi) slot.nameApi.id = 0
@@ -412,6 +450,7 @@ export function initSlots() {
       objId: 0,
       sampleLength: 0,
       valueProp: 'value',
+      watchersPending: false,
     }
     // Reuse one suppression Task per slot (cancel() does not free, and val()
     // fires on every inbound OSC value). The LiveAPI observers are created
@@ -460,25 +499,12 @@ export function setParamIdx(idx: number, paramIdx: number) {
     return
   }
 
-  // Only bind the name/automation observers once we know the id resolves.
-  slot.nameApi = ensureObs(
-    slot.nameApi,
-    pid,
-    makeSlotCb(idx, 'name', onSlotNameChange),
-    'name'
-  )
-  slot.autoApi = ensureObs(
-    slot.autoApi,
-    pid,
-    makeSlotCb(idx, 'automation_state', emitSlotAuto),
-    'automation_state'
-  )
-  slot.stateApi = ensureObs(
-    slot.stateApi,
-    pid,
-    makeSlotCb(idx, 'state', emitSlotAuto),
-    'state'
-  )
+  // The name, automation and enabled-state watchers only report LATER
+  // changes (the bind reads all three from valueApi), so they're attached just
+  // after the bank is bound: re-pointing them was most of a bank switch's cost.
+  slot.watchersPending = true
+  watcherTask.cancel()
+  watcherTask.schedule(WATCHER_DELAY_MS)
 
   const meta = readParamMeta(slot.valueApi)
   slot.min = meta.min
@@ -568,4 +594,168 @@ export function setColor(colorVal: string) {
       osc('/bval' + i + 'color', slotColor)
     }
   }
+}
+
+// --- Bank prefetch -------------------------------------------------------------
+// What the slots WOULD send for a bank that isn't bound, read once with no
+// observers, so the app can fill that bank's page before the user switches to
+// it (k4-bluhand sends these as /bPrefetch). Keys are device slot addresses, as
+// the bound slots send them; values as the app caches them (quantItems as a
+// JSON string). A slot that can't be read is left out, not blanked.
+let snapApi: LiveAPI = null
+
+export function snapshotBank(
+  entries: (number | string)[]
+): Record<string, any> {
+  if (!snapApi) snapApi = new LiveAPI(noFn, '')
+  const out: Record<string, any> = {}
+  for (let i = 0; i < NUM_BLU_SLOTS; i++) {
+    const idx = i + 1
+    const entry = i < entries.length ? entries[i] : -1
+    try {
+      if (typeof entry === 'string') snapControl(out, idx, entry)
+      else snapParam(out, idx, entry)
+    } catch (e) {
+      // leave this slot to the live bind
+    }
+  }
+  return out
+}
+
+function snapEmpty(out: Record<string, any>, idx: number) {
+  out['/bkind' + idx] = ''
+  out['/bparam' + idx] = ''
+  out['/bparam' + idx + 'auto'] = 0
+  out['/bval' + idx] = 0
+  out['/bvalStr' + idx] = ''
+  out['/bval' + idx + 'color'] = INVALID_COLOR
+  out['/bquant' + idx] = 0
+  out['/bquantItems' + idx] = '[]'
+}
+
+function snapFields(
+  out: Record<string, any>,
+  idx: number,
+  name: string,
+  kind: string,
+  items: string[],
+  prop: number,
+  str: string,
+  auto: number
+) {
+  out['/bkind' + idx] = kind
+  out['/bparam' + idx] = name
+  out['/bparam' + idx + 'auto'] = auto
+  out['/bval' + idx] = prop
+  out['/bvalStr' + idx] = str
+  out['/bval' + idx + 'color'] = slotColor
+  out['/bquant' + idx] = items.length
+  out['/bquantItems' + idx] = JSON.stringify(items)
+}
+
+function snapParam(out: Record<string, any>, idx: number, paramIdx: number) {
+  const id = paramIdx > 0 ? deviceParamIds[paramIdx] || 0 : 0
+  if (!id) return snapEmpty(out, idx)
+  snapApi.id = id
+  if (apiId(snapApi) === 0) return snapEmpty(out, idx)
+  const meta = readParamMeta(snapApi)
+  const v = parseFloat(snapApi.get('value') as any)
+  const str = String(valueString(snapApi, v))
+  const auto =
+    parseInt(snapApi.get('automation_state') as any) +
+    (parseInt(snapApi.get('is_enabled') as any) ? 0 : 4)
+  const name = dequote(snapApi.get('name')[0])
+  const maybeSteps = !meta.isQuantized && meta.min === 0 && meta.max === 127
+  const steps = maybeSteps
+    ? macroSteps(
+        id,
+        (x) => dequote(String(valueString(snapApi, x))),
+        meta.min,
+        meta.max
+      )
+    : null
+  if (steps) {
+    const k = Math.max(0, steps.items.indexOf(dequote(str)))
+    snapFields(
+      out,
+      idx,
+      name,
+      '',
+      steps.items,
+      choiceProp(k, steps.items.length),
+      str,
+      auto
+    )
+    return
+  }
+  snapFields(
+    out,
+    idx,
+    name,
+    '',
+    meta.quantItems,
+    valueToProp(v, meta.min, meta.max),
+    str,
+    auto
+  )
+}
+
+function snapControl(out: Record<string, any>, idx: number, name: string) {
+  let c = controlFor(hostType, name)
+  if (!c || !hostDeviceId) return snapEmpty(out, idx)
+  if (c.kind === 'selector') {
+    const k = selectorGet(name, c.items)
+    snapFields(
+      out,
+      idx,
+      name,
+      'sel',
+      c.items,
+      choiceProp(k, c.items.length),
+      c.items[k],
+      0
+    )
+    return
+  }
+  let objId = hostDeviceId
+  if (c.on === 'sample') {
+    snapApi.id = hostDeviceId
+    const raw = snapApi.get('sample') as unknown as any[]
+    objId = raw && raw.length > 1 ? parseInt(String(raw[1])) || 0 : 0
+  }
+  if (!objId) return snapEmpty(out, idx)
+  snapApi.id = objId
+  c = withItems(c, snapApi)
+  const sampleLength =
+    c.on === 'sample' ? parseFloat(String(snapApi.get('length'))) || 0 : 0
+  const raw = parseFloat(String(snapApi.get(c.prop)))
+  if (isNaN(raw)) return
+  const kind = c.readOnly ? 'ro' : ''
+  if (c.items) {
+    const k = enumIndex(c, raw)
+    snapFields(
+      out,
+      idx,
+      name,
+      kind,
+      c.items,
+      choiceProp(Math.max(0, k), c.items.length),
+      k < 0 ? '' : c.items[k],
+      0
+    )
+    return
+  }
+  const range = propRange(c, sampleLength)
+  snapFields(
+    out,
+    idx,
+    name,
+    kind,
+    [],
+    valueToProp(raw, range[0], range[1]),
+    c.display === 'gain'
+      ? dequote(String(snapApi.call('gain_display_string')))
+      : formatProp(c, raw, sampleLength),
+    0
+  )
 }
