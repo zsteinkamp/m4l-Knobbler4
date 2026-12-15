@@ -100,6 +100,9 @@ let pendingCalls: Array<() => void> = []
 const paramObj: LiveAPI[] = []
 const paramNameObj: LiveAPI[] = []
 const automationStateObj: LiveAPI[] = []
+// is_enabled can't be observed; `state` can and changes with it (Scale's Base
+// greys out while Use Current Scale is on), so this re-sends the auto state.
+const paramStateObj: LiveAPI[] = []
 const deviceObj: LiveAPI[] = []
 const trackObj: LiveAPI[] = []
 const parentNameObj: LiveAPI[] = []
@@ -1014,6 +1017,7 @@ function init(slot: number, quiet?: boolean) {
   parkMacros(slot)
   detach(paramNameObj[slot])
   detach(automationStateObj[slot])
+  detach(paramStateObj[slot])
   detach(deviceObj[slot])
   detach(parentNameObj[slot])
   detach(parentColorObj[slot])
@@ -1350,6 +1354,7 @@ function bindVariations(slot: number, path: string): boolean {
   // A parameter's name and automation observers have nothing to watch here.
   if (paramNameObj[slot]) paramNameObj[slot].property = ''
   if (automationStateObj[slot]) automationStateObj[slot].property = ''
+  if (paramStateObj[slot]) paramStateObj[slot].property = ''
 
   param[slot].isVariations = true
   param[slot].id = apiId(rack)
@@ -1592,6 +1597,7 @@ function bindControl(slot: number, devicePath: string, name: string): boolean {
     c.on === 'sample' ? parseFloat(String(obj.get('length'))) || 0 : 0
   if (paramNameObj[slot]) paramNameObj[slot].property = ''
   if (automationStateObj[slot]) automationStateObj[slot].property = ''
+  if (paramStateObj[slot]) paramStateObj[slot].property = ''
 
   const range = ci.items
     ? [0, ci.items.length - 1]
@@ -1745,6 +1751,14 @@ function bindParam(slot: number, paramPath: string): boolean {
     (iargs: IArguments) => automationStateCallback(slot, iargs),
     paramPath,
     'automation_state'
+  )
+  paramStateObj[slot] = reArmSlot(
+    paramStateObj[slot],
+    (iargs: IArguments) => {
+      if (iargs[0] === 'state') sendAutomationState(slot)
+    },
+    paramPath,
+    'state'
   )
 
   param[slot].id = apiId(paramObj[slot])
@@ -1946,8 +1960,14 @@ function sendAutomationState(slot: number) {
             paramObj[slot].get('automation_state')) ||
             0
         )
+  // bit 2 (value 4): the parameter is disabled, as on Bluhand's /bparamNauto
+  const disabled =
+    !isVariationsSlot(slot) &&
+    !isControlSlot(slot) &&
+    !!paramObj[slot] &&
+    parseInt(paramObj[slot].get('is_enabled') as any) === 0
   //log('PAYLOAD ' + ADDR_PARAM_AUTO[slot] + ' ' + automationState)
-  osc(ADDR_PARAM_AUTO[slot], automationState)
+  osc(ADDR_PARAM_AUTO[slot], automationState + (disabled ? 4 : 0))
 }
 
 function sendDeviceName(slot: number) {

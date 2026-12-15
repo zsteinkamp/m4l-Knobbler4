@@ -62,6 +62,9 @@ var pendingCalls = [];
 var paramObj = [];
 var paramNameObj = [];
 var automationStateObj = [];
+// is_enabled can't be observed; `state` can and changes with it (Scale's Base
+// greys out while Use Current Scale is on), so this re-sends the auto state.
+var paramStateObj = [];
 var deviceObj = [];
 var trackObj = [];
 var parentNameObj = [];
@@ -950,6 +953,7 @@ function init(slot, quiet) {
     parkMacros(slot);
     (0, liveApi_1.detach)(paramNameObj[slot]);
     (0, liveApi_1.detach)(automationStateObj[slot]);
+    (0, liveApi_1.detach)(paramStateObj[slot]);
     (0, liveApi_1.detach)(deviceObj[slot]);
     (0, liveApi_1.detach)(parentNameObj[slot]);
     (0, liveApi_1.detach)(parentColorObj[slot]);
@@ -1252,6 +1256,8 @@ function bindVariations(slot, path) {
         paramNameObj[slot].property = '';
     if (automationStateObj[slot])
         automationStateObj[slot].property = '';
+    if (paramStateObj[slot])
+        paramStateObj[slot].property = '';
     param[slot].isVariations = true;
     param[slot].id = (0, liveApi_1.apiId)(rack);
     param[slot].path = rack.unquotedpath;
@@ -1473,6 +1479,8 @@ function bindControl(slot, devicePath, name) {
         paramNameObj[slot].property = '';
     if (automationStateObj[slot])
         automationStateObj[slot].property = '';
+    if (paramStateObj[slot])
+        paramStateObj[slot].property = '';
     var range = ci.items
         ? [0, ci.items.length - 1]
         : (0, k4_controls_1.propRange)(ci, ctlSampleLength[slot]);
@@ -1582,6 +1590,10 @@ function bindParam(slot, paramPath) {
     parkMacros(slot);
     paramNameObj[slot] = reArmSlot(paramNameObj[slot], function (iargs) { return paramNameCallback(slot, iargs); }, paramPath, 'name');
     automationStateObj[slot] = reArmSlot(automationStateObj[slot], function (iargs) { return automationStateCallback(slot, iargs); }, paramPath, 'automation_state');
+    paramStateObj[slot] = reArmSlot(paramStateObj[slot], function (iargs) {
+        if (iargs[0] === 'state')
+            sendAutomationState(slot);
+    }, paramPath, 'state');
     param[slot].id = (0, liveApi_1.apiId)(paramObj[slot]);
     param[slot].path = paramObj[slot].unquotedpath;
     param[slot].val = parseFloat(paramObj[slot].get('value'));
@@ -1748,8 +1760,13 @@ function sendAutomationState(slot) {
             paramObj[slot] &&
             paramObj[slot].get('automation_state')) ||
             0);
+    // bit 2 (value 4): the parameter is disabled, as on Bluhand's /bparamNauto
+    var disabled = !isVariationsSlot(slot) &&
+        !isControlSlot(slot) &&
+        !!paramObj[slot] &&
+        parseInt(paramObj[slot].get('is_enabled')) === 0;
     //log('PAYLOAD ' + ADDR_PARAM_AUTO[slot] + ' ' + automationState)
-    (0, utils_1.osc)(ADDR_PARAM_AUTO[slot], automationState);
+    (0, utils_1.osc)(ADDR_PARAM_AUTO[slot], automationState + (disabled ? 4 : 0));
 }
 function sendDeviceName(slot) {
     //log(`SEND DEVICE NAME ${slot}`)
