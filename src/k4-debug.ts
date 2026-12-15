@@ -639,9 +639,17 @@ function debugInfo(arg: any) {
 
   // A parameter: its value and whether Live lets it be changed.
   if (out.type === 'DeviceParameter') {
-    ;['name', 'value', 'is_enabled', 'state', 'automation_state'].forEach(
-      (k) => (out[k] = String(infoApi.get(k)))
-    )
+    ;[
+      'name',
+      'value',
+      'min',
+      'max',
+      'is_quantized',
+      'value_items',
+      'is_enabled',
+      'state',
+      'automation_state',
+    ].forEach((k) => (out[k] = String(infoApi.get(k))))
   }
 
   const isRack = String(infoApi.get('can_have_chains')) === '1'
