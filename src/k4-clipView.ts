@@ -1977,8 +1977,15 @@ function clipColor(jsonStr: string) {
   const slotPath = trackPaths[trackIdx] + ' clip_slots ' + sceneIdx
   scratchApi.path = slotPath
   if (!parseInt(scratchApi.get('has_clip').toString())) return
+  // The app's "No Color" sends ''. A clip in Live always has a color, so the
+  // nearest thing is what Live gives a new clip: its track's color.
+  let color = parseInt(hexStr, 16)
+  if (isNaN(color)) {
+    scratchApi.path = trackPaths[trackIdx]
+    color = parseInt(scratchApi.get('color').toString())
+  }
   scratchApi.path = slotPath + ' clip'
-  scratchApi.set('color', parseInt(hexStr, 16))
+  scratchApi.set('color', color)
 }
 
 function sceneColor(jsonStr: string) {
@@ -1990,7 +1997,13 @@ function sceneColor(jsonStr: string) {
   if (idx < 0 || idx >= totalScenes) return
 
   scratchApi.path = 'live_set scenes ' + idx
-  scratchApi.set('color', parseInt(hexStr, 16))
+  // The app's "No Color" sends ''. A scene CAN have no color: color_index -1.
+  // (parseInt('') is NaN, which Live silently ignored.)
+  if (hexStr === '') {
+    scratchApi.set('color_index', -1)
+  } else {
+    scratchApi.set('color', parseInt(hexStr, 16))
+  }
 }
 
 function clipsUpdate(jsonStr: string) {
