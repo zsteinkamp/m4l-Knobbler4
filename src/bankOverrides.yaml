@@ -7,7 +7,11 @@
 #       6: 'slot'          # replace slot 6 (1-based) of that bank
 #     Other bank:          # ...or a list replaces the whole bank
 #       - 'slot'
+#     _add:                # whole new banks, appended (place them with _order)
+#       New bank: ['slot', ...]
 #     _order: [B, A, ...]  # reorder the banks (must list every one)
+#     _aliases:            # Push label -> parameter, where the import missed one
+#       'Push label': 'Parameter'
 #   '13.0':                # a section for one Live version only
 #     Device: ...
 #
@@ -112,6 +116,46 @@ OriginalSimpler:
       1: 'S/C On'
       2: 'S/C Listen'
       3: 'S/C EQ On'
+  # Echo's first page is its whole delay: Main holds the core (Link, Channel
+  # Mode, Feedback, levels, filters) and Delay each channel's Sync, time (Time,
+  # 16th or Synced, per its sync), Sync Mode and Offset, so no knob appears
+  # twice. The Switches go where they belong: the four Character switches in
+  # a bank directly above their knobs, Reverb Loc / FB Invert / Clip Dry on
+  # Global in place of levels Main already has, LFO Mod x4 on Modulation.
+  # Push's labels differ from the parameters, and the 13.0 import didn't
+  # record them.
+  Echo:
+    Main:
+      ['Link', 'Channel Mode', 'Feedback', 'Input Gain', 'HP Freq', 'LP Freq', 'Output', 'Dry Wet']
+    Delay:
+      - 'L Sync'
+      - 'L Time @ L Sync=Off ; L 16th @ L Sync Mode=16th ; L Synced'
+      - 'L Sync Mode'
+      - 'L Offset'
+      - 'R Sync'
+      - 'R Time @ R Sync=Off ; R 16th @ R Sync Mode=16th ; R Synced'
+      - 'R Sync Mode'
+      - 'R Offset'
+    Global:
+      4: 'Reverb Loc'
+      6: 'FB Invert'
+      7: 'Clip Dry'
+    Modulation:
+      8: 'LFO Mod x4'
+    _add:
+      Character On:
+        ['Gate On', '-', 'Duck On', '-', 'Noise On', '-', 'Wobble On', '-']
+    _order:
+      [Main, Delay, Global, Filter, Character On, Character, Modulation]
+    _aliases:
+      Duck: 'Duck On'
+      Filter: 'Filter On'
+      Gate: 'Gate On'
+      Invert: 'FB Invert'
+      M Sync: 'L Sync'
+      Noise: 'Noise On'
+      S Sync: 'R Sync'
+      Wobble: 'Wobble On'
   # Glue's Compression bank repeats S/C EQ Freq where Peak Clip In belongs.
   GlueCompressor:
     Compression:

@@ -77,8 +77,18 @@ function mergeDevices(push, version) {
   }
   for (const device of Object.keys(overrides)) {
     if (!devices[device]) continue
+    // _add: whole new banks, appended (place them with _order).
+    const add = overrides[device]._add || {}
+    for (const bank of Object.keys(add)) {
+      if (devices[device][bank]) {
+        throw new Error(
+          `bankOverrides: ${device} already has a bank "${bank}" in ${version}`
+        )
+      }
+      devices[device][bank] = add[bank].slice()
+    }
     for (const bank of Object.keys(overrides[device])) {
-      if (bank === '_order') continue
+      if (bank === '_order' || bank === '_add' || bank === '_aliases') continue
       const o = overrides[device][bank]
       if (!devices[device][bank]) {
         throw new Error(
@@ -160,6 +170,7 @@ const q = (v) => `'${String(v).replace(/'/g, "\\'")}'`
 // One version's table: devices' banks, bank names, option rows and aliases.
 function tableLines(push, version) {
   const devices = mergeDevices(push, version)
+  const overrides = overridesFor(version, push)
   const lines = []
   lines.push('    devices: {')
   for (const device of Object.keys(devices)) {
@@ -185,9 +196,14 @@ function tableLines(push, version) {
   lines.push('    },')
   // Push's names for real parameters (scripts/push-banks/options.py)
   lines.push('    aliases: {')
-  for (const device of Object.keys(push)) {
-    const a = push[device]._aliases
-    if (!a) continue
+  for (const device of Object.keys(devices)) {
+    // _aliases in bankOverrides add to (or correct) the imported ones
+    const a = Object.assign(
+      {},
+      push[device] && push[device]._aliases,
+      overrides[device] && overrides[device]._aliases
+    )
+    if (!Object.keys(a).length) continue
     const pairs = Object.keys(a).map((k) => `${q(k)}: ${q(a[k])}`)
     lines.push(`      ${device}: { ${pairs.join(', ')} },`)
   }
