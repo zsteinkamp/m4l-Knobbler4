@@ -1,37 +1,228 @@
-# Analog. Page 1 is the classic subtractive voice: both oscillators' shape,
-# octave and level plus Osc 2's detune, over Filter 1 (Freq + Res as an XY pad,
-# then its drive and how far the envelope, LFO and keyboard move the cutoff).
-# Bluhand has room for Analog's two voice channels side by side, so the rest is
-# laid out directly with no selectors: Osc 1 over Osc 2, each voice's filter
-# envelope over its amp envelope, Amp 1 over Amp 2. Each LFO gets a page with
-# every depth it drives (LFO 1 feeds Osc 1, Filter 1 and Amp 1; LFO 2 the 2s),
-# its delay and fade-in included. Page 2 is voice 1's filter and amp envelopes,
-# the next thing a player reaches for after page 1; voice 2's envelopes follow
-# Filter 2. Each envelope's legato switch sits with Glide
-# and its legato switch, so how Analog plays legato is set in one place.
+# Analog. Page 1 is the classic subtractive voice: both oscillators' shape and
+# octave, Osc 2's detune, Filter 1's Freq + Res (an XY pad) and Volume, over
+# the mixer (each source's level and balance between the filters, and the
+# noise). Analog has two voice
+# channels, and Bluhand lays them out directly with no selectors: on every
+# page channel 1 is the top row and channel 2 the bottom row, column for
+# column, from the oscillators through the filters (Freq + Res as an XY pad),
+# filter envelopes, amp envelopes, amps, LFOs and each LFO's depths (LFO 1
+# feeds Osc 1, Filter 1 and Amp 1; LFO 2 the 2s). Each envelope's legato
+# switch sits with Glide and its legato switch, so how Analog plays legato is
+# set in one place.
 banks:
-  Main: ['OSC1 Shape', 'OSC1 Octave', 'OSC1 Level', 'OSC2 Shape', 'OSC2 Octave', 'OSC2 Detune', 'OSC2 Level', 'Volume']
-  Filter 1: ['F1 On/Off', 'F1 Type', 'F1 Freq', 'F1 Resonance', 'F1 Drive', 'F1 Freq < Env', 'F1 Freq < LFO', 'F1 Freq < Key']
-  Filter Env 1: ['FEG1 Attack', 'FEG1 Decay', 'FEG1 Sustain', 'FEG1 S Time', 'FEG1 Rel', 'FEG1 Exp', 'FEG1 Loop', 'FEG1 Free']
-  Amp Env 1: ['AEG1 Attack', 'AEG1 Decay', 'AEG1 Sustain', 'AEG1 S Time', 'AEG1 Rel', 'AEG1 Exp', 'AEG1 Loop', 'AEG1 Free']
-  Osc 1: ['OSC1 On/Off', 'OSC1 Shape', 'OSC1 Octave', 'OSC1 Semi', 'OSC1 Detune', 'OSC1 PW', 'OSC1 Mode', 'O1 Sub/Sync']
-  Osc 2: ['OSC2 On/Off', 'OSC2 Shape', 'OSC2 Octave', 'OSC2 Semi', 'OSC2 Detune', 'OSC2 PW', 'OSC2 Mode', 'O2 Sub/Sync']
-  Mix: ['OSC1 Level', 'OSC1 Balance', 'OSC2 Level', 'OSC2 Balance', 'Noise On/Off', 'Noise Level', 'Noise Balance', 'Noise Color']
-  Osc Pitch: ['O1 Keytrack', 'PEG1 Amount', 'PEG1 Time', 'O2 Keytrack', 'PEG2 Amount', 'PEG2 Time', '-', '-']
-  Filter 2: ['F2 On/Off', 'F2 Type', 'F2 Slave', 'F2 Freq', 'F2 Resonance', 'F2 Drive', 'F2 Freq < Env', 'F2 Freq < Key']
-  # Freq and Res modulation stay apart so they don't join into an XY pad.
-  Filter Mod: ['F1 To F2', 'F1 Res < Env', 'F1 Reso < Key', 'F2 Res < Env', 'F2 Reso < Key', '-', '-', '-']
-  Filter Env 2: ['FEG2 Attack', 'FEG2 Decay', 'FEG2 Sustain', 'FEG2 S Time', 'FEG2 Rel', 'FEG2 Exp', 'FEG2 Loop', 'FEG2 Free']
-  Amp Env 2: ['AEG2 Attack', 'AEG2 Decay', 'AEG2 Sustain', 'AEG2 S Time', 'AEG2 Rel', 'AEG2 Exp', 'AEG2 Loop', 'AEG2 Free']
-  Amp 1: ['AMP1 On/Off', 'AMP1 Level', 'AMP1 Pan', 'AMP1 < Key', 'A1 Pan < Key', 'A1 Pan < Env', '-', '-']
-  Amp 2: ['AMP2 On/Off', 'AMP2 Level', 'AMP2 Pan', 'AMP2 < Key', 'A2 Pan < Key', 'A2 Pan < Env', '-', '-']
-  LFO 1: ['LFO1 On/Off', 'LFO1 Shape', 'LFO1 PW', 'LFO1 Sync', 'LFO1 SncRate @ LFO1 Sync=Beat ; LFO1 Speed', 'LFO1 Retrig', 'LFO1 Phase', '-']
-  LFO 1 Depth: ['OSC1 < LFO', 'O1 PW < LFO', 'F1 Freq < LFO', 'AMP1 < LFO', 'A1 Pan < LFO', 'F1 Res < LFO', 'LFO1 Delay', 'LFO1 Fade In']
-  LFO 2: ['LFO2 On/Off', 'LFO2 Shape', 'LFO2 PW', 'LFO2 Sync', 'LFO2 SncRate @ LFO2 Sync=Beat ; LFO2 Speed', 'LFO2 Retrig', 'LFO2 Phase', '-']
-  LFO 2 Depth: ['OSC2 < LFO', 'O2 PW < LFO', 'F2 Freq < LFO', 'AMP2 < LFO', 'A2 Pan < LFO', 'F2 Res < LFO', 'LFO2 Delay', 'LFO2 Fade In']
-  Velocity: ['FEG1 A < Vel', 'FEG1 < Vel', 'AEG1 A < Vel', 'AEG1 < Vel', 'FEG2 A < Vel', 'FEG2 < Vel', 'AEG2 A < Vel', 'AEG2 < Vel']
-  Glide & Legato: ['Glide On/Off', 'Glide Time', 'Glide Mode', 'Glide Legato', 'FEG1 Legato', 'AEG1 Legato', 'FEG2 Legato', 'AEG2 Legato']
-  Pitch: ['Octave', 'Semitone', 'Detune', 'Key Stretch', 'Key Error', 'PB Range', 'Note PB Range', '-']
-  Voices: ['Voices', 'Key Priority', 'Unison On/Off', 'Unison Voices', 'Unison Detune', 'Unison Delay', '-', '-']
-  Vibrato: ['Vib On/Off', 'Vib Amount', 'Vib Speed', 'Vib Delay', 'Vib Fade-In', 'Vib Error', 'Vib < ModWh', '-']
-  Expression: ['Press Dest A', 'Press Amt A', 'Press Dest B', 'Press Amt B', 'Slide Dest A', 'Slide Amt A', 'Slide Dest B', 'Slide Amt B']
+  Main:
+    - 'OSC1 Shape'
+    - 'OSC1 Octave'
+    - 'OSC2 Shape'
+    - 'OSC2 Octave'
+    - 'OSC2 Detune'
+    - 'F1 Freq'
+    - 'F1 Resonance'
+    - 'Volume'
+  Mix:
+    - 'OSC1 Level'
+    - 'OSC1 Balance'
+    - 'OSC2 Level'
+    - 'OSC2 Balance'
+    - 'Noise On/Off'
+    - 'Noise Level'
+    - 'Noise Balance'
+    - 'Noise Color'
+  Osc 1:
+    - 'OSC1 On/Off'
+    - 'OSC1 Shape'
+    - 'OSC1 Octave'
+    - 'OSC1 Semi'
+    - 'OSC1 Detune'
+    - 'OSC1 PW'
+    - 'OSC1 Mode'
+    - 'O1 Sub/Sync'
+  Osc 2:
+    - 'OSC2 On/Off'
+    - 'OSC2 Shape'
+    - 'OSC2 Octave'
+    - 'OSC2 Semi'
+    - 'OSC2 Detune'
+    - 'OSC2 PW'
+    - 'OSC2 Mode'
+    - 'O2 Sub/Sync'
+  Filter 1:
+    - 'F1 On/Off'
+    - 'F1 Type'
+    - 'F1 Freq'
+    - 'F1 Resonance'
+    - 'F1 Drive'
+    - 'F1 Freq < Env'
+    - 'F1 Freq < LFO'
+    - 'F1 Freq < Key'
+  Filter 2:
+    - 'F2 On/Off'
+    - 'F2 Type'
+    - 'F2 Freq'
+    - 'F2 Resonance'
+    - 'F2 Drive'
+    - 'F2 Freq < Env'
+    - 'F2 Freq < Key'
+    - 'F2 Slave'
+  Filter Env 1:
+    - 'FEG1 Attack'
+    - 'FEG1 Decay'
+    - 'FEG1 Sustain'
+    - 'FEG1 S Time'
+    - 'FEG1 Rel'
+    - 'FEG1 Exp'
+    - 'FEG1 Loop'
+    - 'FEG1 Free'
+  Filter Env 2:
+    - 'FEG2 Attack'
+    - 'FEG2 Decay'
+    - 'FEG2 Sustain'
+    - 'FEG2 S Time'
+    - 'FEG2 Rel'
+    - 'FEG2 Exp'
+    - 'FEG2 Loop'
+    - 'FEG2 Free'
+  Amp Env 1:
+    - 'AEG1 Attack'
+    - 'AEG1 Decay'
+    - 'AEG1 Sustain'
+    - 'AEG1 S Time'
+    - 'AEG1 Rel'
+    - 'AEG1 Exp'
+    - 'AEG1 Loop'
+    - 'AEG1 Free'
+  Amp Env 2:
+    - 'AEG2 Attack'
+    - 'AEG2 Decay'
+    - 'AEG2 Sustain'
+    - 'AEG2 S Time'
+    - 'AEG2 Rel'
+    - 'AEG2 Exp'
+    - 'AEG2 Loop'
+    - 'AEG2 Free'
+  Amp 1:
+    - 'AMP1 On/Off'
+    - 'AMP1 Level'
+    - 'AMP1 Pan'
+    - 'AMP1 < Key'
+    - 'A1 Pan < Key'
+    - 'A1 Pan < Env'
+    - '-'
+    - '-'
+  Amp 2:
+    - 'AMP2 On/Off'
+    - 'AMP2 Level'
+    - 'AMP2 Pan'
+    - 'AMP2 < Key'
+    - 'A2 Pan < Key'
+    - 'A2 Pan < Env'
+    - '-'
+    - '-'
+  LFO 1:
+    - 'LFO1 On/Off'
+    - 'LFO1 Shape'
+    - 'LFO1 PW'
+    - 'LFO1 Sync'
+    - 'LFO1 SncRate @ LFO1 Sync=Beat ; LFO1 Speed'
+    - 'LFO1 Retrig'
+    - 'LFO1 Phase'
+    - '-'
+  LFO 2:
+    - 'LFO2 On/Off'
+    - 'LFO2 Shape'
+    - 'LFO2 PW'
+    - 'LFO2 Sync'
+    - 'LFO2 SncRate @ LFO2 Sync=Beat ; LFO2 Speed'
+    - 'LFO2 Retrig'
+    - 'LFO2 Phase'
+    - '-'
+  LFO Depth 1:
+    - 'OSC1 < LFO'
+    - 'O1 PW < LFO'
+    - 'F1 Freq < LFO'
+    - 'AMP1 < LFO'
+    - 'A1 Pan < LFO'
+    - 'F1 Res < LFO'
+    - 'LFO1 Delay'
+    - 'LFO1 Fade In'
+  LFO Depth 2:
+    - 'OSC2 < LFO'
+    - 'O2 PW < LFO'
+    - 'F2 Freq < LFO'
+    - 'AMP2 < LFO'
+    - 'A2 Pan < LFO'
+    - 'F2 Res < LFO'
+    - 'LFO2 Delay'
+    - 'LFO2 Fade In'
+  Osc Pitch:
+    - 'O1 Keytrack'
+    - 'PEG1 Amount'
+    - 'PEG1 Time'
+    - 'O2 Keytrack'
+    - 'PEG2 Amount'
+    - 'PEG2 Time'
+    - '-'
+    - '-'
+  Filter Mod:
+    - 'F1 To F2'
+    - 'F1 Res < Env'
+    - 'F1 Reso < Key'
+    - 'F2 Res < Env'
+    - 'F2 Reso < Key'
+    - '-'
+    - '-'
+    - '-'
+  Velocity:
+    - 'FEG1 A < Vel'
+    - 'FEG1 < Vel'
+    - 'AEG1 A < Vel'
+    - 'AEG1 < Vel'
+    - 'FEG2 A < Vel'
+    - 'FEG2 < Vel'
+    - 'AEG2 A < Vel'
+    - 'AEG2 < Vel'
+  Glide & Legato:
+    - 'Glide On/Off'
+    - 'Glide Time'
+    - 'Glide Mode'
+    - 'Glide Legato'
+    - 'FEG1 Legato'
+    - 'AEG1 Legato'
+    - 'FEG2 Legato'
+    - 'AEG2 Legato'
+  Pitch:
+    - 'Octave'
+    - 'Semitone'
+    - 'Detune'
+    - 'Key Stretch'
+    - 'Key Error'
+    - 'PB Range'
+    - 'Note PB Range'
+    - '-'
+  Voices:
+    - 'Voices'
+    - 'Key Priority'
+    - 'Unison On/Off'
+    - 'Unison Voices'
+    - 'Unison Detune'
+    - 'Unison Delay'
+    - '-'
+    - '-'
+  Vibrato:
+    - 'Vib On/Off'
+    - 'Vib Amount'
+    - 'Vib Speed'
+    - 'Vib Delay'
+    - 'Vib Fade-In'
+    - 'Vib Error'
+    - 'Vib < ModWh'
+    - '-'
+  Expression:
+    - 'Press Dest A'
+    - 'Press Amt A'
+    - 'Press Dest B'
+    - 'Press Amt B'
+    - 'Slide Dest A'
+    - 'Slide Amt A'
+    - 'Slide Dest B'
+    - 'Slide Amt B'

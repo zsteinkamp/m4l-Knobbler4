@@ -2,9 +2,10 @@
 # material over the exciters (the mallet and the noise, each with its on/off).
 # Pipe and Tube have Radius and Opening where the other types have Material and
 # Inharmonics, so those slots follow the resonator's type, as Collision's own
-# panel does. Each resonator gets a page of its own, and the velocity and key
-# amounts of both resonators share a page in the same columns (Res 1 left,
-# Res 2 right, Vel over Key). The mallet's velocity amounts stay on its bank.
+# panel does. The two resonators are laid out directly, Res 1 over Res 2 in the
+# same columns, first their sound, then their body (pitch envelope, hit,
+# listening points); their velocity and key amounts share a page the same way
+# (Res 1 left, Res 2 right, Vel over Key). The mallet's velocity amounts stay on its bank.
 banks:
   Main:
     - 'Res 1 Type'
@@ -61,15 +62,6 @@ banks:
     - 'Res 1 Radius @ Res 1 Type=Pipe || Res 1 Type=Tube ; Res 1 Material'
     - 'Res 1 Opening @ Res 1 Type=Pipe || Res 1 Type=Tube ; Res 1 Inharmonics'
     - 'Res 1 Brightness'
-  Res 1 Body:
-    - 'Res 1 Pitch Env.'
-    - 'Res 1 Pitch Env. Time'
-    - 'Res 1 Off Decay'
-    - 'Res 1 Ratio'
-    - 'Res 1 Hit'
-    - 'Res 1 Hit < Random'
-    - 'Res 1 Listening L'
-    - 'Res 1 Listening R'
   Res 2:
     - 'Res 2 On/Off'
     - 'Res 2 Type'
@@ -79,7 +71,16 @@ banks:
     - 'Res 2 Radius @ Res 2 Type=Pipe || Res 2 Type=Tube ; Res 2 Material'
     - 'Res 2 Opening @ Res 2 Type=Pipe || Res 2 Type=Tube ; Res 2 Inharmonics'
     - 'Res 2 Brightness'
-  Res 2 Body:
+  Res Body 1:
+    - 'Res 1 Pitch Env.'
+    - 'Res 1 Pitch Env. Time'
+    - 'Res 1 Off Decay'
+    - 'Res 1 Ratio'
+    - 'Res 1 Hit'
+    - 'Res 1 Hit < Random'
+    - 'Res 1 Listening L'
+    - 'Res 1 Listening R'
+  Res Body 2:
     - 'Res 2 Pitch Env.'
     - 'Res 2 Pitch Env. Time'
     - 'Res 2 Off Decay'

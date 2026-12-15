@@ -321,10 +321,9 @@ var WAVETABLE = {
         items: ['Serial', 'Parallel', 'Split'],
     },
 };
-// Operator: Push picks the shown oscillator, and whether envelope knobs show
-// times, slopes or levels.
+// Operator: Push picks whether envelope knobs show times, slopes or levels
+// (Bluhand lays the oscillators and envelopes out directly instead).
 var OPERATOR = {
-    Oscillator: { kind: 'selector', items: ['A', 'B', 'C', 'D'] },
     'Envelope Feature Time/Level': { kind: 'selector', items: ['Time', 'Level'] },
     'Envelope Feature Time/Slope/Level': {
         kind: 'selector',

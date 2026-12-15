@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getBankParamArr, pageName } from './k4-bluhandBanks'
+import { getBankParamArr, pageName, pageNames } from './k4-bluhandBanks'
 import { setLiveVersion } from './k4-bankTables'
 
 // These tests are written against Live 12.4's Push banks.
@@ -212,46 +212,6 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
       ])
     })
   })
-
-  it('shows the Operator oscillator the Oscillator selector picks', () => {
-    const opNames = ['Osc-A Wave', 'Osc-B Wave', 'Osc-A Level', 'Osc-B Level']
-    const opIds = opNames.map((_, i) => 301 + i)
-    const opIdx = (n: string) => opNames.indexOf(n) + 1
-    const o: Record<number, Obj> = {}
-    opNames.forEach((n, i) => {
-      o[301 + i] = { name: n, value: 0, is_quantized: '0' }
-    })
-    const operator = { id: 1, get: () => 0 } as unknown as LiveAPI
-    const oscRow = (osc: string) => {
-      let out: (number | string)[] = []
-      withLive(o, () => {
-        const banks = getBankParamArr(
-          opIds,
-          'Operator',
-          operator,
-          (name, items) => (name === 'Oscillator' ? osc : items[0])
-        )
-        const page = banks.find((b) => b.name.indexOf('Oscillators') > -1)
-        const row = page.paramIdxArr
-        const top = page.name.indexOf('Oscillators') === 0
-        out = (top ? row.slice(0, 8) : row.slice(8, 16)).filter(
-          (x, k) => k === 0 || k === 2 || k === 7
-        )
-      })
-      return out
-    }
-    // slot 1 is the selector; the others follow it
-    expect(oscRow('A')).toEqual([
-      'Oscillator',
-      opIdx('Osc-A Wave'),
-      opIdx('Osc-A Level'),
-    ])
-    expect(oscRow('B')).toEqual([
-      'Oscillator',
-      opIdx('Osc-B Wave'),
-      opIdx('Osc-B Level'),
-    ])
-  })
 })
 
 describe('pageName', () => {
@@ -265,5 +225,25 @@ describe('pageName', () => {
       'Filter Type / Filter Freq'
     )
     expect(pageName('LFO 3', 'LFO Mod')).toBe('LFO 3 / LFO Mod')
+  })
+})
+
+describe('pageNames', () => {
+  it('keeps the range when two pages would share a stem', () => {
+    expect(
+      pageNames([
+        'Main',
+        'Filter',
+        'Osc A',
+        'Osc B',
+        'Osc C',
+        'Osc D',
+        'Voices',
+      ])
+    ).toEqual(['Main / Filter', 'Osc A/B', 'Osc C/D', 'Voices'])
+    expect(pageNames(['Engine A', 'Engine B', 'Osc 1', 'Osc 2'])).toEqual([
+      'Engine',
+      'Osc',
+    ])
   })
 })

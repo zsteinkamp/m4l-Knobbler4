@@ -13,10 +13,11 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     return to.concat(ar || Array.prototype.slice.call(from));
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getBankParamArr = exports.conditionProps = exports.conditionParamIds = exports.sampleIdOf = exports.pageName = void 0;
+exports.getBankParamArr = exports.conditionProps = exports.conditionParamIds = exports.sampleIdOf = exports.pageNames = exports.pageName = void 0;
 var consts_1 = require("./consts");
 var k4_deviceParamMaps_1 = require("./k4-deviceParamMaps");
 Object.defineProperty(exports, "pageName", { enumerable: true, get: function () { return k4_deviceParamMaps_1.pageName; } });
+Object.defineProperty(exports, "pageNames", { enumerable: true, get: function () { return k4_deviceParamMaps_1.pageNames; } });
 var k4_bankTables_1 = require("./k4-bankTables");
 var deviceParams_1 = require("./deviceParams");
 var k4_controls_1 = require("./k4-controls");
@@ -111,6 +112,8 @@ function getMaxBanksParamArr(bankCount, deviceObj) {
             ret.push(oddBank);
         }
     }
+    var names = (0, k4_deviceParamMaps_1.pageNames)(rawBanks.map(function (b) { return b.name; }));
+    ret.forEach(function (page, k) { return (page.name = names[k]); });
     return ret;
 }
 function getBasicParamArr(paramIds) {

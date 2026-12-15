@@ -351,10 +351,9 @@ const WAVETABLE: Record<string, ControlDef> = {
   },
 }
 
-// Operator: Push picks the shown oscillator, and whether envelope knobs show
-// times, slopes or levels.
+// Operator: Push picks whether envelope knobs show times, slopes or levels
+// (Bluhand lays the oscillators and envelopes out directly instead).
 const OPERATOR: Record<string, ControlDef> = {
-  Oscillator: { kind: 'selector', items: ['A', 'B', 'C', 'D'] },
   'Envelope Feature Time/Level': { kind: 'selector', items: ['Time', 'Level'] },
   'Envelope Feature Time/Slope/Level': {
     kind: 'selector',

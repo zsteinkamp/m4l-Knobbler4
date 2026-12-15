@@ -29,7 +29,14 @@ version differs, a condition picks the slot (`'New @ New? ; Old'`).
 - **Nothing twice on a page.** A knob may repeat on another page if it truly
   belongs to both.
 - **A switch sits beside, or directly above, what it switches.**
-- **A selector appears once**, on the bank whose knobs it changes.
+- **Lay parallel units out; don't select between them.** Two or more of the
+  same thing (Meld's engines, Operator's oscillators, Analog's channels,
+  Collision's resonators, Delay's channels) get one row each, A over B, in the
+  same columns, so they read side by side and nothing hides behind a switch.
+  Name the banks "X A"/"X B" (or "X 1"/"X 2"): the page shows as "X", or
+  "X A/B" and "X C/D" when a device has more than one such page.
+- **A selector appears once**, on the bank whose knobs it changes. Keep one
+  only where laying the units out would take many near-identical pages.
 - **Gaps go at the ends of rows**, not in the middle, unless they keep a
   switch above its knob.
 - **No Options bank**: every switch is placed deliberately.

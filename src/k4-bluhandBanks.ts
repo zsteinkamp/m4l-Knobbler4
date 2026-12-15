@@ -4,9 +4,9 @@
 // k4-bluhand (the [v8] entry); owns no Max I/O or observers.
 
 import { noFn } from './consts'
-import { deviceParamMapFor, pageName } from './k4-deviceParamMaps'
+import { deviceParamMapFor, pageName, pageNames } from './k4-deviceParamMaps'
 import { bankTable } from './k4-bankTables'
-export { pageName }
+export { pageName, pageNames }
 import { MAX_DEVICES } from './deviceParams'
 import {
   controlFor,
@@ -130,7 +130,8 @@ function getMaxBanksParamArr(bankCount: number, deviceObj: LiveAPI) {
       ret.push(oddBank)
     }
   }
-
+  const names = pageNames(rawBanks.map((b) => b.name))
+  ret.forEach((page, k) => (page.name = names[k]))
   return ret
 }
 

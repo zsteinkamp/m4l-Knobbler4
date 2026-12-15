@@ -5,20 +5,49 @@ const log = logFactory(config)
 import { bankTable } from './k4-bankTables'
 
 // A page's name from its two banks: "Top / Bottom", or their shared stem
-// when they're the same thing twice: "Engine A" over "Engine B" (Meld's A
-// and B rows), or consecutive numbers ("LFO 1" over "LFO 2").
-export function pageName(top: string, bottom: string): string {
+// when they're the same thing twice, a letter or number apart ("Engine A"
+// over "Engine B": "Engine"; "LFO 1" over "LFO 2": "LFO").
+function pairParts(top: string, bottom: string): string[] | null {
   const a = top.lastIndexOf(' ')
-  if (a > 0 && a === bottom.lastIndexOf(' ')) {
-    const stem = top.slice(0, a)
-    const x = top.slice(a + 1)
-    const y = bottom.slice(a + 1)
-    const pair =
-      (x === 'A' && y === 'B') ||
-      (/^\d+$/.test(x) && /^\d+$/.test(y) && +y === +x + 1)
-    if (stem === bottom.slice(0, a) && pair) return stem
+  if (a <= 0 || a !== bottom.lastIndexOf(' ')) return null
+  const stem = top.slice(0, a)
+  if (stem !== bottom.slice(0, a)) return null
+  const x = top.slice(a + 1)
+  const y = bottom.slice(a + 1)
+  const next =
+    (/^[A-Z]$/.test(x) &&
+      y.charCodeAt(0) === x.charCodeAt(0) + 1 &&
+      y.length === 1) ||
+    (/^\d+$/.test(x) && /^\d+$/.test(y) && +y === +x + 1)
+  return next ? [stem, x, y] : null
+}
+
+export function pageName(top: string, bottom: string): string {
+  const p = pairParts(top, bottom)
+  return p ? p[0] : top + ' / ' + bottom
+}
+
+// Every page's name from the device's banks in order (two to a page). Two
+// pages that would both shorten to one stem keep their range instead:
+// Operator's "Osc A/B" and "Osc C/D".
+export function pageNames(banks: string[]): string[] {
+  const out: string[] = []
+  const parts: (string[] | null)[] = []
+  for (let i = 0; i < banks.length; i += 2) {
+    if (i + 1 >= banks.length) {
+      out.push(banks[i])
+      parts.push(null)
+      continue
+    }
+    const p = pairParts(banks[i], banks[i + 1])
+    parts.push(p)
+    out.push(p ? p[0] : banks[i] + ' / ' + banks[i + 1])
   }
-  return top + ' / ' + bottom
+  return out.map((n, k) => {
+    const p = parts[k]
+    if (!p || out.filter((m) => m === n).length < 2) return n
+    return p[0] + ' ' + p[1] + '/' + p[2]
+  })
 }
 
 export function deviceParamMapFor(deviceName: string): NameBank[] {
@@ -58,5 +87,7 @@ export function deviceParamMapFor(deviceName: string): NameBank[] {
       }
     }
   }
+  const names = pageNames(BANK_NAME_DICT[deviceName])
+  ret.forEach((page, k) => (page.name = names[k]))
   return ret
 }

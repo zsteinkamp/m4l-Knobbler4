@@ -1,12 +1,14 @@
 # Operator. Page 1 is the FM voice: the algorithm and the four oscillators'
 # levels (in most algorithms, how hard each modulator drives the carrier), Tone,
 # Transpose and Volume, over the whole filter with Freq + Res as an XY pad and
-# the filter envelope's amount. Page 2 is one oscillator in depth, picked by the
-# Oscillator selector, with its envelope below; Osc Other (last page) follows the
-# same selector. The filter, pitch and LFO envelopes lay their knobs out directly
-# (no Time/Slope/Level selector): times and levels on top, and each slope under
-# the time it shapes. The pitch envelope's on/off sits above its amount. The LFO
-# and pitch envelope destinations show all four oscillators' switches at once.
+# the filter envelope's amount. The four oscillators are laid out directly, A
+# over B and C over D, column for column (no Oscillator selector): on, wave,
+# fixed or ratio frequency, feedback, phase, level; then their envelopes the
+# same way, then their velocity/key modulation. The filter, pitch and LFO
+# envelopes lay their knobs out directly (no Time/Slope/Level selector): times
+# and levels on top, and each slope under the time it shapes. The pitch
+# envelope's on/off sits above its amount. The LFO and pitch envelope
+# destinations show all four oscillators' switches at once.
 banks:
   Main: ['Algorithm', 'Osc-A Level', 'Osc-B Level', 'Osc-C Level', 'Osc-D Level', 'Tone', 'Transpose', 'Volume']
   Filter:
@@ -18,24 +20,114 @@ banks:
     - 'Filter Morph @ Filter Type=Morph ; Filter Drive'
     - 'Filter Slope @ Filter Slope?'
     - 'Fe Amount'
-  Oscillators:
-    - 'Oscillator'
-    - 'Osc-A On @ Oscillator=A ; Osc-B On @ Oscillator=B ; Osc-C On @ Oscillator=C ; Osc-D On @ Oscillator=D'
-    - 'Osc-A Wave @ Oscillator=A ; Osc-B Wave @ Oscillator=B ; Osc-C Wave @ Oscillator=C ; Osc-D Wave @ Oscillator=D'
-    - 'A Fix On  @ Oscillator=A ; B Fix On  @ Oscillator=B ; C Fix On  @ Oscillator=C ; D Fix On  @ Oscillator=D'
-    - 'A Fix Freq @ Oscillator=A && A Fix On =On ; A Coarse @ Oscillator=A ; B Fix Freq @ Oscillator=B && B Fix On =On ; B Coarse @ Oscillator=B ; C Fix Freq @ Oscillator=C && C Fix On =On ; C Coarse @ Oscillator=C ; D Fix Freq @ Oscillator=D && D Fix On =On ; D Coarse @ Oscillator=D'
-    - 'A Fix Freq Mul @ Oscillator=A && A Fix On =On ; A Fine @ Oscillator=A ; B Fix Freq Mul @ Oscillator=B && B Fix On =On ; B Fine @ Oscillator=B ; C Fix Freq Mul @ Oscillator=C && C Fix On =On ; C Fine @ Oscillator=C ; D Fix Freq Mul @ Oscillator=D && D Fix On =On ; D Fine @ Oscillator=D'
-    - 'Osc-A Feedb @ Oscillator=A ; Osc-B Feedb @ Oscillator=B ; Osc-C Feedb @ Oscillator=C ; Osc-D Feedb @ Oscillator=D'
-    - 'Osc-A Level @ Oscillator=A ; Osc-B Level @ Oscillator=B ; Osc-C Level @ Oscillator=C ; Osc-D Level @ Oscillator=D'
-  Osc Env:
-    - 'Ae Attack @ Oscillator=A ; Be Attack @ Oscillator=B ; Ce Attack @ Oscillator=C ; De Attack @ Oscillator=D'
-    - 'Ae Decay @ Oscillator=A ; Be Decay @ Oscillator=B ; Ce Decay @ Oscillator=C ; De Decay @ Oscillator=D'
-    - 'Ae Sustain @ Oscillator=A ; Be Sustain @ Oscillator=B ; Ce Sustain @ Oscillator=C ; De Sustain @ Oscillator=D'
-    - 'Ae Release @ Oscillator=A ; Be Release @ Oscillator=B ; Ce Release @ Oscillator=C ; De Release @ Oscillator=D'
-    - 'Ae Init @ Oscillator=A ; Be Init @ Oscillator=B ; Ce Init @ Oscillator=C ; De Init @ Oscillator=D'
-    - 'Ae Peak @ Oscillator=A ; Be Peak @ Oscillator=B ; Ce Peak @ Oscillator=C ; De Peak @ Oscillator=D'
-    - 'Ae Mode @ Oscillator=A ; Be Mode @ Oscillator=B ; Ce Mode @ Oscillator=C ; De Mode @ Oscillator=D'
-    - 'Ae Retrig @ Ae Mode=Beat || Ae Mode=Sync && Oscillator=A ; Ae Loop @ Ae Mode=Loop && Oscillator=A ; Be Retrig @ Be Mode=Beat || Be Mode=Sync && Oscillator=B ; Be Loop @ Be Mode=Loop && Oscillator=B ; Ce Retrig @ Ce Mode=Beat || Ce Mode=Sync && Oscillator=C ; Ce Loop @ Ce Mode=Loop && Oscillator=C ; De Retrig @ De Mode=Beat || De Mode=Sync && Oscillator=D ; De Loop @ De Mode=Loop && Oscillator=D'
+  Osc A:
+    - 'Osc-A On'
+    - 'Osc-A Wave'
+    - 'A Fix On '
+    - 'A Fix Freq @ A Fix On =On ; A Coarse'
+    - 'A Fix Freq Mul @ A Fix On =On ; A Fine'
+    - 'Osc-A Feedb'
+    - 'Osc-A Phase'
+    - 'Osc-A Level'
+  Osc B:
+    - 'Osc-B On'
+    - 'Osc-B Wave'
+    - 'B Fix On '
+    - 'B Fix Freq @ B Fix On =On ; B Coarse'
+    - 'B Fix Freq Mul @ B Fix On =On ; B Fine'
+    - 'Osc-B Feedb'
+    - 'Osc-B Phase'
+    - 'Osc-B Level'
+  Osc C:
+    - 'Osc-C On'
+    - 'Osc-C Wave'
+    - 'C Fix On '
+    - 'C Fix Freq @ C Fix On =On ; C Coarse'
+    - 'C Fix Freq Mul @ C Fix On =On ; C Fine'
+    - 'Osc-C Feedb'
+    - 'Osc-C Phase'
+    - 'Osc-C Level'
+  Osc D:
+    - 'Osc-D On'
+    - 'Osc-D Wave'
+    - 'D Fix On '
+    - 'D Fix Freq @ D Fix On =On ; D Coarse'
+    - 'D Fix Freq Mul @ D Fix On =On ; D Fine'
+    - 'Osc-D Feedb'
+    - 'Osc-D Phase'
+    - 'Osc-D Level'
+  Env A:
+    - 'Ae Attack'
+    - 'Ae Decay'
+    - 'Ae Sustain'
+    - 'Ae Release'
+    - 'Ae Init'
+    - 'Ae Peak'
+    - 'Ae Mode'
+    - 'Ae Retrig @ Ae Mode=Beat || Ae Mode=Sync ; Ae Loop @ Ae Mode=Loop'
+  Env B:
+    - 'Be Attack'
+    - 'Be Decay'
+    - 'Be Sustain'
+    - 'Be Release'
+    - 'Be Init'
+    - 'Be Peak'
+    - 'Be Mode'
+    - 'Be Retrig @ Be Mode=Beat || Be Mode=Sync ; Be Loop @ Be Mode=Loop'
+  Env C:
+    - 'Ce Attack'
+    - 'Ce Decay'
+    - 'Ce Sustain'
+    - 'Ce Release'
+    - 'Ce Init'
+    - 'Ce Peak'
+    - 'Ce Mode'
+    - 'Ce Retrig @ Ce Mode=Beat || Ce Mode=Sync ; Ce Loop @ Ce Mode=Loop'
+  Env D:
+    - 'De Attack'
+    - 'De Decay'
+    - 'De Sustain'
+    - 'De Release'
+    - 'De Init'
+    - 'De Peak'
+    - 'De Mode'
+    - 'De Retrig @ De Mode=Beat || De Mode=Sync ; De Loop @ De Mode=Loop'
+  Osc Mod A:
+    - 'Osc-A Lev < Vel'
+    - 'Osc-A Lev < Key'
+    - 'A Freq<Vel'
+    - 'Ae R < Vel'
+    - 'A Quantize'
+    - 'Osc-A Retrig'
+    - '-'
+    - '-'
+  Osc Mod B:
+    - 'Osc-B Lev < Vel'
+    - 'Osc-B Lev < Key'
+    - 'B Freq<Vel'
+    - 'Be R < Vel'
+    - 'B Quantize'
+    - 'Osc-B Retrig'
+    - '-'
+    - '-'
+  Osc Mod C:
+    - 'Osc-C Lev < Vel'
+    - 'Osc-C Lev < Key'
+    - 'C Freq<Vel'
+    - 'Ce R < Vel'
+    - 'C Quantize'
+    - 'Osc-C Retrig'
+    - '-'
+    - '-'
+  Osc Mod D:
+    - 'Osc-D Lev < Vel'
+    - 'Osc-D Lev < Key'
+    - 'D Freq<Vel'
+    - 'De R < Vel'
+    - 'D Quantize'
+    - 'Osc-D Retrig'
+    - '-'
+    - '-'
   Filter Env: ['Fe Amount', 'Fe Attack', 'Fe Decay', 'Fe Sustain', 'Fe Release', 'Fe Init', 'Fe Peak', 'Fe End']
   Filter Mod: ['Filt < Vel', 'Fe A Slope', 'Fe D Slope', 'Fe R < Vel', 'Fe R Slope', 'Fe Mode', 'Fe Retrig @ Fe Mode=Beat || Fe Mode=Sync ; Fe Loop @ Fe Mode=Loop', 'Filt < Key']
   Global: ['Transpose', 'Spread', 'Panorama', 'Pan < Key', 'Pan < Rnd', 'Time', 'Time < Key', 'PB Range']
@@ -47,12 +139,3 @@ banks:
   Pitch Env: ['Pe On', 'Pe Attack', 'Pe Decay', 'Pe Sustain', 'Pe Release', 'Pe Init', 'Pe Peak', 'Pe End']
   Pitch Shape: ['Pe Amount', 'Pe A Slope', 'Pe D Slope', 'Pe R < Vel', 'Pe R Slope', 'Pe Mode', 'Pe Retrig @ Pe Mode=Beat || Pe Mode=Sync ; Pe Loop @ Pe Mode=Loop', '-']
   Pitch Dest: ['Osc-A < Pe', 'Osc-B < Pe', 'Osc-C < Pe', 'Osc-D < Pe', 'LFO < Pe', 'Pe Amt A', 'Pe Dst B', 'Pe Amt B']
-  Osc Other:
-    - 'Osc-A Lev < Vel @ Oscillator=A ; Osc-B Lev < Vel @ Oscillator=B ; Osc-C Lev < Vel @ Oscillator=C ; Osc-D Lev < Vel @ Oscillator=D'
-    - 'Osc-A Lev < Key @ Oscillator=A ; Osc-B Lev < Key @ Oscillator=B ; Osc-C Lev < Key @ Oscillator=C ; Osc-D Lev < Key @ Oscillator=D'
-    - 'A Freq<Vel @ Oscillator=A ; B Freq<Vel @ Oscillator=B ; C Freq<Vel @ Oscillator=C ; D Freq<Vel @ Oscillator=D'
-    - 'A Quantize @ Oscillator=A ; B Quantize @ Oscillator=B ; C Quantize @ Oscillator=C ; D Quantize @ Oscillator=D'
-    - 'Osc-A Retrig @ Oscillator=A ; Osc-B Retrig @ Oscillator=B ; Osc-C Retrig @ Oscillator=C ; Osc-D Retrig @ Oscillator=D'
-    - 'Osc-A Phase @ Oscillator=A ; Osc-B Phase @ Oscillator=B ; Osc-C Phase @ Oscillator=C ; Osc-D Phase @ Oscillator=D'
-    - 'Ae R < Vel @ Oscillator=A ; Be R < Vel @ Oscillator=B ; Ce R < Vel @ Oscillator=C ; De R < Vel @ Oscillator=D'
-    - '-'
