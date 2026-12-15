@@ -1,7 +1,7 @@
 # EQ Eight. Each band is two columns: its Frequency and Gain side by side, so
 # Bluhand joins them into an XY pad (drag a bell around the spectrum, as in
-# Live's display), with the band's on/off and Q beneath. Page 1 is bands 1-4,
-# page 2 bands 5-8. Filter types, the stereo mode and the output come last.
+# Live's display), with the band's filter type and Q beneath. Page 1 is bands 1-4,
+# page 2 bands 5-8. The bands' on/off switches, the stereo mode and the output come last.
 # In Left/Right or Mid/Side, Edit Mode picks which channel (A or B) every band
 # slot shows, as Live's own Edit button does; it sits beside Eq Mode.
 banks:
@@ -14,14 +14,14 @@ banks:
     - '3 Gain B @ Edit Mode=On && Eq Mode!=Stereo ; 3 Gain A'
     - '4 Frequency B @ Edit Mode=On && Eq Mode!=Stereo ; 4 Frequency A'
     - '4 Gain B @ Edit Mode=On && Eq Mode!=Stereo ; 4 Gain A'
-  Q 1-4:
-    - '1 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 1 Filter On A'
+  Type & Q 1-4:
+    - '1 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 1 Filter Type A'
     - '1 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 1 Q A'
-    - '2 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 2 Filter On A'
+    - '2 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 2 Filter Type A'
     - '2 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 2 Q A'
-    - '3 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 3 Filter On A'
+    - '3 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 3 Filter Type A'
     - '3 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 3 Q A'
-    - '4 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 4 Filter On A'
+    - '4 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 4 Filter Type A'
     - '4 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 4 Q A'
   Bands 5-8:
     - '5 Frequency B @ Edit Mode=On && Eq Mode!=Stereo ; 5 Frequency A'
@@ -32,22 +32,22 @@ banks:
     - '7 Gain B @ Edit Mode=On && Eq Mode!=Stereo ; 7 Gain A'
     - '8 Frequency B @ Edit Mode=On && Eq Mode!=Stereo ; 8 Frequency A'
     - '8 Gain B @ Edit Mode=On && Eq Mode!=Stereo ; 8 Gain A'
-  Q 5-8:
-    - '5 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 5 Filter On A'
-    - '5 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 5 Q A'
-    - '6 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 6 Filter On A'
-    - '6 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 6 Q A'
-    - '7 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 7 Filter On A'
-    - '7 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 7 Q A'
-    - '8 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 8 Filter On A'
-    - '8 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 8 Q A'
-  Types:
-    - '1 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 1 Filter Type A'
-    - '2 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 2 Filter Type A'
-    - '3 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 3 Filter Type A'
-    - '4 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 4 Filter Type A'
+  Type & Q 5-8:
     - '5 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 5 Filter Type A'
+    - '5 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 5 Q A'
     - '6 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 6 Filter Type A'
+    - '6 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 6 Q A'
     - '7 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 7 Filter Type A'
+    - '7 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 7 Q A'
     - '8 Filter Type B @ Edit Mode=On && Eq Mode!=Stereo ; 8 Filter Type A'
+    - '8 Q B @ Edit Mode=On && Eq Mode!=Stereo ; 8 Q A'
+  On:
+    - '1 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 1 Filter On A'
+    - '2 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 2 Filter On A'
+    - '3 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 3 Filter On A'
+    - '4 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 4 Filter On A'
+    - '5 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 5 Filter On A'
+    - '6 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 6 Filter On A'
+    - '7 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 7 Filter On A'
+    - '8 Filter On B @ Edit Mode=On && Eq Mode!=Stereo ; 8 Filter On A'
   Global: ['Eq Mode', 'Edit Mode', 'Oversampling', 'Adaptive Q', 'Scale', 'Output', '-', '-']
