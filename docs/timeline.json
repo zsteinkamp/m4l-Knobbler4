@@ -1,7 +1,49 @@
 {
-  "generated": "2026-12-10T20:53:57.522Z",
+  "generated": "2026-12-15T20:45:08.154Z",
   "repo": "zsteinkamp/m4l-Knobbler4",
   "appReleases": [
+    {
+      "side": "app",
+      "version": "2026.12.14",
+      "date": "2026-12-14",
+      "approx": false,
+      "title": "Faster Bluhand bank switching",
+      "notes": [
+        {
+          "text": "Switching Bluhand banks is much faster: the other banks of a device are loaded in the background, so they show at once. Requires Knobbler4 device v83 or newer",
+          "tag": null
+        },
+        {
+          "text": "A parameter with two named choices, like Left and Right, now shows as two buttons instead of an on/off toggle",
+          "tag": null
+        },
+        {
+          "text": "In Map mode, Bluhand controls that can’t be mapped to a Knobbler slot are no longer offered as a source, and tapping one flashes red. Requires Knobbler4 device v83 or newer",
+          "tag": null
+        }
+      ]
+    },
+    {
+      "side": "app",
+      "version": "2026.12.13",
+      "date": "2026-12-13",
+      "approx": false,
+      "title": "Navigation fix for some tablets",
+      "notes": [
+        {
+          "text": "Fixed Live Set Navigation on some tablets, where a track’s devices could overlap the tracks below them",
+          "tag": null
+        },
+        {
+          "text": "Setup → Debug now shows your device’s model and OS version, handy to include when you report a problem",
+          "tag": null
+        },
+        {
+          "text": "Fixed the Delete Clip button being hidden behind the keyboard on phones",
+          "tag": null
+        }
+      ]
+    },
     {
       "side": "app",
       "version": "2026.12.5",
@@ -1178,6 +1220,27 @@
     }
   ],
   "deviceReleases": [
+    {
+      "side": "device",
+      "version": "v83",
+      "date": "2026-12-15",
+      "approx": false,
+      "title": "Bluhand layouts for every Live device",
+      "notes": [
+        "Bluhand has new layouts for every Live device, designed for playing. Works with any recent app; faster bank switching is best with Knobbler app 2026.12.14 or newer.",
+        "- **The most useful controls on the first page,** with matched parts side by side (Meld's engines, Operator's oscillators, Analog's channels), switches next to what they switch, and knobs that change with the device's settings, such as Simpler's mode or a filter's type.",
+        "- **XY pads:** EQ Eight's bands (frequency and gain) and Impulse's pad filters (frequency and resonance).",
+        "- **Faster Bluhand bank switching,** and with the latest app the other banks are loaded ahead so they show at once.",
+        "- **Fixed:** switches and choices (on/off, a filter type, a mode) mapped to Knobbler showed as faders instead of buttons.",
+        "- **Fixed:** Knobbler and Bluhand now follow a parameter Live greys out, such as Scale's root while Use Current Scale is on.",
+        "- **Fixed:** No Color for clips and scenes edited from the app."
+      ],
+      "images": [
+        "https://github.com/user-attachments/assets/ac088f31-fab6-44b4-b1ff-1464015dc409",
+        "https://github.com/user-attachments/assets/6618bbdb-8c57-40ac-b526-b3c9e111dbf7"
+      ],
+      "videos": []
+    },
     {
       "side": "device",
       "version": "v82",

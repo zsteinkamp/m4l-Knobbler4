@@ -6,6 +6,18 @@
 
 These are the release notes for the Knobbler **app** on your iPad, iPhone or Android device. For the Max for Live **device** changelog, see the [GitHub releases](https://github.com/zsteinkamp/m4l-Knobbler4/releases). Notes marked _(iOS only)_ or _(Android only)_ apply to just that platform.
 
+### 2026.12.14 — December 14, 2026
+
+- Switching Bluhand banks is much faster: the other banks of a device are loaded in the background, so they show at once. Requires Knobbler4 device v83 or newer
+- A parameter with two named choices, like Left and Right, now shows as two buttons instead of an on/off toggle
+- In Map mode, Bluhand controls that can’t be mapped to a Knobbler slot are no longer offered as a source, and tapping one flashes red. Requires Knobbler4 device v83 or newer
+
+### 2026.12.13 — December 13, 2026
+
+- Fixed Live Set Navigation on some tablets, where a track’s devices could overlap the tracks below them
+- Setup → Debug now shows your device’s model and OS version, handy to include when you report a problem
+- Fixed the Delete Clip button being hidden behind the keyboard on phones
+
 ### 2026.12.5 — December 5, 2026
 
 - Racks now unfold in the Mixer and Split pages like groups do, just as in Live’s mixer: tap the arrow on an Instrument or Drum Rack track to show a strip for each chain, with volume, pan, mute and solo. Racks inside a chain unfold too, and folding in Knobbler folds in Live. Requires Knobbler4 device v82 or newer
