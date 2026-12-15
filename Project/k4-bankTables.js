@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.bankTable = exports.setLiveVersion = exports.pickVersion = void 0;
+exports.bankTable = exports.tableAtLeast = exports.tableVersion = exports.setLiveVersion = exports.pickVersion = void 0;
 // Which Live version's Push banks Bluhand uses. Push's banks change between
 // Live versions (Live 13 renamed many parameters and added devices), so
 // deviceParams has one table per major.minor (src/pushBanks/<version>.yaml).
@@ -32,6 +32,7 @@ function pickVersion(keys, major, minor) {
 }
 exports.pickVersion = pickVersion;
 var selected = null;
+var selectedKey = null;
 var forced = null;
 // For tests (no Live to ask): use this version's table.
 function setLiveVersion(version) {
@@ -39,6 +40,19 @@ function setLiveVersion(version) {
     selected = null;
 }
 exports.setLiveVersion = setLiveVersion;
+// Is the table in use for this Live version or newer ("13.0")? Hand-written
+// device controls (k4-controls) that changed with a Live version key on this,
+// so they always agree with the banks.
+function tableVersion() {
+    bankTable();
+    return selectedKey;
+}
+exports.tableVersion = tableVersion;
+function tableAtLeast(version) {
+    bankTable();
+    return !older(parse(selectedKey), parse(version));
+}
+exports.tableAtLeast = tableAtLeast;
 function liveVersion() {
     if (typeof LiveAPI === 'undefined')
         return null;
@@ -66,6 +80,7 @@ function bankTable() {
         key = v ? pickVersion(keys, v[0], v[1]) : pickVersion(keys, 999, 0);
     }
     selected = deviceParams_1.BANK_TABLES[key];
+    selectedKey = key;
     return selected;
 }
 exports.bankTable = bankTable;

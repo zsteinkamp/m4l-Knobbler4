@@ -291,15 +291,68 @@ var DELAY = {
     'L Sync Enum': { kind: 'alias', param: 'L Sync' },
     'R Sync Enum': { kind: 'alias', param: 'R Sync' },
 };
+// Operator: Push picks the shown oscillator, and whether envelope knobs show
+// times, slopes or levels.
+var OPERATOR = {
+    Oscillator: { kind: 'selector', items: ['A', 'B', 'C', 'D'] },
+    'Envelope Feature Time/Level': { kind: 'selector', items: ['Time', 'Level'] },
+    'Envelope Feature Time/Slope/Level': {
+        kind: 'selector',
+        items: ['Time', 'Slope', 'Level'],
+    },
+};
+// EQ Eight: Push picks the shown band; the rest are Eq8Device properties.
+// Edit Mode picks the B channel (Right / Side) in Left/Right and Mid/Side.
+var EQ8 = {
+    Band: { kind: 'selector', items: ['1', '2', '3', '4', '5', '6', '7', '8'] },
+    'Eq Mode': {
+        kind: 'prop',
+        on: 'device',
+        prop: 'global_mode',
+        items: ['Stereo', 'Left/Right', 'Mid/Side'],
+    },
+    'Edit Mode': { kind: 'prop', on: 'device', prop: 'edit_mode', items: ON_OFF },
+    Oversampling: {
+        kind: 'prop',
+        on: 'device',
+        prop: 'oversample',
+        items: ON_OFF,
+    },
+};
 var DEVICE_CONTROLS = {
     Delay: DELAY,
+    Eq8: EQ8,
+    Operator: OPERATOR,
     OriginalSimpler: SIMPLER,
     InstrumentVector: WAVETABLE,
 };
+// Controls that changed with a Live version: each section applies from that
+// version on (the bank table's version, k4-bankTables), over the tables above.
+var VERSION_CONTROLS = {
+    '13.0': {
+        // Live 13's Push picks Left or Right (linking is its own Link Channels
+        // button); Live 12's had a third, L+R, which 13's banks have no knobs for.
+        Delay: { Channel: { kind: 'selector', items: ['Left', 'Right'] } },
+    },
+};
+var merged = {};
+function tableFor(deviceType) {
+    var key = (0, k4_bankTables_1.tableVersion)() + ' ' + deviceType;
+    if (key in merged)
+        return merged[key];
+    var table = DEVICE_CONTROLS[deviceType] || null;
+    for (var v in VERSION_CONTROLS) {
+        var extra = VERSION_CONTROLS[v][deviceType];
+        if (extra && (0, k4_bankTables_1.tableAtLeast)(v))
+            table = Object.assign({}, table, extra);
+    }
+    merged[key] = table;
+    return table;
+}
 // A control (prop or selector) of that name, or null. An alias isn't one: it
 // names a parameter, see paramNameFor.
 function controlFor(deviceType, name) {
-    var table = DEVICE_CONTROLS[deviceType];
+    var table = tableFor(deviceType);
     var c = table && table[name];
     return c && c.kind !== 'alias' ? c : null;
 }
@@ -308,7 +361,7 @@ exports.controlFor = controlFor;
 // "Filter" is Delay's "Filter On"): this table's aliases, then the ones read
 // from Push's decorators for this Live version (scripts/push-banks/options.py).
 function paramNameFor(deviceType, name) {
-    var table = DEVICE_CONTROLS[deviceType];
+    var table = tableFor(deviceType);
     var c = table && table[name];
     if (c && c.kind === 'alias')
         return c.param;
@@ -317,13 +370,13 @@ function paramNameFor(deviceType, name) {
 }
 exports.paramNameFor = paramNameFor;
 function hasControls(deviceType) {
-    return !!DEVICE_CONTROLS[deviceType];
+    return !!tableFor(deviceType);
 }
 exports.hasControls = hasControls;
 // Does any control of this device live on its sample (so the sample must be
 // watched for a replacement)?
 function usesSample(deviceType) {
-    var table = DEVICE_CONTROLS[deviceType];
+    var table = tableFor(deviceType);
     if (!table)
         return false;
     for (var k in table) {

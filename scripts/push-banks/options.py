@@ -1,6 +1,7 @@
 # Push's option buttons often name a parameter differently ("L Delay Sync" is
 # Delay's "L Sync"). They're made in each device's decorator (Push2/<device>.py)
-# as DeviceOnOffOption / DeviceSwitchOption around get_parameter_by_name(...).
+# as DeviceOnOffOption / DeviceSwitchOption around get_parameter_by_name(...),
+# or in Live 13 through the decorator's _add_on_off_option / _add_switch_option.
 # This runs every decorator's __init__ against stubs that record those calls,
 # maps decorators to device classes through Push2/device_decorator_factory, and
 # prints {device: {option name: parameter name}} as JSON for extract.py.
@@ -44,6 +45,10 @@ class AnyBase(metaclass=AnyMeta):
         return Any()
     def register_disconnectables(self, x): return x
     def register_disconnectable(self, x): return x
+    # Live 13's decorators add options through these base-class helpers
+    # instead of calling DeviceOnOffOption / DeviceSwitchOption themselves.
+    def _add_on_off_option(self, *a, **k): return option('onoff')(*a, **k)
+    def _add_switch_option(self, *a, **k): return option('switch')(*a, **k)
 
 class Param:
     def __init__(self, name): self.name = name

@@ -40,8 +40,32 @@ function load(file) {
 // is skipped; one that no longer matches a device it does have throws, so a
 // Live update that renames a bank fails the build instead of silently dropping
 // the change.
-function mergeDevices(push) {
-  const overrides = load(overridesPath)
+// bankOverrides.yaml's overrides for one Live version: its top-level devices
+// apply to every version that has them; a top-level "13.0:" section applies to
+// that version only, and must name devices that version has.
+function overridesFor(version, push) {
+  const all = load(overridesPath)
+  const out = {}
+  const add = (section, scoped) => {
+    for (const device of Object.keys(section || {})) {
+      if (!push[device]) {
+        if (scoped)
+          throw new Error(`bankOverrides: ${version} has no device ${device}`)
+        continue
+      }
+      out[device] = Object.assign(out[device] || {}, section[device])
+    }
+  }
+  const versioned = (k) => /^\d+\.\d+$/.test(k)
+  const common = {}
+  for (const k of Object.keys(all)) if (!versioned(k)) common[k] = all[k]
+  add(common, false)
+  add(all[version], true)
+  return out
+}
+
+function mergeDevices(push, version) {
+  const overrides = overridesFor(version, push)
   const own = load(yamlPath)
   const devices = {}
   for (const device of Object.keys(push)) {
@@ -57,7 +81,9 @@ function mergeDevices(push) {
       if (bank === '_order') continue
       const o = overrides[device][bank]
       if (!devices[device][bank]) {
-        throw new Error(`bankOverrides: ${device} has no bank "${bank}"`)
+        throw new Error(
+          `bankOverrides: ${device} has no bank "${bank}" in ${version}`
+        )
       }
       if (Array.isArray(o)) {
         devices[device][bank] = o.slice()
@@ -66,7 +92,9 @@ function mergeDevices(push) {
       for (const n of Object.keys(o)) {
         const i = parseInt(n) - 1
         if (!(i >= 0 && i < devices[device][bank].length)) {
-          throw new Error(`bankOverrides: ${device} / ${bank} has no slot ${n}`)
+          throw new Error(
+            `bankOverrides: ${device} / ${bank} has no slot ${n} in ${version}`
+          )
         }
         devices[device][bank][i] = o[n]
       }
@@ -130,8 +158,8 @@ const MAX_DEVICES = [
 const q = (v) => `'${String(v).replace(/'/g, "\\'")}'`
 
 // One version's table: devices' banks, bank names, option rows and aliases.
-function tableLines(push) {
-  const devices = mergeDevices(push)
+function tableLines(push, version) {
+  const devices = mergeDevices(push, version)
   const lines = []
   lines.push('    devices: {')
   for (const device of Object.keys(devices)) {
@@ -186,7 +214,7 @@ function generate() {
   ]
   const counts = []
   for (const version of versions()) {
-    const t = tableLines(load(path.join(pushDir, version + '.yaml')))
+    const t = tableLines(load(path.join(pushDir, version + '.yaml')), version)
     lines.push(`  '${version}': {`)
     lines.push(...t.lines)
     lines.push('  },')

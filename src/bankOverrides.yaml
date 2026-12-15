@@ -2,13 +2,177 @@
 # Keep each one small and say why, so a regenerated base after a Live update
 # still applies them.
 #
-#   Device:
-#     Bank name:           # must exist in every Live version that has the device
+#   Device:                # top level: every Live version that has the device
+#     Bank name:           # must exist in each of those versions
 #       6: 'slot'          # replace slot 6 (1-based) of that bank
 #     Other bank:          # ...or a list replaces the whole bank
 #       - 'slot'
 #     _order: [B, A, ...]  # reorder the banks (must list every one)
+#   '13.0':                # a section for one Live version only
+#     Device: ...
 #
-# Slot syntax: see src/k4-condSlots.ts.
+# Slot syntax: see src/k4-condSlots.ts. A slot may name a Push option by its
+# Push label ('Low', 'External'): Bluhand resolves it to the parameter.
+#
+# Most overrides below move one of Push's option buttons into a slot Push
+# leaves empty in every state of the device, next to the knobs it switches.
+# Push shows the button above that row; Bluhand has no button row, so without
+# the override it waits on the Options page, away from what it controls. An
+# option moved into a slot leaves the Options page.
 
-# (none at present)
+# Each band's on/off beside the EQ's knobs.
+FilterEQ3:
+  EQ:
+    6: 'Low'
+    7: 'Mid'
+    8: 'High'
+
+# The compressor switch sits by Trim on the device.
+DrumBuss:
+  Gains:
+    2: 'Compressor'
+
+# The mallet's on/off with the mallet's knobs, then how velocity drives it.
+Collision:
+  Mallet:
+    4: 'Mallet'
+    5: 'Mallet Volume < Vel'
+    6: 'Mallet Stiffness < Vel'
+    7: 'Mallet Noise Amount < Vel'
+
+# Filter Slope with the filter's other settings (the Filter bank is full).
+Operator:
+  Filter Other:
+    7: 'Filter Slope'
+
+# The LFO's on/off and sync with its knobs.
+StringStudio:
+  LFO:
+    5: 'LFO'
+    6: 'LFO Sync On'
+
+# The shown LFO's on/off.
+UltraAnalog:
+  LFO:
+    8: 'LFO 1 @ LFO Select=LFO 1 ; LFO 2'
+
+# The shown module's on/off.
+Vinyl:
+  Global:
+    5: 'Tracing @ Module=Tracing ; Pinch'
+
+# The envelope follower's on/off with its knobs, and LFO sync with the LFO
+# (Push's "Sync" button; the parameter is LFO Sync).
+Shifter:
+  Env Follow:
+    4: 'Env. Follow'
+  LFO / S&H:
+    7: 'LFO Sync'
+
+# First-page gaps (Bluhand's first page should have none), filled with the
+# device's own remaining controls:
+
+# Auto Filter's Slope beside the filter settings on the Envelope bank.
+AutoFilter:
+  Envelope:
+    8: 'Slope'
+
+# Vocoder's external carrier input level, the carrier bank's last setting.
+Vocoder:
+  Carrier:
+    8: 'Ext. In Gain'
+
+# EQ Eight's Edit Mode (the B channel in Left/Right or Mid/Side) beside its
+# Eq Mode and Oversampling.
+Eq8:
+  Global:
+    4: 'Edit Mode'
+
+'13.0':
+  # Live 13's sidechain banks open with three routing selectors Bluhand can't
+  # show (Input Type, Input Channel, Position). Their switches go there, in
+  # one order on every device: External, Listen, then S/C EQ On beside the
+  # sidechain's knobs.
+  AutoFilter2:
+    Sidechain:
+      1: 'External'
+      2: 'Listen'
+      3: 'S/C EQ On'
+  Compressor2:
+    Sidechain:
+      # Push's decorator names these through a helper the importer can't
+      # read on 13, so the parameters are named directly.
+      1: 'S/C On'
+      2: 'S/C Listen'
+      3: 'S/C EQ On'
+  GlueCompressor:
+    Sidechain:
+      1: 'External'
+      2: 'Listen'
+      3: 'S/C EQ On'
+  MultibandDynamics:
+    Sidechain:
+      1: 'External'
+      2: 'Listen'
+      3: 'S/C EQ On'
+  # Gate's Push bank leaves out its sidechain EQ; Bluhand shows it, as on 12.4.
+  Gate:
+    Sidechain:
+      1: 'External'
+      2: 'Listen'
+      3: 'S/C EQ On'
+      6: 'S/C EQ Type'
+      7: 'S/C EQ Freq'
+      8: 'S/C EQ Gain @ S/C EQ Type=Low Shelf ; S/C EQ Gain @ S/C EQ Type=High Shelf ; S/C EQ Gain @ S/C EQ Type=Bell ; S/C EQ Q'
+  Roar:
+    Sidechain:
+      1: 'External'
+      2: 'Input Listen'
+
+  # Filter on/off before the filter's knobs, and Ping Pong after Feedback.
+  # Main and LFO share a Bluhand page, and the LFO row below already shows
+  # LFO > Filter and Dry/Wet, so Main's copies make the room.
+  Delay:
+    Main:
+      4: 'Filter'
+      5: 'Filter Freq'
+      6: 'Filter Width'
+      7: 'Feedback'
+      8: 'Ping Pong'
+
+  # Delta beside the output.
+  Clipper:
+    Main:
+      6: 'Delta'
+
+  # Auto release and Maximize with the limiter's knobs.
+  Limiter:
+    Main:
+      7: 'Auto Release'
+      8: 'Maximize'
+
+  # The step buttons after Step Width (Use Scale already fills slot 8).
+  MidiPitcher:
+    Main:
+      6: 'Step Down'
+      7: 'Step Up'
+
+  # LFO retrigger with the LFO.
+  Drift:
+    LFO:
+      7: 'LFO Retrig'
+
+  # The shown LFO's on/off.
+  MultiSampler:
+    LFO:
+      8: 'LFO 1 @ Select LFO=LFO 1 ; LFO 2 @ Select LFO=LFO 2 ; LFO 3 @ Select LFO=LFO 3'
+
+  # Auto Shift: each switch where Push shows a control Bluhand can't.
+  AutoShift:
+    Detail:
+      6: 'Live Mode'
+    Quantizer:
+      4: 'Use Scale'
+    MIDI:
+      1: 'MIDI In'
+      2: 'Mono Poly'

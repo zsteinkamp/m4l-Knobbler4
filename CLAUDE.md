@@ -247,7 +247,7 @@ but not the blue hand the surface now follows.
 
 **`k4-bluhandXY.ts`** - Auto XY (capability `aXY`, setting `/autoXY`, on by default)
 
-- Pure matcher: adjacent bank parameters whose names form a fixed pairing (Freq/Cutoff + Res/Q, X + Y, Pan + Tilt, Time + Feedback; whole words, case-insensitive) become one XY pad in the app. Never across the two rows of 8, never overlapping.
+- Pure matcher: adjacent bank parameters whose names form a fixed pairing (Freq/Cutoff + Res/Q/"Filter Width", X + Y, Pan + Tilt, Time + Feedback; whole words, case-insensitive) become one XY pad in the app. Never across the two rows of 8, never overlapping.
 - `k4-bluhand` reads every bank's names on each device/parameter-list change (one `.id =` + `get('name')` per parameter, no symbols) and sends `/bxyPairs` in APP slot numbering (bank k = `16k+1..`) from `sendBankNames`, ahead of `/bBanks`. Deliberately no per-user overrides: a new pairing is a device release.
 - **Renames re-pair live.** Renaming a parameter fires no `parameters` change, so the slot `name` observers (`k4-bluhandSlots`, via `setRenameHandler`) trigger a 50ms-debounced recompute that sends `/bxyPairs` alone, and only if the pairing changed: renaming two macros to "X"/"Y" joins them at once, renaming away splits them. Only the on-screen bank is observed (that covers rack macros); renames in other banks show on the next device/parameter change. The bind-time observer fire is skipped by the slot's `binding` guard.
 
@@ -463,8 +463,14 @@ Bluhand lays devices out the way Push does, from three files merged by
   after each Live update (and each beta) and review the diff. Racks are
   skipped: k4-bluhand lays them out from their macros.
 - **`src/bankOverrides.yaml`:** our deliberate changes to Push's banks: replace
-  a slot (`6: '...'`), replace a bank (a list), or reorder banks (`_order`). None
-  are in use at present: Bluhand follows Push as is.
+  a slot (`6: '...'`), replace a bank (a list), or reorder banks (`_order`).
+  Top-level devices apply to every Live version that has them; a top-level
+  `'13.0':` section applies to that version only. Their main use is moving a
+  Push option button into a slot that is empty in every state of the device,
+  next to the knobs it switches (FilterEQ3's band switches; Live 13's sidechain
+  banks, whose first three slots are Push-only routing selectors). A slot may
+  name an option by its Push label ('External'); it resolves through the
+  aliases like any slot name.
   The generator throws when an override no longer matches the base, so a Live
   update that renames a bank fails the build instead of silently dropping it.
 - **`src/deviceBanks.yaml`:** devices a version's Push doesn't define (Live
@@ -502,6 +508,15 @@ device's decorator to add one (`dis` the pyc under Python 3.11; the property
 names are in its `setup_parameters`). Simpler's voice counts come from
 `Live.SimplerDevice.get_available_voice_numbers`, which M4L can't call, so
 that list is hand-written.
+
+**Live 13's decorators add options through base-class helpers**
+(`self._add_on_off_option(name=, pname=)` / `_add_switch_option`), not
+`DeviceOnOffOption` directly, so `options.py` gives the stub base class
+recording versions of both. Without them every such rename was silently
+dropped (most "X On" toggles, and External/Listen on every sidechain). Live
+13's sidechain routing (Input Type, Input Channel, Position, and `MIDI `
+variants) comes from Push2/device_routing_parameter_provider: Push builds those
+controls itself, so they are empty slots on Bluhand.
 
 **Option buttons (`_options`, `_aliases`).** Push gives each bank up to 7
 buttons in its upper row (toggles, page switches, actions); option *i* sits over

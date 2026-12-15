@@ -8,7 +8,9 @@
 // a device release, and the whole feature can be turned off (setting autoXY).
 //
 // Matching is case-insensitive on whole WORDS of the parameter name, so "Freq"
-// matches "Filter Freq" and "1 Freq A" but not "Frequency" (list both).
+// matches "Filter Freq" and "1 Freq A" but not "Frequency" (list both). An
+// entry of several words matches them consecutively: "filter width" matches
+// Delay's "Filter Width" but not "Stereo Width".
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.allPairs = exports.bankPairs = exports.XY_PAIRINGS = exports.SLOTS_PER_BANK = void 0;
 exports.SLOTS_PER_BANK = 16;
@@ -18,7 +20,7 @@ var SLOTS_PER_ROW = 8;
 exports.XY_PAIRINGS = [
     [
         ['freq', 'frequency', 'cutoff'],
-        ['res', 'reso', 'resonance', 'q'],
+        ['res', 'reso', 'resonance', 'q', 'filter width'],
     ],
     [['x'], ['y']],
     [['pan'], ['tilt']],
@@ -30,8 +32,14 @@ function words(name) {
 function hasWord(name, wanted) {
     var w = words(name);
     for (var i = 0; i < wanted.length; i++) {
-        if (w.indexOf(wanted[i]) !== -1)
-            return true;
+        var phrase = wanted[i].split(' ');
+        for (var j = 0; j + phrase.length <= w.length; j++) {
+            var k = 0;
+            while (k < phrase.length && w[j + k] === phrase[k])
+                k++;
+            if (k === phrase.length)
+                return true;
+        }
     }
     return false;
 }

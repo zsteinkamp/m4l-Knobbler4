@@ -33,12 +33,25 @@ export function pickVersion(
 }
 
 let selected: BankTable = null
+let selectedKey: string = null
 let forced: string = null
 
 // For tests (no Live to ask): use this version's table.
 export function setLiveVersion(version: string) {
   forced = version
   selected = null
+}
+
+// Is the table in use for this Live version or newer ("13.0")? Hand-written
+// device controls (k4-controls) that changed with a Live version key on this,
+// so they always agree with the banks.
+export function tableVersion(): string {
+  bankTable()
+  return selectedKey
+}
+export function tableAtLeast(version: string): boolean {
+  bankTable()
+  return !older(parse(selectedKey), parse(version))
 }
 
 function liveVersion(): number[] {
@@ -65,5 +78,6 @@ export function bankTable(): BankTable {
     key = v ? pickVersion(keys, v[0], v[1]) : pickVersion(keys, 999, 0)
   }
   selected = BANK_TABLES[key]
+  selectedKey = key
   return selected
 }

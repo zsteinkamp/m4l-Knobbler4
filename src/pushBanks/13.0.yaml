@@ -138,6 +138,11 @@ AutoFilter2:
       - 'S/C EQ On'
       - '-'
       - '-'
+  _aliases:
+    'Clip': 'Soft Clip On'
+    'External': 'S/C On'
+    'Listen': 'Side Chain Listen'
+    'Stereo Mode': 'LFO Stereo Mode'
 AutoPan:
   'Main':
     - 'Amount'
@@ -334,6 +339,9 @@ BeatRepeat:
       - '-'
       - '-'
       - '-'
+  _aliases:
+    'Filter': 'Filter On'
+    'Triplets': 'Block Triplets'
 Cabinet:
   'Main':
     - 'Cabinet Type'
@@ -399,6 +407,8 @@ Chorus2:
       - '-'
       - '-'
       - '-'
+  _aliases:
+    'High Pass': 'HP On'
 Clipper:
   'Main':
     - 'Input'
@@ -547,6 +557,15 @@ Collision:
       - '-'
       - '-'
       - '-'
+  _aliases:
+    'LFO 1': 'LFO 1 On'
+    'LFO 1 Retrig': 'LFO 1 Retrig On'
+    'LFO 2': 'LFO 2 On'
+    'LFO 2 Retrig': 'LFO 2 Retrig On'
+    'Mallet': 'Mallet On/Off'
+    'Noise': 'Noise On/Off'
+    'Res 1': 'Res 1 On/Off'
+    'Res 2': 'Res 2 On/Off'
 Compressor2:
   'Main':
     - 'Expansion Ratio @ Model=Expand ; Ratio'
@@ -684,6 +703,9 @@ Delay:
       - '-'
       - 'Freeze'
       - 'Ping Pong'
+  _aliases:
+    'Filter': 'Filter On'
+    'Link Channels': 'Link'
 Drift:
   'Main':
     - 'Osc Select'
@@ -806,6 +828,17 @@ Drift:
       - '-'
       - '-'
       - '-'
+  _aliases:
+    'LFO Retrig': 'LFO Retrig On'
+    'Legato': 'Legato On'
+    'Noise': 'Noise On'
+    'Noise Flt': 'Noise Flt On'
+    'Note PB': 'Note Pitch Bend On'
+    'Osc 1': 'Osc 1 On'
+    'Osc 1 Flt': 'Osc 1 Flt On'
+    'Osc 2': 'Osc 2 On'
+    'Osc 2 Flt': 'Osc 2 Flt On'
+    'Osc Retrig': 'Osc Retrig On'
 DrumBuss:
   'Main':
     - 'Drive'
@@ -853,6 +886,10 @@ DrumCell:
       - '-'
       - 'Pitch > Env'
       - 'Note PB'
+  _aliases:
+    'Filter': 'Filter On'
+    'Note PB': 'Note Pitch Bend On'
+    'PB FX': 'FX On'
 DrumSynth:
   'Main':
     - 'Sound Type'
@@ -889,6 +926,10 @@ DrumSynth:
       - 'Timbre Src'
       - 'Vol Src'
       - '-'
+  _aliases:
+    'Lock': 'HiHat Digi Lock'
+    'Timbre Src': 'Timbre Mod Src'
+    'Vol Src': 'Vol Mod Src'
 Echo:
   'Main':
     - 'R Time @ Channel Mode=Mid/Side && Channel Toggle=Right && Link=Off && R Sync=Off ; R Time @ Channel Toggle=Right && Link=Off && R Sync=Off ; R 16th @ Channel Mode=Mid/Side && Channel Toggle=Right && Link=Off && R Sync Mode=16th ; R 16th @ Channel Toggle=Right && Link=Off && R Sync Mode=16th ; R Synced @ Channel Mode=Mid/Side && Channel Toggle=Right && Link=Off ; R Synced @ Channel Toggle=Right && Link=Off ; L Time @ Channel Mode=Mid/Side && L Sync=Off ; L Time @ L Sync=Off ; L 16th @ Channel Mode=Mid/Side && L Sync Mode=16th ; L 16th @ L Sync Mode=16th ; L Synced @ Channel Mode=Mid/Side ; L Synced'
@@ -1136,6 +1177,16 @@ FilterDelay:
       - '-'
       - '-'
       - 'L Channel @ Chan Select=L ; L+R Channel @ Chan Select=L+R ; R Channel @ Chan Select=R ; -'
+  _aliases:
+    'L Channel': '1 Input On'
+    'L Filter': '1 Filter On'
+    'L Sync': '1 Delay Mode'
+    'L+R Channel': '2 Input On'
+    'L+R Filter': '2 Filter On'
+    'L+R Sync': '2 Delay Mode'
+    'R Channel': '3 Input On'
+    'R Filter': '3 Filter On'
+    'R Sync': '3 Delay Mode'
 FilterEQ3:
   'EQ':
     - 'FreqLo'
@@ -1155,6 +1206,10 @@ FilterEQ3:
       - '-'
       - '-'
       - '-'
+  _aliases:
+    'High': 'HighOn'
+    'Low': 'LowOn'
+    'Mid': 'MidOn'
 Flanger:
   'Main':
     - 'LFO Amount'
@@ -1238,6 +1293,10 @@ Gate:
       - '-'
       - '-'
       - '-'
+  _aliases:
+    'External': 'S/C On'
+    'Flip': 'FlipMode'
+    'Listen': 'S/C Listen'
 GlueCompressor:
   'Compression':
     - 'Threshold'
@@ -1274,6 +1333,10 @@ GlueCompressor:
       - 'S/C EQ On'
       - '-'
       - '-'
+  _aliases:
+    'Clip On': 'Peak Clip In'
+    'External': 'S/C On'
+    'Listen': 'Sidechain Listen'
 GrainDelay:
   'Pitch':
     - 'Spray'
@@ -1293,6 +1356,8 @@ GrainDelay:
       - 'Sync'
       - '-'
       - '-'
+  _aliases:
+    'Sync': 'Delay Mode'
 Hybrid:
   'Main':
     - 'Section'
@@ -1902,6 +1967,9 @@ Limiter:
       - '-'
       - '-'
       - '-'
+  _aliases:
+    'Auto Release': 'Auto'
+    'Maximize': 'Maximize On'
 Looper:
   'Main':
     - 'State'
@@ -2344,6 +2412,18 @@ MultiSampler:
       - 'Glide Mode'
       - '-'
       - '-'
+  _aliases:
+    'Aux Env': 'Ae On'
+    'Filter': 'F On'
+    'Fixed': 'O Fix On'
+    'Flt Env': 'Fe On'
+    'LFO 1': 'L 1 On'
+    'LFO 2': 'L 2 On'
+    'LFO 3': 'L 3 On'
+    'Osc Mode': 'O Mode'
+    'Oscillator': 'Osc On'
+    'Pitch Env': 'Pe On'
+    'Shaper': 'Shaper On'
 MultibandDynamics:
   'Main':
     - 'Low-Mid Crossover'
@@ -2431,6 +2511,14 @@ MultibandDynamics:
       - 'S/C EQ On'
       - '-'
       - '-'
+  _aliases:
+    'External': 'S/C On'
+    'High On': 'Band Activator (High)'
+    'Listen': 'Sidechain Listen'
+    'Low On': 'Band Activator (Low)'
+    'Mid On': 'Band Activator (Mid)'
+    'Mode': 'Peak/RMS Mode'
+    'Soft Knee': 'Soft Knee On/Off'
 Operator:
   'Oscillators':
     - 'Oscillator'
@@ -2909,6 +2997,15 @@ Resonator:
       - 'V'
       - '-'
       - 'Use Scale'
+  _aliases:
+    'Constant': 'Const'
+    'Filter': 'Filter On'
+    'I': 'I On'
+    'II': 'II On'
+    'III': 'III On'
+    'IV': 'IV On'
+    'Use Scale': 'Use Current Scale'
+    'V': 'V On'
 Reverb:
   'Main':
     - 'Predelay'
@@ -3111,6 +3208,25 @@ Roar:
       - 'Comp Hp'
       - '-'
       - 'Add to Matrix'
+  _aliases:
+    'Color': 'Color On'
+    'Comp Hp': 'Comp Hp On'
+    'External': 'S/C On'
+    'Fb Gate': 'Fb Gate On'
+    'Filter 1': 'Flt 1 On'
+    'Filter 1 Pre': 'Flt 1 Pre On'
+    'Filter 2': 'Flt 2 On'
+    'Filter 2 Pre': 'Flt 2 Pre On'
+    'Filter 3': 'Flt 3 On'
+    'Filter 3 Pre': 'Flt 3 Pre On'
+    'Input Listen': 'Envelope Listen'
+    'MIDI > FB Note': 'Feedback Note Source'
+    'Shaper 1': 'Shaper 1 On'
+    'Shaper 2': 'Shaper 2 On'
+    'Shaper 3': 'Shaper 3 On'
+    'Stage 1': 'Stage 1 On'
+    'Stage 2': 'Stage 2 On'
+    'Stage 3': 'Stage 3 On'
 Saturator:
   'Main':
     - 'Type'
@@ -3413,6 +3529,23 @@ StringStudio:
       - 'Key Priority'
       - '-'
       - '-'
+  _aliases:
+    'Body': 'Body On/Off'
+    'Damper': 'Damper On'
+    'Exciter': 'Exc On/Off'
+    'Filt Env': 'FEG On/Off'
+    'Filter': 'Filter On/Off'
+    'Fixed Damp': 'D Pos Abs'
+    'Fixed Exc': 'E Pos Abs'
+    'Gated': 'Damper Gated'
+    'LFO': 'LFO On/Off'
+    'Legato': 'Porta Legato'
+    'Pickup': 'Pickup On/Off'
+    'Portamento': 'Porta On/Off'
+    'Proportional': 'Porta Prop'
+    'Termination': 'Term On/Off'
+    'Unison': 'Unison On/Off'
+    'Vibrato': 'Vibrato On/Off'
 TransientShaper:
   'Main':
     - 'Attack'
@@ -3449,6 +3582,9 @@ TransientShaper:
       - '-'
       - '-'
       - '-'
+  _aliases:
+    'External': 'S/C On'
+    'Listen': 'Sidechain Listen'
 Transmute:
   'Main':
     - 'Decay'
@@ -3662,6 +3798,31 @@ UltraAnalog:
       - 'Glide @ Select=Voice'
       - 'Legato @ Select=Voice'
       - '-'
+  _aliases:
+    'Amp 1': 'AMP1 On/Off'
+    'Amp 1 Free': 'AEG1 Free'
+    'Amp 1 Legato': 'AEG1 Legato'
+    'Amp 2': 'AMP2 On/Off'
+    'Amp 2 Free': 'AEG2 Free'
+    'Amp 2 Legato': 'AEG2 Legato'
+    'Filter 1': 'F1 On/Off'
+    'Filter 2': 'F2 On/Off'
+    'Flt 1 Free': 'FEG1 Free'
+    'Flt 1 Legato': 'FEG1 Legato'
+    'Flt 2 Follow': 'F2 Slave'
+    'Flt 2 Free': 'FEG2 Free'
+    'Flt 2 Legato': 'FEG2 Legato'
+    'Glide': 'Glide On/Off'
+    'LFO 1': 'LFO1 On/Off'
+    'LFO 1 Retrig': 'LFO1 Retrig'
+    'LFO 2': 'LFO2 On/Off'
+    'LFO 2 Retrig': 'LFO2 Retrig'
+    'Legato': 'Glide Legato'
+    'Noise': 'Noise On/Off'
+    'Osc 1': 'OSC1 On/Off'
+    'Osc 2': 'OSC2 On/Off'
+    'Unison': 'Unison On/Off'
+    'Vibrato': 'Vib On/Off'
 Vinyl:
   'Global':
     - 'Module'
@@ -3682,6 +3843,11 @@ Vinyl:
       - '-'
       - '-'
       - '-'
+  _aliases:
+    'Pinch': 'Pinch On'
+    'Pinch Ch': 'Pinch Mono On'
+    'Pinch Mode': 'Pinch Soft On'
+    'Tracing': 'Tracing On'
 Vocoder:
   'Main':
     - 'Formant Shift'
