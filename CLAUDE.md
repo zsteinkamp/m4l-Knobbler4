@@ -980,6 +980,14 @@ reach Live's `[udpreceive]`). E.g.
 `/connect`s to redirect replies to itself, sends, decodes the OSC reply). Default
 listen 2347 collides if the real app is running — pick a free `--listen` port.
 
+**To probe a Live object without touching the app's connection:** send
+`node tools/osc-probe.js --no-connect --wait 1500 /debug/info "<path>"` (no
+`/connect`, so replies still go to the iPad) and read
+`/tmp/k4_debug_info.json`, which `/debug/info` also writes. Its `info` field
+is Live's member list for the object, the quickest way to settle "does Live
+expose X on Y". Used Dec 2026 to confirm a clip has `warping`/`warp_mode`/warp
+markers but none of the warp-mode settings (those are on Simpler's sample).
+
 **`tools/pcap-decode.js`** — decodes a packet capture of app↔device traffic
 (run on the HOST; only the capture needs root):
 `sudo tcpdump -i any -n -s 0 -w /tmp/k4.pcap 'udp port 2346 or udp port 2347'`,

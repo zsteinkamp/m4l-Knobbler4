@@ -119,7 +119,7 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
     ({ id: 1, get: (p: string) => props[p] }) as unknown as LiveAPI
   const idx = (n: string) => names.indexOf(n) + 1
 
-  it('follows Mode and Multi Sample in Main, keeping Push positions', () => {
+  it('follows Mode and Multi Sample in Main', () => {
     const device = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 0] }
     withLive(objects(device, 1), () => {
       const banks = getBankParamArr(
@@ -129,10 +129,11 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
       )
       expect(banks[0].name).toBe('Main / Global')
 
-      // Classic: Zoom has no Live equivalent -> empty; Start and End are the
-      // sample's markers (k4-controls); then S Start ...
+      // Classic: Mode first (bankOverrides.yaml swaps it with Push's Zoom,
+      // which has no Live equivalent); Start and End are the sample's markers
+      // (k4-controls); then S Start ...
       expect(banks[0].paramIdxArr.slice(0, 7)).toEqual([
-        -1,
+        'Mode',
         'Start',
         'End',
         idx('S Start'),

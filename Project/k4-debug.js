@@ -206,6 +206,22 @@ function inputRouting() {
 // One JSON STRING reply, like /debug/inputRouting. Sets `.path` when given a
 // path, which interns it — debug only.
 var infoApi = null;
+// The reply also lands in a file, so a probe on this Mac can read it without
+// pointing the device's replies away from the connected app.
+var INFO_FILE = '/tmp/k4_debug_info.json';
+function writeInfoFile(text) {
+    try {
+        var f = new File(INFO_FILE, 'write', 'TEXT');
+        if (!f.isopen)
+            return;
+        f.eof = 0;
+        f.writestring(text);
+        f.close();
+    }
+    catch (e) {
+        log('debug/info: cannot write ' + INFO_FILE);
+    }
+}
 var ctx = null;
 function debugInfo(arg) {
     if (!infoApi)
@@ -304,6 +320,7 @@ function debugInfo(arg) {
         out.params = names;
     }
     (0, utils_1.osc)('/debug/info', JSON.stringify(out));
+    writeInfoFile(JSON.stringify(out));
 }
 // --- /debug/watch [macroIndex] ----------------------------------------------
 // Which LOM property fires when a Live 13 macro is switched between dial and

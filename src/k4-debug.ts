@@ -230,6 +230,21 @@ function inputRouting() {
 // path, which interns it — debug only.
 
 let infoApi: LiveAPI = null
+
+// The reply also lands in a file, so a probe on this Mac can read it without
+// pointing the device's replies away from the connected app.
+const INFO_FILE = '/tmp/k4_debug_info.json'
+function writeInfoFile(text: string) {
+  try {
+    const f = new File(INFO_FILE, 'write', 'TEXT')
+    if (!f.isopen) return
+    f.eof = 0
+    f.writestring(text)
+    f.close()
+  } catch (e) {
+    log('debug/info: cannot write ' + INFO_FILE)
+  }
+}
 let ctx: AppContext = null
 
 function debugInfo(arg: any) {
@@ -331,6 +346,7 @@ function debugInfo(arg: any) {
   }
 
   osc('/debug/info', JSON.stringify(out))
+  writeInfoFile(JSON.stringify(out))
 }
 
 // --- /debug/watch [macroIndex] ----------------------------------------------

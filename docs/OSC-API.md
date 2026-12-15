@@ -932,6 +932,26 @@ Sent out as part of the network startup sequence to detect network loops (e.g. t
 
 Replies `/debug/prefetch {mixer, clips}`, each the measured cost of that module's last background prefetch pass: `{passes, lastBusyMs, lastWallMs, lastUnits, lastSent, lastIdleMs}`. `lastBusyMs` is time actually spent reading the Live API on Live's main thread; `lastWallMs` includes the yields between slices.
 
+#### /debug/info {path or id}
+
+Describes one Live object. The argument is a Live API path (`live_set view detail_clip` for the selected clip), an object id, or nothing (or `blu`) for the device Bluhand shows. Replies `/debug/info '<JSON>'` with `{id, type, path, info}`, where `info` is Live's own listing of that object's children, properties and functions. For a rack it adds the macros (name, range, value, display text, value items); for any other device, its parameter names and the banks Live reports. The reply is also written to `/tmp/k4_debug_info.json`, so a probe on the same computer can read it without pointing the device's replies away from the connected app. Debug only: setting a path interns it as a Max symbol.
+
+#### /debug/watch {macro}
+
+Observes one parameter of the device Bluhand shows (default 1; parameter 0 is Device On) and replies `/debug/watch '<property> <value>'` each time its value, name, quantization or the device's parameter list changes. For finding out which Live properties fire when.
+
+#### /debug/inputRouting
+
+Replies `/debug/inputRouting '<JSON>'`: for every armable track, its input type, the length and last entry of its available inputs, and its current input, plus the total time each read took.
+
+#### /debug/symbolCount
+
+Replies `/debug/symbolCount <n>`, Max's global symbol count, read through a console file round-trip (~200–350ms). Needs the `[r k4dbgConsole] -> [console]` pair in the device patcher.
+
+#### /debug/bench {count}
+
+Replies `/debug/bench <medianMs>`, a relative symbol-table lookup benchmark. The first call interns `count` symbols (default 50,000) once, so run it only on a throwaway set.
+
 ## Clip View
 
 The Clip View provides session view clip grid control including clip launching, recording, scene management, and real-time state updates. The device uses a windowed approach — observers are only active for the visible portion of the grid.

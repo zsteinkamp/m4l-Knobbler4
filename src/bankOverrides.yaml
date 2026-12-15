@@ -88,6 +88,13 @@ Eq8:
   Global:
     4: 'Edit Mode'
 
+# Simpler's Mode first on Main, where Push has Zoom (Push-only, so an empty
+# slot on Bluhand). Multi Sample mode's amp-envelope row is unchanged.
+OriginalSimpler:
+  Main:
+    1: 'Ve Attack @ Multi Sample=On ; Mode'
+    8: 'Volume @ Multi Sample=On ; Zoom'
+
 '13.0':
   # Live 13's sidechain banks open with three routing selectors Bluhand can't
   # show (Input Type, Input Channel, Position). Their switches go there, in
