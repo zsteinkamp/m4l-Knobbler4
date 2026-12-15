@@ -36,8 +36,21 @@ function hasWord(name: string, wanted: string[]): boolean {
   return false
 }
 
+// Exact pairs by name pattern: EQ Eight's "N Frequency A" + "N Gain A" (the
+// same band and channel), placed as an XY pad like a band in Live's display.
+// Not a general Frequency + Gain word pairing, which would join unrelated
+// knobs on other devices.
+const EQ8_FREQ = /^(\d) Frequency ([AB])$/
+const EQ8_GAIN = /^(\d) Gain ([AB])$/
+function isExactPairing(left: string, right: string): boolean {
+  const f = EQ8_FREQ.exec(left.trim())
+  const g = EQ8_GAIN.exec(right.trim())
+  return !!f && !!g && f[1] === g[1] && f[2] === g[2]
+}
+
 function isPairing(left: string, right: string): boolean {
   if (!left || !right) return false
+  if (isExactPairing(left, right)) return true
   for (let i = 0; i < XY_PAIRINGS.length; i++) {
     if (hasWord(left, XY_PAIRINGS[i][0]) && hasWord(right, XY_PAIRINGS[i][1])) {
       return true

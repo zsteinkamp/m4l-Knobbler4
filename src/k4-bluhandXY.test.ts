@@ -45,7 +45,24 @@ describe('bankPairs', () => {
 describe('allPairs', () => {
   it('numbers pairs in app space, 16 slots per bank', () => {
     expect(
-      allPairs([bank({ 1: 'X', 2: 'Y' }), bank({}), bank({ 5: 'Pan', 6: 'Tilt' })])
+      allPairs([
+        bank({ 1: 'X', 2: 'Y' }),
+        bank({}),
+        bank({ 5: 'Pan', 6: 'Tilt' }),
+      ])
     ).toEqual([1, 37])
+  })
+})
+
+describe('EQ Eight band pads', () => {
+  it("pairs a band's Frequency with its own Gain only", () => {
+    const row = (names: string[]) =>
+      bankPairs([...names, ...Array(16 - names.length).fill('')])
+    expect(
+      row(['1 Frequency A', '1 Gain A', '2 Frequency B', '2 Gain B'])
+    ).toEqual([1, 3])
+    expect(row(['1 Frequency A', '2 Gain A'])).toEqual([])
+    expect(row(['1 Frequency A', '1 Gain B'])).toEqual([])
+    expect(row(['Filter Freq', 'Gain'])).toEqual([])
   })
 })

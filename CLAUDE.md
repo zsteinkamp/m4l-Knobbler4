@@ -53,9 +53,12 @@ autowatch watches only the entry (`Project/knobbler.js`), so a change to a
 module it requires (a layout edit regenerates `deviceParams.js`) used to leave
 the device on old code until it was deleted and re-added. `yarn dev` runs
 `scripts/touchEntry.js`, which rewrites `knobbler.js` (same bytes) whenever
-another `Project/*.js` changes, and a reloaded entry re-runs the /btnRefresh
-chain itself after 1.5s (`reloadTask` in knobbler.ts: only when init() hasn't
-run, and only once Live's API answers, so a first load is untouched). History,
+another `Project/*.js` changes, then sends the device `/btnRefresh` (to
+host.docker.internal:2346) 1.5s later, since a reloaded entry runs no init().
+The refresh is sent from the watcher, not scheduled by the device: the device
+can't tell a code reload from being dropped on a track, and a device-side
+attempt either refreshed a fresh device before it was set up ("no valid object
+set") or logged "Live API is not initialized" by asking. History,
 from before that:
 
 **Editing ANY module can silently reset the running device.** The watcher
