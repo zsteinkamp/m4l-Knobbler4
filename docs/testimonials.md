@@ -160,6 +160,60 @@ What people are saying about Knobbler.
 
 ---
 
+> This app is the reason I bought an iPad. It's amazing what it supplements to Ableton and Push. I love my Push 3 but it lacks by itself. With Knobbler it's everything I wanted. It's hard to describe just how much better my workflow is because of this app. Just get it. It's stupid good.
+>
+> — **June-junn**, App Store
+
+---
+
+> The developer, Z, is awesome. In his discord, I asked if we could get XY touch controls — and he added it! The responsiveness is buttery smooth. This is one of those no brainer apps.
+>
+> — **haveanicelifeifyouwantto**, App Store
+
+---
+
+> This app made me sell my Ableton Push. It is the best controller I've ever used.
+>
+> — **tomrari**, App Store
+
+---
+
+> Seamless extension for Live — have probably 10 MIDI controllers but this takes the cake. Mapping and navigation is a dream.
+>
+> — **Bahalahu**, App Store
+
+---
+
+> Zack has made one of the most intuitive and responsive Ableton controllers I've tried. Latency is near 0 for anyone concerned about that.
+>
+> — **lumpiestspoon3**, App Store
+
+---
+
+> Years looking for an iPad app that controls Ableton. This one delivers!!!
+>
+> — **AlanSalomon-nl**, App Store
+
+---
+
+> Ableton users with no hardware MIDI controllers/mixers know how tedious changing channels and selecting plug-ins / changing their parameters can be. This speeds up the workflow tremendously.
+>
+> — **NieR_Rep**, App Store
+
+---
+
+> Pretty much effortless setup connecting this via WiFi with Live 12 on Windows. Game changer for controlling Max devices, stock devices, VSTs, transport etc via touchscreen. Love it.
+>
+> — **Jelly Rhodesia**, App Store
+
+---
+
+> Software designed by a musician, for musicians. Constantly updated. The perfect interface for working live with Ableton. *(translated from French)*
+>
+> — **Wil23y**, App Store
+
+---
+
 And one YouTube video title says it all:
 
 > **I CAN'T STOP USING THIS APP.**
