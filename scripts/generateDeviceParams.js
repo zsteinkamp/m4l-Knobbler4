@@ -16,7 +16,27 @@ const srcDir = path.join(__dirname, '..', 'src')
 const pushDir = path.join(srcDir, 'pushBanks')
 const overridesPath = path.join(srcDir, 'bankOverrides.yaml')
 const yamlPath = path.join(srcDir, 'deviceBanks.yaml')
-const WATCHED = [pushDir, overridesPath, yamlPath]
+const layoutsDir = path.join(srcDir, 'bluhandLayouts')
+const WATCHED = [pushDir, overridesPath, yamlPath, layoutsDir]
+
+// Bluhand's own layouts (src/bluhandLayouts/<DeviceClass>.yaml): where one
+// exists it is the device's layout in every Live version, and Push's banks,
+// overrides and options don't apply. See that folder's README.
+function layouts() {
+  const out = {}
+  if (!fs.existsSync(layoutsDir)) return out
+  for (const f of fs.readdirSync(layoutsDir)) {
+    if (!f.endsWith('.yaml')) continue
+    const l = load(path.join(layoutsDir, f))
+    for (const bank of Object.keys(l.banks)) {
+      if (l.banks[bank].length !== 8) {
+        throw new Error(`bluhandLayouts/${f}: bank "${bank}" needs 8 slots`)
+      }
+    }
+    out[f.replace(/\.yaml$/, '')] = l
+  }
+  return out
+}
 
 // The Live versions with a Push import, oldest first ("12.4", "13.0").
 function versions() {
@@ -133,6 +153,13 @@ function mergeDevices(push, version) {
   for (const device of Object.keys(own)) {
     if (!devices[device]) devices[device] = own[device]
   }
+  const own2 = layouts()
+  for (const device of Object.keys(own2)) {
+    devices[device] = {}
+    for (const bank of Object.keys(own2[device].banks)) {
+      devices[device][bank] = own2[device].banks[bank].slice()
+    }
+  }
   return devices
 }
 
@@ -141,7 +168,9 @@ function mergeDevices(push, version) {
 // bank's options to 7 and puts option i above knob i + 1; '-' is no button).
 function deviceOptions(devices, push) {
   const out = {}
+  const own = layouts()
   for (const device of Object.keys(devices)) {
+    if (own[device]) continue
     const options = push[device] && push[device]._options
     if (!options) continue
     let any = false
@@ -196,7 +225,9 @@ function tableLines(push, version) {
   lines.push('    },')
   // Push's names for real parameters (scripts/push-banks/options.py)
   lines.push('    aliases: {')
+  const own = layouts()
   for (const device of Object.keys(devices)) {
+    if (own[device]) continue
     // _aliases in bankOverrides add to (or correct) the imported ones
     const a = Object.assign(
       {},
@@ -208,6 +239,8 @@ function tableLines(push, version) {
     lines.push(`      ${device}: { ${pairs.join(', ')} },`)
   }
   lines.push('    },')
+  const own2 = Object.keys(layouts()).filter((d) => devices[d])
+  lines.push(`    layouts: [${own2.map(q).join(', ')}],`)
   return { lines, count: Object.keys(devices).length }
 }
 
@@ -222,6 +255,8 @@ function generate() {
     '  bankNames: Record<string, string[]>',
     '  options: Record<string, string[][]>',
     '  aliases: Record<string, Record<string, string>>',
+    '  // devices laid out from src/bluhandLayouts (by position, as written)',
+    '  layouts: string[]',
     '}',
     '',
     "// One table per Live major.minor; k4-bankTables picks the running Live's",

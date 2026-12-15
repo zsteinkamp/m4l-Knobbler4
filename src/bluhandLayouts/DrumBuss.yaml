@@ -1,0 +1,7 @@
+# Drum Buss. One page. Top row follows the device left to right: Trim with
+# the compressor switch beside it, drive and its type, crunch, damping and
+# transients. Bottom row is the Boom section (amount first, then its
+# frequency, decay and audition) followed by output and mix.
+banks:
+  Drive: ['Trim', 'Compressor On', 'Drive', 'Drive Type', 'Crunch', 'Damping Freq', 'Transients', '-']
+  Boom: ['Boom Amt', 'Boom Freq', 'Boom Decay', 'Boom Audition', 'Output', 'Dry/Wet', '-', '-']

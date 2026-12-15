@@ -1,0 +1,36 @@
+# Spectral Time. Page 1 is both halves at a glance: the freezer (on, frozen,
+# mode, retrigger mode and its interval or sensitivity, then the fades for the
+# chosen fade type) over the delay (on, mode, time in the mode's units,
+# feedback, frequency shift, its mix, Send Gain, Dry Wet). Delay Time and
+# Delay Feedback sit side by side, so Auto XY makes them a pad in Time mode.
+# Page 2 lays out every retrigger and fade setting plainly, including Unit,
+# beside the interval it switches, and the delay's spectral shaping.
+banks:
+  Freezer:
+    - 'On'
+    - 'Frozen'
+    - 'Mode'
+    - 'Retrigger Mode'
+    - 'S.Rate ms @ Retrigger Mode=Sync && Unit=Milliseconds ; Sync Interval @ Retrigger Mode=Sync ; Sensitivity'
+    - 'Fade Type'
+    - 'XFade % @ Fade Type=Crossfade && Mode=Retrigger && Retrigger Mode=Sync ; Fade In'
+    - 'Fade Out @ Fade Type=Envelope || Mode=Manual'
+  Delay:
+    - 'Delay On'
+    - 'Delay Mode'
+    - 'Delay Time @ Delay Mode=Time ; Delay 16th @ Delay Mode=16th || Delay Mode=16th Triplet || Delay Mode=16th Dotted ; Delay Synced'
+    - 'Delay Feedback'
+    - 'Delay Frequency Shift'
+    - 'Delay Mix'
+    - 'Send Gain'
+    - 'Dry Wet'
+  Retrigger:
+    - 'Retrigger Mode'
+    - 'Unit'
+    - 'S.Rate ms @ Unit=Milliseconds ; Sync Interval'
+    - 'Sensitivity'
+    - 'Fade Type'
+    - 'Fade In'
+    - 'XFade %'
+    - 'Fade Out'
+  Spectral: ['Delay Tilt', 'Delay Spray', 'Delay Mask', 'Delay Stereo Spread', '-', '-', '-', '-']

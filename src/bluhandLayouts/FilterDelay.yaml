@@ -1,0 +1,43 @@
+# Filter Delay. Its three delay lines (1 = L, 2 = L+R, 3 = R) each get a row
+# laid out the same way: input on, sync, time (beats when synced), feedback,
+# the filter with its switch, and the line's volume. Page 1 is the stereo
+# pair, L over R; page 2 is L+R over each line's swing (for synced time) and pan,
+# and the Dry level. In Time mode a line's time and feedback sit side by side,
+# so Auto XY makes them a pad.
+banks:
+  L:
+    - '1 Input On'
+    - '1 Delay Mode'
+    - '1 Beat Delay @ 1 Delay Mode=On ; 1 Time Delay'
+    - '1 Feedback'
+    - '1 Filter On'
+    - '1 Filter Freq'
+    - '1 Filter Width'
+    - '1 Volume'
+  R:
+    - '3 Input On'
+    - '3 Delay Mode'
+    - '3 Beat Delay @ 3 Delay Mode=On ; 3 Time Delay'
+    - '3 Feedback'
+    - '3 Filter On'
+    - '3 Filter Freq'
+    - '3 Filter Width'
+    - '3 Volume'
+  L+R:
+    - '2 Input On'
+    - '2 Delay Mode'
+    - '2 Beat Delay @ 2 Delay Mode=On ; 2 Time Delay'
+    - '2 Feedback'
+    - '2 Filter On'
+    - '2 Filter Freq'
+    - '2 Filter Width'
+    - '2 Volume'
+  Swing & Pan:
+    - '1 Beat Swing'
+    - '1 Pan'
+    - '2 Beat Swing'
+    - '2 Pan'
+    - '3 Beat Swing'
+    - '3 Pan'
+    - 'Dry'
+    - '-'

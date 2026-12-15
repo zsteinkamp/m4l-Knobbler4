@@ -48,6 +48,16 @@ container also hangs on any `docker exec` (even `grep`) and `docker restart` fai
 with `did not receive an exit event` — at that point only restarting Docker
 Desktop clears it.
 
+**A compiled change now reloads the running device by itself.** Max's
+autowatch watches only the entry (`Project/knobbler.js`), so a change to a
+module it requires (a layout edit regenerates `deviceParams.js`) used to leave
+the device on old code until it was deleted and re-added. `yarn dev` runs
+`scripts/touchEntry.js`, which rewrites `knobbler.js` (same bytes) whenever
+another `Project/*.js` changes, and a reloaded entry re-runs the /btnRefresh
+chain itself after 1.5s (`reloadTask` in knobbler.ts: only when init() hasn't
+run, and only once Live's API answers, so a first load is untouched). History,
+from before that:
+
 **Editing ANY module can silently reset the running device.** The watcher
 re-emits `Project/knobbler.js` even when only another module changed (edit
 `k4-debug.ts` and `knobbler.js` gets a fresh mtime too), and `knobbler.ts` sets
@@ -448,6 +458,23 @@ is in hand — e.g. telling the app to disable a control at handshake.
 
 ## Bluhand banks: Push's layouts, overrides, and device controls
 
+**Direction (decided 2026-12-15): Bluhand's own layouts.** Push's banks are
+written for Push's hardware (a button row, a screen, view switches) and pair
+badly into Bluhand's 16-slot pages, so devices are moving one at a time to
+hand-written layouts in `src/bluhandLayouts/<DeviceClass>.yaml`: Push is
+inspiration for grouping, Bluhand's surface decides. The format, the layout
+rules and the update procedure are in that folder's README. A device with a
+layout ignores Push's banks, overrides, options and aliases, and is laid out by
+position as written (`BankTable.layouts`). One layout serves every Live
+version. `src/bluhandLayouts.test.ts` checks each against `src/liveParams/
+<version>.yaml` (every parameter shown or omitted, every name real, nothing
+twice on a page); those lists come from `/debug/audit`, which inserts every
+built-in device into scratch tracks and records its parameters (Live's legacy
+devices, not in the browser, can't be audited and keep Push's banks). The Push
+import stays as a canary: after a Live update, a device whose Push banks
+changed is one to review. Everything below describes the Push path, which
+devices without a layout still use.
+
 Bluhand lays devices out the way Push does, from three files merged by
 `scripts/generateDeviceParams.js` into `src/deviceParams.ts`:
 
@@ -503,9 +530,21 @@ wins over a parameter of the same name, as on Push. Two kinds:
   (lost on set reload, like the Bluhand lock). Shown as buttons; never mapped
   to Knobbler.
 Push-only controls with nothing in Live behind them (Zoom, Nudge) aren't listed
-and resolve to an empty slot. Only Simpler is described so far; read a
-device's decorator to add one (`dis` the pyc under Python 3.11; the property
-names are in its `setup_parameters`). Simpler's voice counts come from
+and resolve to an empty slot. **To find a device's properties, run
+`/debug/audit`**: besides parameters it records every property `info` lists,
+with its current value (`props` in `/tmp/k4_audit.json`), which is where the
+Drift (13.0 only, named as Live 12's parameters so one layout serves both),
+Roar, Hybrid Reverb, Looper, Shifter, Transmute, Drum Sampler and Wavetable
+controls came from. A Push decorator (`dis` the pyc) gives ranges the audit
+can't (bend range 0..12 on Drift, 0..24 on Shifter/Transmute). **Store an
+enum's labels in the definition** (`items`); only a list that changes at run
+time reads Live's with `itemsFrom` (Wavetable's tables follow the category,
+Hybrid's IR files the IR category, and both include the user's own files):
+`withItems` fills `items` per bound slot, and `refreshListSlots` re-binds such
+a slot when another enum on the device changes. Labels Live doesn't report
+(Shifter's/Transmute's Pitch Mode: Internal/MIDI) are a best guess; check them
+on a device. Glue's Listen, Clipper's Delta, Pitch's Step Up/Down and Auto
+Shift's MIDI In / Live Mode have no property, so they stay off Bluhand. Simpler's voice counts come from
 `Live.SimplerDevice.get_available_voice_numbers`, which M4L can't call, so
 that list is hand-written.
 

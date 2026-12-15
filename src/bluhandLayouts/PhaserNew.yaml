@@ -1,0 +1,36 @@
+# Phaser-Flanger. Page 1 is the effect: Mode, the LFO's sync beside its rate,
+# amount, the mode's center (Phaser) or delay time (Flanger, Doubler),
+# feedback with its invert, Dry/Wet; over its tone (notches, spacing, the
+# modulation destination, warmth, Safe Freq), the envelope's on/off beside its
+# amount, and Output. Page 2 is the second LFO and its stereo shape, and the
+# envelope in full. Names differing on Live 12.4 (Spread, Mod Blend, LFO
+# Blend) are guarded.
+banks:
+  Main:
+    - 'Mode'
+    - 'LFO 1 Sync'
+    - 'LFO 1 Synced @ LFO 1 Sync=On ; LFO 1 Freq'
+    - 'LFO Amount'
+    - 'Center Freq @ Mode=Phaser ; Flanger Time @ Mode=Flanger ; Doubler Time @ Mode=Doubler'
+    - 'Feedback'
+    - 'FB Invert'
+    - 'Dry/Wet'
+  Tone:
+    - 'Notches'
+    - 'Spacing @ Spacing? ; Spread @ Spread?'
+    - 'Mod Dest @ Mod Dest? ; Mod Blend @ Mod Blend?'
+    - 'Warmth'
+    - 'Safe Freq'
+    - 'Env Enabled'
+    - 'Env Amount'
+    - 'Output'
+  LFO:
+    - 'LFO Wave'
+    - 'LFO Morph'
+    - 'LFO Stereo Mode'
+    - 'LFO Spin @ LFO Stereo Mode=Spin ; LFO Spin @ LFO Stereo Mode=On ; LFO Phase'
+    - 'LFO Mix @ LFO Mix? ; LFO Blend @ LFO Blend?'
+    - 'LFO 2 Sync'
+    - 'LFO 2 Synced @ LFO 2 Sync=On ; LFO 2 Freq'
+    - '-'
+  Envelope: ['Env Enabled', 'Env Amount', 'Env Attack', 'Env Release', '-', '-', '-', '-']

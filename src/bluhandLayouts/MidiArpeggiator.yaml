@@ -1,0 +1,16 @@
+# Arpeggiator. Page 1 is the arp: style, rate (synced or free, following Sync,
+# which sits beside it), gate, groove, offset, repeats and Hold over the
+# transposition and retrigger. Use Scale sits beside the key it replaces; the
+# retrigger interval only shows when Retrigger is on Beat. Velocity has page 2.
+banks:
+  Main: ['Style', 'Sync On', 'Synced Rate @ Sync On=On ; Free Rate', 'Gate', 'Groove', 'Offset', 'Repeats', 'Hold On']
+  Pitch/Retrig:
+    - 'Tranpose Mode'
+    - 'Use Current Scale'
+    - 'Tranpose Key'
+    - 'Transp. Steps'
+    - 'Transp. Dist.'
+    - 'Retrigger Mode'
+    - 'Ret. Interval @ Retrigger Mode=Beat'
+    - '-'
+  Velocity: ['Velocity On', 'Vel. Retrigger', 'Velocity Decay', 'Velocity Target', '-', '-', '-', '-']

@@ -222,6 +222,204 @@ function writeInfoFile(text) {
         log('debug/info: cannot write ' + INFO_FILE);
     }
 }
+// --- /debug/audit -------------------------------------------------------------
+// Every built-in device's parameters in the running Live, for Bluhand's
+// layouts (scripts/bluhand-layouts): adds a MIDI and an audio track at the end
+// of the set, inserts each device by its browser name, records its class and
+// every parameter's name and original name, deletes it, then removes the two
+// tracks. Writes AUDIT_FILE. Edits the set (all undoable): run it on a
+// throwaway set. Names a Live doesn't have are listed under "missing".
+var AUDIT_FILE = '/tmp/k4_audit.json';
+var AUDIT_MIDI_TRACK = [
+    // instruments
+    'Analog',
+    'Collision',
+    'Drift',
+    'Drum Sampler',
+    'Drum Synth',
+    'Electric',
+    'Emit',
+    'Impulse',
+    'Meld',
+    'Operator',
+    'Poli',
+    'Sampler',
+    'Simpler',
+    'String Studio',
+    'Tension',
+    'Vector FM',
+    'Vector Grain',
+    'Wavetable',
+    // MIDI effects
+    'Arpeggiator',
+    'CC Control',
+    'Chord',
+    'MIDI Monitor',
+    'Note Echo',
+    'Note Length',
+    'Pitch',
+    'Random',
+    'Scale',
+    'Velocity',
+    'Expression Control',
+];
+var AUDIT_AUDIO_TRACK = [
+    'Amp',
+    'Auto Filter',
+    'Auto Pan-Tremolo',
+    'Auto Pan',
+    'Auto Shift',
+    'Beat Repeat',
+    'Cabinet',
+    'Channel EQ',
+    'Chorus-Ensemble',
+    'Clipper',
+    'Color Limiter',
+    'Compressor',
+    'Corpus',
+    'Cross Delay',
+    'Delay',
+    'Drum Buss',
+    'Dynamic Tube',
+    'Echo',
+    'EQ Eight',
+    'EQ Three',
+    'Erosion',
+    'Filter Delay',
+    'Gate',
+    'Gated Delay',
+    'Glue Compressor',
+    'Grain Delay',
+    'Hybrid Reverb',
+    'Limiter',
+    'Looper',
+    'Multiband Dynamics',
+    'Overdrive',
+    'Pedal',
+    'Phaser-Flanger',
+    'Pitch Hack',
+    'Re-Enveloper',
+    'Redux',
+    'Resonators',
+    'Reverb',
+    'Roar',
+    'Saturator',
+    'Shifter',
+    'Spectral Blur',
+    'Spectral Resonator',
+    'Spectral Time',
+    'Spectrum',
+    'Transient Shaper',
+    'Transmute',
+    'Tuner',
+    'Utility',
+    'Vinyl Distortion',
+    'Vocoder',
+];
+function writeTextFile(path, text) {
+    var f = new File(path, 'write', 'TEXT');
+    if (!f.isopen) {
+        log('cannot write ' + path);
+        return;
+    }
+    f.eof = 0;
+    // Max's File.writestring is limited per call; write in pieces.
+    for (var i = 0; i < text.length; i += 8000) {
+        f.writestring(text.slice(i, i + 8000));
+    }
+    f.close();
+}
+// Properties every device has, which say nothing about its controls.
+var AUDIT_SKIP_PROPS = [
+    'canonical_parent',
+    'parameters',
+    'view',
+    'name',
+    'class_name',
+    'class_display_name',
+    'type',
+    'can_have_chains',
+    'can_have_drum_pads',
+    'can_compare_ab',
+    'is_using_compare_preset_b',
+    'is_active',
+    'latency_in_ms',
+    'latency_in_samples',
+];
+function audit() {
+    var song = new LiveAPI(consts_1.noFn, 'live_set');
+    var app = new LiveAPI(consts_1.noFn, 'live_app');
+    var out = {
+        live: [
+            app.call('get_major_version'),
+            app.call('get_minor_version'),
+            app.call('get_bugfix_version'),
+        ].join('.'),
+        devices: {},
+        missing: [],
+    };
+    song.call('create_midi_track', -1);
+    var midiIdx = song.getcount('tracks') - 1;
+    song.call('create_audio_track', -1);
+    var audioIdx = song.getcount('tracks') - 1;
+    var track = new LiveAPI(consts_1.noFn);
+    var dev = new LiveAPI(consts_1.noFn);
+    var param = new LiveAPI(consts_1.noFn);
+    var probe = function (trackIdx, name) {
+        track.path = 'live_set tracks ' + trackIdx;
+        var before = track.getcount('devices');
+        track.call('insert_device', name, 0);
+        if (track.getcount('devices') === before) {
+            out.missing.push(name);
+            return;
+        }
+        dev.path = 'live_set tracks ' + trackIdx + ' devices 0';
+        var raw = dev.get('parameters');
+        var params = [];
+        for (var i = 0; i < raw.length; i++) {
+            if (raw[i] === 'id')
+                continue;
+            param.id = parseInt(raw[i]);
+            params.push([
+                String(param.get('name')),
+                String(param.get('original_name')),
+            ]);
+        }
+        // The device's own properties (what a Bluhand control can bind to), with
+        // their current values: an enum's *_list holds its labels.
+        var props = {};
+        String(dev.info)
+            .split('\n')
+            .forEach(function (line) {
+            var m = /^property (\S+) (\S+)/.exec(line);
+            if (!m || AUDIT_SKIP_PROPS.indexOf(m[1]) > -1)
+                return;
+            var v = '';
+            try {
+                v = String(dev.get(m[1]));
+            }
+            catch (e) {
+                v = '?';
+            }
+            props[m[1]] = m[2] + ' = ' + v.slice(0, 400);
+        });
+        out.devices[String(dev.get('class_name'))] = {
+            name: name,
+            display: String(dev.get('class_display_name')),
+            params: params,
+            props: props,
+        };
+        track.call('delete_device', 0);
+    };
+    AUDIT_MIDI_TRACK.forEach(function (n) { return probe(midiIdx, n); });
+    AUDIT_AUDIO_TRACK.forEach(function (n) { return probe(audioIdx, n); });
+    song.call('delete_track', audioIdx);
+    song.call('delete_track', midiIdx);
+    writeTextFile(AUDIT_FILE, JSON.stringify(out));
+    (0, utils_1.osc)('/debug/audit', Object.keys(out.devices).length +
+        ' devices; missing: ' +
+        out.missing.join(', '));
+}
 var ctx = null;
 function debugInfo(arg) {
     if (!infoApi)
@@ -402,6 +600,7 @@ var routes = [
     { prefix: '/debug/bench', parse: 'val', fn: bench },
     { prefix: '/debug/inputRouting', parse: 'bare', fn: inputRouting },
     { prefix: '/debug/info', parse: 'val', fn: debugInfo },
+    { prefix: '/debug/audit', parse: 'bare', fn: audit },
     { prefix: '/debug/watch', parse: 'val', fn: debugWatch },
 ];
 exports.routes = routes;

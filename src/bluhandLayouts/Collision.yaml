@@ -1,0 +1,151 @@
+# Collision. Page 1 is the struck sound: resonator 1's type, tuning, decay and
+# material over the exciters (the mallet and the noise, each with its on/off).
+# Pipe and Tube have Radius and Opening where the other types have Material and
+# Inharmonics, so those slots follow the resonator's type, as Collision's own
+# panel does. Each resonator gets a page of its own, and the velocity and key
+# amounts of both resonators share a page in the same columns (Res 1 left,
+# Res 2 right, Vel over Key). The mallet's velocity amounts stay on its bank.
+banks:
+  Main:
+    - 'Res 1 Type'
+    - 'Res 1 Tune'
+    - 'Res 1 Decay'
+    - 'Res 1 Radius @ Res 1 Type=Pipe || Res 1 Type=Tube ; Res 1 Material'
+    - 'Res 1 Opening @ Res 1 Type=Pipe || Res 1 Type=Tube ; Res 1 Inharmonics'
+    - 'Res 1 Brightness'
+    - 'Res 1 Hit'
+    - 'Volume'
+  Exciter:
+    - 'Mallet On/Off'
+    - 'Mallet Stiffness'
+    - 'Mallet Noise Amount'
+    - 'Mallet Volume'
+    - 'Noise On/Off'
+    - 'Noise Filter Freq'
+    - 'Noise Decay'
+    - 'Noise Volume'
+  Mallet:
+    - 'Mallet On/Off'
+    - 'Mallet Volume'
+    - 'Mallet Stiffness'
+    - 'Mallet Noise Amount'
+    - 'Mallet Noise Color'
+    - 'Mallet Volume < Vel'
+    - 'Mallet Stiffness < Vel'
+    - 'Mallet Noise Amount < Vel'
+  Noise:
+    - 'Noise On/Off'
+    - 'Noise Volume'
+    - 'Noise Filter Type'
+    - 'Noise Filter Freq'
+    - 'Noise Filter Q'
+    - 'Noise Volume < Vel'
+    - 'Noise Freq < Vel'
+    - '-'
+  Noise Env: ['Noise Attack', 'Noise Decay', 'Noise Sustain', 'Noise Release', 'Noise Freq < Env', '-', '-', '-']
+  Key:
+    - 'Mallet Volume < Key'
+    - 'Mallet Stiffness < Key'
+    - 'Mallet Noise Amount < Key'
+    - 'Noise Volume < Key'
+    - 'Noise Freq < Key'
+    - 'LFO 1 Rate < Key'
+    - 'LFO 2 Rate < Key'
+    - '-'
+  Res 1:
+    - 'Res 1 On/Off'
+    - 'Res 1 Type'
+    - 'Res 1 Tune'
+    - 'Res 1 Fine Tune'
+    - 'Res 1 Decay'
+    - 'Res 1 Radius @ Res 1 Type=Pipe || Res 1 Type=Tube ; Res 1 Material'
+    - 'Res 1 Opening @ Res 1 Type=Pipe || Res 1 Type=Tube ; Res 1 Inharmonics'
+    - 'Res 1 Brightness'
+  Res 1 Body:
+    - 'Res 1 Pitch Env.'
+    - 'Res 1 Pitch Env. Time'
+    - 'Res 1 Off Decay'
+    - 'Res 1 Ratio'
+    - 'Res 1 Hit'
+    - 'Res 1 Hit < Random'
+    - 'Res 1 Listening L'
+    - 'Res 1 Listening R'
+  Res 2:
+    - 'Res 2 On/Off'
+    - 'Res 2 Type'
+    - 'Res 2 Tune'
+    - 'Res 2 Fine Tune'
+    - 'Res 2 Decay'
+    - 'Res 2 Radius @ Res 2 Type=Pipe || Res 2 Type=Tube ; Res 2 Material'
+    - 'Res 2 Opening @ Res 2 Type=Pipe || Res 2 Type=Tube ; Res 2 Inharmonics'
+    - 'Res 2 Brightness'
+  Res 2 Body:
+    - 'Res 2 Pitch Env.'
+    - 'Res 2 Pitch Env. Time'
+    - 'Res 2 Off Decay'
+    - 'Res 2 Ratio'
+    - 'Res 2 Hit'
+    - 'Res 2 Hit < Random'
+    - 'Res 2 Listening L'
+    - 'Res 2 Listening R'
+  Res Vel:
+    - 'Res 1 Pitch Env. < Vel'
+    - 'Res 1 Decay < Vel'
+    - 'Res 1 Radius < Vel @ Res 1 Type=Pipe || Res 1 Type=Tube ; Res 1 Material < Vel'
+    - 'Res 1 Opening < Vel @ Res 1 Type=Pipe || Res 1 Type=Tube ; Res 1 Inharmonics < Vel'
+    - 'Res 2 Pitch Env. < Vel'
+    - 'Res 2 Decay < Vel'
+    - 'Res 2 Radius < Vel @ Res 2 Type=Pipe || Res 2 Type=Tube ; Res 2 Material < Vel'
+    - 'Res 2 Opening < Vel @ Res 2 Type=Pipe || Res 2 Type=Tube ; Res 2 Inharmonics < Vel'
+  Res Key:
+    - 'Res 1 Tune < Key'
+    - 'Res 1 Decay < Key'
+    - 'Res 1 Radius < Key @ Res 1 Type=Pipe || Res 1 Type=Tube ; Res 1 Material < Key'
+    - 'Res 1 Pan < Key'
+    - 'Res 2 Tune < Key'
+    - 'Res 2 Decay < Key'
+    - 'Res 2 Radius < Key @ Res 2 Type=Pipe || Res 2 Type=Tube ; Res 2 Material < Key'
+    - 'Res 2 Pan < Key'
+  # Every level in one row; Structure (1>2 or 1+2) sets how the resonators
+  # combine, under Res 1's level.
+  Mix:
+    - 'Res 1 Volume'
+    - 'Res 1 Bleed'
+    - 'Res 1 Pan'
+    - 'Res 2 Volume'
+    - 'Res 2 Bleed'
+    - 'Res 2 Pan'
+    - 'Mallet Volume'
+    - 'Noise Volume'
+  Global:
+    - 'Structure'
+    - 'Res 1 Quality'
+    - 'Res 2 Quality'
+    - 'Voices'
+    - 'Retrig On'
+    - 'Volume'
+    - '-'
+    - '-'
+  LFO 1:
+    - 'LFO 1 On'
+    - 'LFO 1 Wave'
+    - 'LFO 1 Sync'
+    - 'LFO 1 Synced @ LFO 1 Sync=Sync ; LFO 1 Freq'
+    - 'LFO 1 Retrig On'
+    - 'LFO 1 Offset'
+    - 'LFO 1 Amount'
+    - 'LFO 1 Depth < Vel'
+  LFO 2:
+    - 'LFO 2 On'
+    - 'LFO 2 Wave'
+    - 'LFO 2 Sync'
+    - 'LFO 2 Synced @ LFO 2 Sync=Sync ; LFO 2 Freq'
+    - 'LFO 2 Retrig On'
+    - 'LFO 2 Offset'
+    - 'LFO 2 Amount'
+    - 'LFO 2 Depth < Vel'
+  LFO Dest: ['LFO 1 Dest A', 'LFO 1 Amt A', 'LFO 1 Dest B', 'LFO 1 Amt B', 'LFO 2 Dest A', 'LFO 2 Amt A', 'LFO 2 Dest B', 'LFO 2 Amt B']
+  # Pitch bend's range beside its destination; Note PB Range (MPE) ends the
+  # row, just before the MPE bank (next page).
+  MIDI: ['PB Range', 'PB Dest A', 'PB Amt A', 'MW Dest A', 'MW Amt A', 'MW Dest B', 'MW Amt B', 'Note PB Range']
+  MPE: ['Press Dest A', 'Press Amt A', 'Press Dest B', 'Press Amt B', 'Slide Dest A', 'Slide Amt A', 'Slide Dest B', 'Slide Amt B']

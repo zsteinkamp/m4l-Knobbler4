@@ -1,0 +1,6 @@
+# Pedal. Top row is the pedal: type, gain, output and mix. Bottom row is its
+# EQ low to high: the Sub switch first, then bass, the mid's frequency switch
+# then its gain, and treble.
+banks:
+  Pedal: ['Type', 'Drive', 'Output', 'Dry/Wet', '-', '-', '-', '-']
+  EQ: ['Sub', 'Bass', 'Mid Freq', 'Mid', 'Treble', '-', '-', '-']

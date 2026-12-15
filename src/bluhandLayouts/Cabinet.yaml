@@ -1,0 +1,4 @@
+# Cabinet. Small enough for one row: cabinet, mic and mic position, the Dual
+# Mono switch, then the mix.
+banks:
+  Cabinet: ['Cabinet Type', 'Microphone Type', 'Microphone Position', 'Dual Mono', 'Dry/Wet', '-', '-', '-']

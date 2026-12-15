@@ -4,9 +4,17 @@
 // k4-bluhand (the [v8] entry); owns no Max I/O or observers.
 
 import { noFn } from './consts'
-import { deviceParamMapFor } from './k4-deviceParamMaps'
+import { deviceParamMapFor, pageName } from './k4-deviceParamMaps'
+import { bankTable } from './k4-bankTables'
+export { pageName }
 import { MAX_DEVICES } from './deviceParams'
-import { controlFor, enumIndex, paramNameFor, PropControl } from './k4-controls'
+import {
+  controlFor,
+  enumIndex,
+  paramNameFor,
+  PropControl,
+  withItems,
+} from './k4-controls'
 import {
   condNames,
   ControlLookup,
@@ -51,6 +59,7 @@ function propValueString(c: PropControl, deviceObj: LiveAPI): string {
   }
   const raw = parseFloat(String(api.get(c.prop)))
   if (isNaN(raw)) return null
+  c = withItems(c, api)
   if (c.items) {
     const k = enumIndex(c, raw)
     return k < 0 ? null : c.items[k]
@@ -114,7 +123,7 @@ function getMaxBanksParamArr(bankCount: number, deviceObj: LiveAPI) {
 
     if (oddBank && evenBank) {
       ret.push({
-        name: oddBank.name + ' / ' + evenBank.name,
+        name: pageName(oddBank.name, evenBank.name),
         paramIdxArr: [...oddBank.paramIdxArr, ...evenBank.paramIdxArr],
       })
     } else {
@@ -174,12 +183,18 @@ function getParamNameToIdx(
   if (!paramNameToIdx) {
     paramNameToIdx = {} as RecordNameToIdx
     const param = getLookupApi()
+    const seen: Record<string, number> = {}
     paramIds.forEach((paramId: number, idx: number) => {
       if (paramId <= 0) {
         return
       }
       param.id = paramId
-      paramNameToIdx[param.get('name').toString()] = idx
+      // A few devices repeat a display name (Corpus has two "Width"s,
+      // Transient Shaper two "S/C Gain"s). The first keeps the plain name and
+      // later ones are "Width#2", "Width#3", so a layout can reach each.
+      const name = param.get('name').toString()
+      const n = (seen[name] = (seen[name] || 0) + 1)
+      paramNameToIdx[n === 1 ? name : name + '#' + n] = idx
       // Push names some devices' parameters by their original (internal)
       // name, e.g. Meld's "MeldVoice_EngineA_Oscillator_Macro1" for "A Osc
       // Shape". A display name wins where the two collide.
@@ -290,13 +305,15 @@ export function getBankParamArr(
   // A device whose banks use conditional slots, or that has option buttons,
   // is laid out by POSITION, like Push: a slot with nothing to show stays
   // empty instead of closing up (and an option button can take it).
-  const positional = deviceParamMap.some(
-    (nameBank) =>
-      !!nameBank.optionNames ||
-      nameBank.paramNames.some(
-        (n) => typeof n === 'string' && isConditionalSlot(n)
-      )
-  )
+  const positional =
+    bankTable().layouts.indexOf(deviceType) > -1 ||
+    deviceParamMap.some(
+      (nameBank) =>
+        !!nameBank.optionNames ||
+        nameBank.paramNames.some(
+          (n) => typeof n === 'string' && isConditionalSlot(n)
+        )
+    )
   const lookup = positional
     ? controlLookup(deviceType, deviceObj, paramIds, paramNameToIdx, selector)
     : null

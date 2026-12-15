@@ -1,0 +1,6 @@
+# Dynamic Tube. Top row is the tube: type, drive, bias, tone, output, mix.
+# Bottom row is the envelope that moves the bias: its amount, attack and
+# release.
+banks:
+  Tube: ['Tube Type', 'Drive', 'Bias', 'Tone', 'Output', 'Dry/Wet', '-', '-']
+  Envelope: ['Envelope', 'Attack', 'Release', '-', '-', '-', '-', '-']

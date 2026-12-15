@@ -1,0 +1,70 @@
+# Wavetable. Page 1 is the playable sound: both oscillators' wavetable
+# positions, both filters' cutoff and resonance (two XY pads), the global Time
+# and Mod Amount, over the amp envelope and the mix (each oscillator's and the
+# sub's level, then Volume). Page 2 picks each oscillator's wavetable
+# (Category, then a Table from Live's list for that category) beside its
+# position and pitch; page 3 is the oscillator effects over the sub. Every
+# section then gets its own row, laid out directly instead of through Push's
+# Oscillator/Filter/Envelope/LFO selectors. An oscillator's effect knobs show
+# only while its Effect Type isn't None, and a filter row is its switches
+# (on, type, circuit, slope) then its knobs, the circuit following the type
+# (LP/HP circuits for Lowpass/Highpass, BP/NO/MO for the rest), as on the
+# device. Filter Routing has no room on the full filter rows, so it sits with
+# the other voice-wide settings in Global.
+# Push's Matrix and MIDI & MPE banks are Push-only (mod-matrix amounts).
+banks:
+  Main: ['Osc 1 Pos', 'Osc 2 Pos', 'Flt 1 Freq', 'Flt 1 Res', 'Flt 2 Freq', 'Flt 2 Res', 'Time', 'Global Mod Amount']
+  Amp: ['Amp Attack', 'Amp Decay', 'Amp Sustain', 'Amp Release', 'Osc 1 Gain', 'Osc 2 Gain', 'Sub Gain', 'Volume']
+  Osc 1: ['Osc 1 On', 'Osc 1 Category', 'Osc 1 Table', 'Osc 1 Pos', 'Osc 1 Transp', 'Osc 1 Detune', 'Osc 1 Pan', '-']
+  Osc 2: ['Osc 2 On', 'Osc 2 Category', 'Osc 2 Table', 'Osc 2 Pos', 'Osc 2 Transp', 'Osc 2 Detune', 'Osc 2 Pan', '-']
+  Osc FX:
+    - 'Osc 1 Effect Type'
+    - 'Osc 1 Effect 1 @ Osc 1 Effect Type!=None ; -'
+    - 'Osc 1 Effect 2 @ Osc 1 Effect Type!=None ; -'
+    - 'Osc 2 Effect Type'
+    - 'Osc 2 Effect 1 @ Osc 2 Effect Type!=None ; -'
+    - 'Osc 2 Effect 2 @ Osc 2 Effect Type!=None ; -'
+    - '-'
+    - '-'
+  Sub: ['Sub On', 'Sub Gain', 'Sub Tone', 'Sub Transpose', '-', '-', '-', '-']
+  Filter 1:
+    - 'Flt 1 On'
+    - 'Flt 1 Type'
+    - 'Flt 1 LP/HP @ Flt 1 Type=Lowpass || Flt 1 Type=Highpass ; Flt 1 BP/NO/MO'
+    - 'Flt 1 Slope'
+    - 'Flt 1 Freq'
+    - 'Flt 1 Res'
+    - 'Flt 1 Drive'
+    - 'Flt 1 Morph @ Flt 1 Type=Morph ; -'
+  Filter 2:
+    - 'Flt 2 On'
+    - 'Flt 2 Type'
+    - 'Flt 2 LP/HP @ Flt 2 Type=Lowpass || Flt 2 Type=Highpass ; Flt 2 BP/NO/MO'
+    - 'Flt 2 Slope'
+    - 'Flt 2 Freq'
+    - 'Flt 2 Res'
+    - 'Flt 2 Drive'
+    - 'Flt 2 Morph @ Flt 2 Type=Morph ; -'
+  Env 2: ['Env 2 Attack', 'Env 2 Decay', 'Env 2 Sustain', 'Env 2 Release', 'Env 2 Initial', 'Env 2 Peak', 'Env 2 Final', 'Env 2 Loop Mode']
+  Env 3: ['Env 3 Attack', 'Env 3 Decay', 'Env 3 Sustain', 'Env 3 Release', 'Env 3 Initial', 'Env 3 Peak', 'Env 3 Final', 'Env 3 Loop Mode']
+  LFO 1:
+    - 'LFO 1 Wave'
+    - 'LFO 1 Sync'
+    - 'LFO 1 Synced @ LFO 1 Sync=Tempo ; LFO 1 Freq'
+    - 'LFO 1 Amount'
+    - 'LFO 1 Morph'
+    - 'LFO 1 Offset'
+    - 'LFO 1 Attack'
+    - 'LFO 1 Retrig On'
+  LFO 2:
+    - 'LFO 2 Wave'
+    - 'LFO 2 Sync'
+    - 'LFO 2 Synced @ LFO 2 Sync=Tempo ; LFO 2 Freq'
+    - 'LFO 2 Amount'
+    - 'LFO 2 Morph'
+    - 'LFO 2 Offset'
+    - 'LFO 2 Attack'
+    - 'LFO 2 Retrig On'
+  Amp Shape: ['Amp A Slope', 'Amp D Slope', 'Amp R Slope', 'Amp Loop Mode', '-', '-', '-', '-']
+  Mod Shape: ['Env 2 A Slope', 'Env 2 D Slope', 'Env 2 R Slope', 'Env 3 A Slope', 'Env 3 D Slope', 'Env 3 R Slope', '-', '-']
+  Global: ['Mono On', 'Poly Voices', 'Glide', 'Unison Mode', 'Unison Voices', 'Unison Amount', 'Transpose', 'Filter Routing']

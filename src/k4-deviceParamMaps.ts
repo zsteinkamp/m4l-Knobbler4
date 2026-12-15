@@ -4,6 +4,23 @@ const log = logFactory(config)
 
 import { bankTable } from './k4-bankTables'
 
+// A page's name from its two banks: "Top / Bottom", or their shared stem
+// when they're the same thing twice: "Engine A" over "Engine B" (Meld's A
+// and B rows), or consecutive numbers ("LFO 1" over "LFO 2").
+export function pageName(top: string, bottom: string): string {
+  const a = top.lastIndexOf(' ')
+  if (a > 0 && a === bottom.lastIndexOf(' ')) {
+    const stem = top.slice(0, a)
+    const x = top.slice(a + 1)
+    const y = bottom.slice(a + 1)
+    const pair =
+      (x === 'A' && y === 'B') ||
+      (/^\d+$/.test(x) && /^\d+$/.test(y) && +y === +x + 1)
+    if (stem === bottom.slice(0, a) && pair) return stem
+  }
+  return top + ' / ' + bottom
+}
+
 export function deviceParamMapFor(deviceName: string): NameBank[] {
   const table = bankTable()
   const BANK_NAME_DICT = table.bankNames
@@ -32,7 +49,7 @@ export function deviceParamMapFor(deviceName: string): NameBank[] {
       // 16 sliders and banks are in groups of 8
       const prev = ret[ret.length - 1]
       prev.single = false
-      prev.name += ' / ' + BANK_NAME_DICT[deviceName][i]
+      prev.name = pageName(prev.name, BANK_NAME_DICT[deviceName][i])
       for (let j = 0; j < DEVICE_DICT[deviceName][i].length; j++) {
         prev.paramNames[8 + j] = DEVICE_DICT[deviceName][i][j]
       }

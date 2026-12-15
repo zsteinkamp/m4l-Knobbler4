@@ -1,0 +1,10 @@
+# Beat Repeat. Page 1 is the performance surface: the Repeat button first,
+# then when and how it captures (Interval, Offset, Chance, Gate), the grid with
+# its triplet switch beside it, and Variation. Bottom row shapes the repeats:
+# decay, pitch, the filter with its on/off first, then the mix. That is
+# sixteen; Variation Type, a setup choice, is the seventeenth and waits alone
+# on page 2.
+banks:
+  Repeat: ['Repeat', 'Interval', 'Offset', 'Chance', 'Gate', 'Grid', 'Block Triplets', 'Variation']
+  Sound: ['Decay', 'Pitch', 'Pitch Decay', 'Filter On', 'Filter Freq', 'Filter Width', 'Mix Type', 'Volume']
+  Variation: ['Variation Type', '-', '-', '-', '-', '-', '-', '-']

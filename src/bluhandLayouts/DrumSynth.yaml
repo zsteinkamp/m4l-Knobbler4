@@ -1,0 +1,17 @@
+# Drum Synth: one page. The top row is the sound: its type and model, pitch
+# (Transpose for the pitched models, Tune for the rest, as on Push), Decay,
+# Color, then the model's own controls, which follow Sound Type and the
+# model. The third model slot holds the model's switch where it has one (TR
+# hat type, Digi lock, Marbles material) or Timpani's attack. The bottom row
+# is the output: Volume with its modulation, then timbre modulation.
+banks:
+  Main:
+    - 'Sound Type'
+    - 'Kick Model @ Sound Type=Kick ; Snare Model @ Sound Type=Snare ; Rim Model @ Sound Type=Rim Shot ; HiHat Model @ Sound Type=HiHat ; Clap Model @ Sound Type=Clap ; Perc Model @ Sound Type=Percussion ; Tom Model @ Sound Type=Tom ; Cymbal Model @ Sound Type=Cymbal ; FX Model @ Sound Type=FX ; -'
+    - 'Transpose @ Sound Type=Kick ; Transpose @ Sound Type=Snare && Snare Model=Snare Modal ; Transpose @ Sound Type=Clap && Clap Model=Marbles ; Transpose @ Sound Type=Clap && Clap Model=Guiro ; Transpose @ Sound Type=Percussion ; Transpose @ Sound Type=Tom ; Transpose @ Sound Type=FX && FX Model=FM ; Transpose @ Sound Type=FX && FX Model=Metallic ; Transpose @ Sound Type=FX && FX Model=Liquid ; Tune'
+    - 'Decay'
+    - 'Color'
+    - 'Kick 80x Click @ Sound Type=Kick && Kick Model=Kick 80x ; Kick 78 Click @ Sound Type=Kick && Kick Model=Kick 78 ; Kick 90x Attack @ Sound Type=Kick && Kick Model=Kick 90x ; Snare TR Snap @ Sound Type=Snare && Snare Model=Snare TR ; Snare Modal Body @ Sound Type=Snare && Snare Model=Snare Modal ; Snare Acoustic Tone @ Sound Type=Snare && Snare Model=Snare Acoustic ; Zapp Snap @ Sound Type=Rim Shot && Rim Model=Zapp ; HiHat Digi Attack @ Sound Type=HiHat && HiHat Model=HiHat Digi ; HiHat TR Attack @ Sound Type=HiHat && HiHat Model=HiHat TR ; Spark Stereo @ Sound Type=HiHat && HiHat Model=Spark ; Clap TR Tail @ Sound Type=Clap && Clap Model=Clap TR ; Marbles Start @ Sound Type=Clap && Clap Model=Marbles ; Guiro Stroke @ Sound Type=Clap && Clap Model=Guiro ; Simple Noise @ Sound Type=Percussion && Perc Model=Simple Drum ; Bongo Drive @ Sound Type=Percussion && Perc Model=Bongo ; Timpani Bend @ Sound Type=Percussion && Perc Model=Timpani ; Tom 80x Bend @ Sound Type=Tom && Tom Model=Tom 80x ; Tom 90x Bend @ Sound Type=Tom && Tom Model=Tom 90x ; Cow TR Reverb @ Sound Type=FX && FX Model=Cow TR ; FM Mod Rate @ Sound Type=FX && FX Model=FM ; Metallic Smooth @ Sound Type=FX && FX Model=Metallic ; Liquid Glide @ Sound Type=FX && FX Model=Liquid ; -'
+    - 'Kick 78 Bend @ Sound Type=Kick && Kick Model=Kick 78 ; Kick 90x Bend @ Sound Type=Kick && Kick Model=Kick 90x ; Snare Modal Hiss @ Sound Type=Snare && Snare Model=Snare Modal ; HiHat TR Noise @ Sound Type=HiHat && HiHat Model=HiHat TR ; HiHat Digi Stereo @ Sound Type=HiHat && HiHat Model=HiHat Digi ; Clap TR Stereo @ Sound Type=Clap && Clap Model=Clap TR ; Marbles End @ Sound Type=Clap && Clap Model=Marbles ; Tom 80x Click @ Sound Type=Tom && Tom Model=Tom 80x ; Timpani Time @ Sound Type=Percussion && Perc Model=Timpani ; FM Mod Amt @ Sound Type=FX && FX Model=FM ; Metallic Tone @ Sound Type=FX && FX Model=Metallic ; -'
+    - 'HiHat TR Type @ Sound Type=HiHat && HiHat Model=HiHat TR ; HiHat Digi Lock @ Sound Type=HiHat && HiHat Model=HiHat Digi ; Material @ Sound Type=Clap && Clap Model=Marbles ; Timpani Attack @ Sound Type=Percussion && Perc Model=Timpani ; -'
+  Output: ['Volume', 'Vol Mod Src', 'Vol Mod Amt', 'Timbre Mod Src', 'Timbre Mod Amt', '-', '-', '-']

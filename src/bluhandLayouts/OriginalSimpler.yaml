@@ -1,0 +1,75 @@
+# Simpler. Page 1 keeps Push's Main over Global. Main starts with Mode and
+# follows it (and Multi Sample) as Push's does: the sample's Start/End, then
+# Classic's region and loop (Loop on/off beside the loop length), One-Shot's
+# Trigger Mode beside its fades, or Slicing's Trigger Mode, Playback and
+# Slice by beside the setting that Slice by picks. A multisample shows its
+# amp envelope, pan and spread there instead (Start/End/Mode don't apply).
+# Global is pitch, levels, glide, and Voices with Retrigger beside it (both
+# hidden where Simpler has no polyphony). Push's Zoom, Nudge and slice
+# actions have no Live control and aren't here.
+#
+# Page 2 is the filter over its envelope (Fe On under F On; Freq + Res make
+# an XY pad), with key and velocity tracking at the end. Page 3 is the
+# volume envelope (a One-Shot's is its Trigger Mode and fades) over the pitch
+# envelope. Each envelope has its own row rather than an Env. Type switch:
+# three rows cost one page and nothing is hidden. Page 4 is the LFO over what
+# it modulates, page 5 the sample's warp settings over pan and bend range.
+banks:
+  Main:
+    - 'Ve Attack @ Multi Sample=On ; Mode'
+    - 'Ve Decay @ Multi Sample=On ; Start'
+    - 'Ve Sustain @ Multi Sample=On ; End'
+    - 'Ve Release @ Multi Sample=On ; S Start @ Mode=Classic ; Trigger Mode'
+    - 'Pan @ Multi Sample=On ; S Length @ Mode=Classic ; Fade In @ Mode=One-Shot ; Playback'
+    - 'Spread @ Multi Sample=On ; S Loop On @ Mode=Classic ; Fade Out @ Mode=One-Shot ; Slice by'
+    - '- @ Multi Sample=On ; S Loop Length @ Mode=Classic ; - @ Mode=One-Shot ; Sensitivity @ Slice by=Transient ; Division @ Slice by=Beat ; Regions @ Slice by=Region ; Pad Slicing @ Slice by=Manual ; Sensitivity'
+    - '- @ Multi Sample=On ; S Loop Fade @ Mode=Classic && Warp=Off ; -'
+  Global:
+    - 'Transpose'
+    - 'Detune'
+    - 'Gain'
+    - 'Volume'
+    - 'Glide Mode'
+    - 'Glide Time'
+    - '- @ Mode=One-Shot ; - @ Mode=Slicing && Playback!=Poly ; Voices'
+    - '- @ Mode=One-Shot ; - @ Mode=Slicing && Playback!=Poly ; Retrigger'
+  Filter:
+    - 'F On'
+    - 'Filter Type'
+    - 'Filter Circuit - LP/HP @ Filter Type=Lowpass ; Filter Circuit - LP/HP @ Filter Type=Highpass ; Filter Circuit - BP/NO/Morph'
+    - 'Filter Slope'
+    - 'Filter Freq'
+    - 'Filter Res'
+    - 'Filter Drive'
+    - 'Filter Morph @ Filter Type=Morph ; -'
+  Filter Env: ['Fe On', 'Fe Attack', 'Fe Decay', 'Fe Sustain', 'Fe Release', 'Fe < Env', 'Filt < Vel', 'Filt < Key']
+  Volume Env:
+    - 'Trigger Mode @ Mode=One-Shot ; Ve Mode'
+    - 'Fade In @ Mode=One-Shot ; Ve Attack'
+    - 'Fade Out @ Mode=One-Shot ; Ve Decay'
+    - '- @ Mode=One-Shot ; Ve Sustain'
+    - '- @ Mode=One-Shot ; Ve Release'
+    - '- @ Mode=One-Shot ; Ve Loop @ Ve Mode=Loop ; Ve Retrig @ Ve Mode=Beat || Ve Mode=Sync ; -'
+    - 'Vol < Vel'
+    - '-'
+  Pitch Env: ['Pe On', 'Pe Attack', 'Pe Decay', 'Pe Sustain', 'Pe Release', 'Pe < Env', '-', '-']
+  LFO:
+    - 'L On'
+    - 'L Wave'
+    - 'L Sync'
+    - 'L Rate @ L Sync=Free ; L Sync Rate'
+    - 'L Attack'
+    - 'L Offset'
+    - 'L Retrig'
+    - 'L R < Key'
+  Mod: ['Vol < LFO', 'Pitch < LFO', 'Filt < LFO', 'Pan < LFO', '-', '-', '-', '-']
+  Sample:
+    - 'Snap'
+    - 'Sample Selector'
+    - '- @ Multi Sample=On ; Warp'
+    - '- @ Multi Sample=On ; - @ Warp=Off ; Warp Mode'
+    - '- @ Multi Sample=On ; - @ Warp=Off ; Preserve @ Warp Mode=Beats ; Grain Size Tones @ Warp Mode=Tones ; Grain Size Texture @ Warp Mode=Texture ; Formants @ Warp Mode=Pro ; -'
+    - '- @ Multi Sample=On ; - @ Warp=Off ; Loop Mode @ Warp Mode=Beats ; Flux @ Warp Mode=Texture ; Envelope Complex Pro @ Warp Mode=Pro ; -'
+    - '- @ Multi Sample=On ; - @ Warp=Off ; Envelope @ Warp Mode=Beats ; -'
+    - '-'
+  Pan & PB: ['Pan', 'Spread', 'Pan < Rnd', 'PB Range', '-', '-', '-', '-']

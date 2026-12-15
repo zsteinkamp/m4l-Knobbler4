@@ -1,0 +1,43 @@
+# Shifter. Page 1 is the shift itself (Mode, then the shown mode's coarse and
+# fine, Wide, Tone, Dry/Wet; Pitch mode adds its Window, Ring mode its Drive
+# switch beside Drive Gain) over the delay and the LFO (wave, sync, rate,
+# amount), each with its switches first. Page 2 has the LFO in full, in the
+# same order. Delay Time and Delay Feedback sit side by side,
+# so Auto XY makes them a pad while the delay is unsynced.
+banks:
+  Main:
+    - 'Mode'
+    - 'Pitch Coarse @ Mode=Pitch ; FShift Coarse @ Mode=Freq ; RM Coarse'
+    - 'Pitch Fine @ Mode=Pitch ; Mod Fine'
+    - 'Wide'
+    - 'Tone'
+    - 'Dry/Wet'
+    - 'Pitch Window @ Mode=Pitch ; RM Drive @ Mode=Ring'
+    - 'RM Drive Gain @ Mode=Ring'
+  Delay & LFO:
+    - 'Delay On'
+    - 'Delay Sync'
+    - 'Delay Synced @ Delay Sync=On ; Delay Time'
+    - 'Delay Feedback'
+    - 'LFO Wave'
+    - 'LFO Sync'
+    - 'LFO Synced @ LFO Sync=On ; LFO Freq'
+    - 'LFO Amt St @ Mode=Pitch ; LFO Amt Hz'
+  LFO:
+    - 'LFO Wave'
+    - 'LFO Sync'
+    - 'LFO Synced @ LFO Sync=On ; LFO Freq'
+    - 'LFO Amt St @ Mode=Pitch ; LFO Amt Hz'
+    - 'LFO Morph'
+    - 'LFO Stereo Mode'
+    - 'LFO Width @ LFO Wave=Random S&H ; LFO Phase @ LFO Wave=Random || LFO Stereo Mode=Off || LFO Sync=On ; LFO Spin'
+    - 'LFO Offset'
+  Env & MIDI:
+    - 'Env On'
+    - 'Env Amount St @ Mode=Pitch ; Env Amount Hz'
+    - 'Env Attack'
+    - 'Env Release'
+    - 'Pitch Mode'
+    - 'MidiPitch Glide'
+    - 'PB Range'
+    - '-'

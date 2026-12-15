@@ -1,0 +1,13 @@
+# Note Length. One row: Latch first, then everything Latch overrides, which
+# hides while it is on (as on Push), leaving Latch alone instead of dead knobs.
+# The length follows Sync, beside it.
+banks:
+  Main:
+    - 'Latch'
+    - 'Trigger Source @ Latch=Off'
+    - 'Sync On @ Latch=Off'
+    - 'Synced Length @ Sync On=On && Latch=Off ; Time Length @ Latch=Off'
+    - 'Gate @ Latch=Off'
+    - 'Release Velocity @ Latch=Off'
+    - 'Decay Time @ Latch=Off'
+    - 'Decay Key Scale @ Latch=Off'

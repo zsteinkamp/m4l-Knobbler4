@@ -1,0 +1,23 @@
+# Echo. Page 1 is the whole delay: the core (Link, mode, feedback, levels,
+# filters) over each channel's sync, time, sync mode and offset. The time slot
+# follows the channel's sync, as Echo's own knob does. Gate/Duck/Noise/Wobble
+# switches sit directly above their knobs.
+banks:
+  Main: ['Link', 'Channel Mode', 'Feedback', 'Input Gain', 'HP Freq', 'LP Freq', 'Output', 'Dry Wet']
+  Delay:
+    - 'L Sync'
+    - 'L Time @ L Sync=Off ; L 16th @ L Sync Mode=16th ; L Synced'
+    - 'L Sync Mode'
+    - 'L Offset'
+    - 'R Sync'
+    - 'R Time @ R Sync=Off ; R 16th @ R Sync Mode=16th ; R Synced'
+    - 'R Sync Mode'
+    - 'R Offset'
+  Global: ['Repitch', 'Reverb Level', 'Reverb Decay', 'Reverb Loc', 'Stereo Width', 'FB Invert', 'Clip Dry', 'Dry Wet']
+  Filter: ['Filter On', 'HP Freq', 'HP Res', 'LP Freq', 'LP Res', 'Input Gain', 'Output', '-']
+  Character On: ['Gate On', '-', 'Duck On', '-', 'Noise On', '-', 'Wobble On', '-']
+  Character: ['Gate Thr', 'Gate Release', 'Duck Thr', 'Duck Release', 'Noise Amt', 'Noise Mrph', 'Wobble Amt', 'Wobble Mrph']
+  Modulation: ['LFO Wave', 'LFO Sync', 'LFO Synced @ LFO Sync=On ; LFO Freq', 'LFO Phase', 'Env Mix', 'Dly < Mod', 'Flt < Mod', 'LFO Mod x4']
+# Parameters deliberately not shown (Device On never is).
+omit:
+  - 'Repitch Smoothing Time'

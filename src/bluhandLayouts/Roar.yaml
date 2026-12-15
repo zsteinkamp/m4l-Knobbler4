@@ -1,0 +1,84 @@
+# Roar. Page 1 is the distortion you play: Routing, Drive, the first stage's
+# shaper (type, amount) and filter (cutoff and resonance, an XY pad), the
+# compressor with its HP switch, over the input tone (Color on/off beside it),
+# Blend, Feedback, Global Mod Amt, Output and Dry/Wet. Each stage then has its
+# own page: its shaper over its filter, with the switches in the first columns
+# (Stage On over Pre, Shaper On over Filter On). In Multi Band routing a stage
+# is a band, so each stage page shows the crossover(s) at its band's edges, at
+# the row's end; other routings have no crossover, so those slots stay empty.
+# A filter's Morph or Peak knob shows only for that filter type. The feedback
+# time slot follows FB Time Mode; FB Time sits left of Feedback, so in Time
+# mode the two are an XY pad. The sidechain bank uses every Bluhand sidechain's
+# order (Glue's): S/C On, Mix, Gain, then Input Listen (a device property:
+# hear the envelope's input).
+banks:
+  Main: ['Routing', 'Drive', 'Shaper 1 Type', 'Shaper 1 Amt', 'Flt 1 Freq', 'Flt 1 Res', 'Comp Hp On', 'Comp Amt']
+  Input: ['Color On', 'Tone Amt', 'Tone Freq', 'Blend', 'Feedback', 'Global Mod Amt', 'Output', 'Dry/Wet']
+  Stage 1: ['Stage 1 On', 'Shaper 1 On', 'Shaper 1 Type', 'Shaper 1 Amt', 'Shaper 1 Bias', 'Shaper 1 Level', 'Low Mid X-Over @ Routing=Multi Band ; -', '-']
+  Filter 1:
+    - 'Flt 1 Pre On'
+    - 'Flt 1 On'
+    - 'Flt 1 Type'
+    - 'Flt 1 Freq'
+    - 'Flt 1 Res'
+    - 'Flt 1 Morph @ Flt 1 Type=Morph ; Flt 1 Peak @ Flt 1 Type=Peak ; -'
+    - '-'
+    - '-'
+  Stage 2: ['Stage 2 On', 'Shaper 2 On', 'Shaper 2 Type', 'Shaper 2 Amt', 'Shaper 2 Bias', 'Shaper 2 Level', 'Low Mid X-Over @ Routing=Multi Band ; -', 'Mid High X-Over @ Routing=Multi Band ; -']
+  Filter 2:
+    - 'Flt 2 Pre On'
+    - 'Flt 2 On'
+    - 'Flt 2 Type'
+    - 'Flt 2 Freq'
+    - 'Flt 2 Res'
+    - 'Flt 2 Morph @ Flt 2 Type=Morph ; Flt 2 Peak @ Flt 2 Type=Peak ; -'
+    - '-'
+    - '-'
+  Stage 3: ['Stage 3 On', 'Shaper 3 On', 'Shaper 3 Type', 'Shaper 3 Amt', 'Shaper 3 Bias', 'Shaper 3 Level', 'Mid High X-Over @ Routing=Multi Band ; -', '-']
+  Filter 3:
+    - 'Flt 3 Pre On'
+    - 'Flt 3 On'
+    - 'Flt 3 Type'
+    - 'Flt 3 Freq'
+    - 'Flt 3 Res'
+    - 'Flt 3 Morph @ Flt 3 Type=Morph ; Flt 3 Peak @ Flt 3 Type=Peak ; -'
+    - '-'
+    - '-'
+  Feedback:
+    - 'FB Time Mode'
+    - 'FB Time @ FB Time Mode=Time ; FB Synced @ FB Time Mode=Synced || FB Time Mode=Triplet || FB Time Mode=Dotted ; FB Note'
+    - 'Feedback'
+    - 'FB Freq'
+    - 'FB Width'
+    - 'FB Invert'
+    - 'Fb Gate On'
+    - '-'
+  Sidechain: ['S/C On', 'S/C Mix', 'S/C Gain', 'Input Listen', '-', '-', '-', '-']
+  LFO 1:
+    - 'LFO 1 Mode'
+    - 'LFO 1 Freq @ LFO 1 Mode=Free ; LFO 1 16th @ LFO 1 Mode=Sixteenth ; LFO 1 Synced'
+    - 'LFO 1 Wave'
+    - 'LFO 1 Morph'
+    - 'LFO 1 Smooth'
+    - '-'
+    - '-'
+    - '-'
+  LFO 2:
+    - 'LFO 2 Mode'
+    - 'LFO 2 Freq @ LFO 2 Mode=Free ; LFO 2 16th @ LFO 2 Mode=Sixteenth ; LFO 2 Synced'
+    - 'LFO 2 Wave'
+    - 'LFO 2 Morph'
+    - 'LFO 2 Smooth'
+    - '-'
+    - '-'
+    - '-'
+  Envelope: ['Env Thresh', 'Env Attack', 'Env Hold On', 'Env Release', 'Env Gain', 'Env Freq', 'Env Width', '-']
+  Noise:
+    - 'Noise Mode'
+    - 'Noise Freq @ Noise Mode=Free ; Noise 16th @ Noise Mode=Sixteenth ; Noise Synced'
+    - 'Noise Type'
+    - 'Noise Smooth'
+    - '-'
+    - '-'
+    - '-'
+    - '-'

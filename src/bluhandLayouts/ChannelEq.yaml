@@ -1,0 +1,4 @@
+# Channel EQ. One row: the high-pass switch, then the gains low to high with
+# the mid band's frequency beside its gain, then output.
+banks:
+  EQ: ['Highpass On', 'Low Gain', 'Mid Freq', 'Mid Gain', 'High Gain', 'Output', '-', '-']

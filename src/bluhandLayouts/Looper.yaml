@@ -1,0 +1,6 @@
+# Looper. One row: the transport state first, then how the loop plays back
+# (speed, reverse, feedback), when actions land (quantization), monitoring,
+# and the two song/tempo sync settings.
+banks:
+  Looper: ['State', 'Speed', 'Reverse', 'Feedback', 'Quantization', 'Monitor', 'Song Control', 'Tempo Control']
+  Record: ['Record Length', '-', '-', '-', '-', '-', '-', '-']

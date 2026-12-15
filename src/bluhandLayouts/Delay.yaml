@@ -1,0 +1,37 @@
+# Delay. Page 1 is the whole delay: each side's Sync, time and offset with
+# Link between them, then Feedback, over the tone (filter, Ping Pong, Freeze,
+# Smoothing) and Dry/Wet. A side's time slot follows its own Sync (Time free,
+# 16th synced), as on the device. With Link on, the right side follows the
+# left and its slots do nothing, as in Live. No Channel switch: both sides
+# fit on one row, so nothing needs to be picked. Page 2 is the LFO, whose
+# rate slot follows LFO Mode (Live 12 has no LFO Mode, so it shows LFO Freq).
+# Filter Freq and Filter Width never become an XY pad (Auto XY pairs a
+# frequency with a resonance or Q, not a width).
+banks:
+  Delay:
+    - 'L Sync'
+    - 'L Time @ L Sync=Off ; L 16th'
+    - 'L Offset'
+    - 'Link'
+    - 'R Sync'
+    - 'R Time @ R Sync=Off ; R 16th'
+    - 'R Offset'
+    - 'Feedback'
+  Tone:
+    - 'Filter On'
+    - 'Filter Freq'
+    - 'Filter Width'
+    - 'Ping Pong'
+    - 'Freeze'
+    - 'Smoothing'
+    - 'Dry/Wet'
+    - '-'
+  LFO:
+    - 'LFO Wave'
+    - 'LFO Mode'
+    - 'LFO Time @ LFO Mode=Time ; LFO 16th @ LFO Mode=16th ; LFO Synced @ LFO Mode!=Rate ; LFO Freq'
+    - 'LFO Morph'
+    - 'LFO > Delay'
+    - 'LFO > Filter'
+    - '-'
+    - '-'

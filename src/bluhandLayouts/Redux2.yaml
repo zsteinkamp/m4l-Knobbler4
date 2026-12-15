@@ -1,0 +1,6 @@
+# Redux. Top row is the sample-rate reduction: rate and jitter, then the pre-
+# and post-filter switches, the post-filter's switch beside its knob. Bottom
+# row is the bit reduction (depth, quantizer shape, DC shift), then the mix.
+banks:
+  Downsample: ['Sample Rate', 'Jitter', 'Pre-Filter On', 'Post-Filter On', 'Post-Filter', '-', '-', '-']
+  Bits: ['Bit Depth', 'Quantizer Shape', 'DC Shift', 'Dry/Wet', '-', '-', '-', '-']

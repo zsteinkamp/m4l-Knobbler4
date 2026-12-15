@@ -207,6 +207,7 @@ function emitControlValue(idx) {
         var k = (0, k4_controls_1.enumIndex)(c, raw);
         (0, utils_1.osc)('/bval' + idx, (0, deviceParam_1.choiceProp)(Math.max(0, k), c.items.length));
         (0, utils_1.osc)('/bvalStr' + idx, k < 0 ? '' : c.items[k]);
+        refreshListSlots(idx);
         return;
     }
     var range = (0, k4_controls_1.propRange)(c, slot.sampleLength);
@@ -214,6 +215,22 @@ function emitControlValue(idx) {
     (0, utils_1.osc)('/bvalStr' + idx, c.display === 'gain'
         ? (0, utils_1.dequote)(String(slot.valueApi.call('gain_display_string')))
         : (0, k4_controls_1.formatProp)(c, raw, slot.sampleLength));
+}
+// A choice made in one control can change another's list (Wavetable's
+// category picks which tables its Table control offers): re-bind any other
+// slot whose list Live now reports differently.
+function refreshListSlots(changed) {
+    slots.forEach(function (slot, i) {
+        var c = slot.control;
+        if (i === changed - 1 || slot.binding || !c || c.kind !== 'prop')
+            return;
+        if (!c.itemsFrom || !slot.objId)
+            return;
+        var now = (0, k4_controls_1.withItems)((0, k4_controls_1.controlFor)(hostType, slot.controlName), slot.valueApi);
+        if (now && now.items.join('\n') !== c.items.join('\n')) {
+            setControl(i + 1, slot.controlName);
+        }
+    });
 }
 function parkObservers(slot) {
     // id 0 rather than teardown — teardown leaks ~6 symbols each (CLAUDE.md)
@@ -262,6 +279,8 @@ function setControl(idx, name) {
         slot.objId = objId;
         slot.valueProp = c.prop;
         slot.valueApi = (0, liveApi_1.ensureObs)(slot.valueApi, objId, makeValueCb(idx), c.prop);
+        c = (0, k4_controls_1.withItems)(c, slot.valueApi);
+        slot.control = c;
         if (c.on === 'sample') {
             slot.sampleLength = parseFloat(String(slot.valueApi.get('length'))) || 0;
         }

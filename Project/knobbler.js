@@ -390,7 +390,9 @@ function anything(value) {
 // --- Lifecycle -------------------------------------------------------------
 // Called from live.thisdevice on load and from the ---REFRESH chain. Each
 // migrated module's init() is idempotent and re-pushes its state.
+var initialized = false;
 function init() {
+    initialized = true;
     system.init(ctx);
     focus.init(ctx);
     // Before bluhand: its device observers fire on init and call through to
@@ -410,6 +412,27 @@ function init() {
     KnobblerCore.refresh(); // re-push slot names/values/xy state
 }
 log('reloaded knobbler');
+// Autowatch reloads this file (on any compiled change, see
+// scripts/touchEntry.js) into a fresh context, and Max calls no init() then:
+// the device would receive but send nothing. So a reload re-runs the same
+// refresh chain /btnRefresh does. On a device's first load live.thisdevice
+// runs init() well within the delay, and before Live's API is up there is
+// nothing to refresh, so this fires only after a reload.
+var reloadTask = new Task(function () {
+    if (initialized)
+        return;
+    try {
+        var song = new LiveAPI(function () { }, 'live_set');
+        if (!song || String(song.id) === '0')
+            return;
+    }
+    catch (e) {
+        return;
+    }
+    log('reload: refreshing');
+    outlet(consts_1.OUTLET_REFRESH, 'refresh');
+});
+reloadTask.schedule(1500);
 // NOTE: required boilerplate so tsc emits valid CommonJS for the [v8] object.
 var module = {};
 module.exports = {};

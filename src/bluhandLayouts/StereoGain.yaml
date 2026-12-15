@@ -1,0 +1,15 @@
+# Utility. Top row is what gets ridden: mute, gain, balance, then width with
+# Mono beside it, Bass Mono beside its frequency, and the DC filter at the
+# low end. Bottom row is the input: channel mode and the two phase inverts.
+# Older Live names (Mid/Side Balance, Gain (Legacy)) are guarded fallbacks.
+banks:
+  Utility:
+    - 'Mute'
+    - 'Output @ Output? ; Gain (Legacy) @ Gain (Legacy)?'
+    - 'Balance'
+    - 'Mono'
+    - 'Stereo Width @ Stereo Width? ; Mid/Side Balance @ Mid/Side Balance?'
+    - 'Bass Mono'
+    - 'Bass Freq'
+    - 'DC Filter'
+  Input: ['Channel Mode', 'Left Inv', 'Right Inv', '-', '-', '-', '-', '-']

@@ -1,0 +1,25 @@
+# Auto Pan-Tremolo. Top row is the LFO a performer rides: the Panning/Tremolo
+# mode, depth, the rate (following LFO Mode: Hz, 16ths, ms or synced, as the
+# device's own knob does), waveform and morph (Panning's or Tremolo's,
+# following Mode), invert and offset. Bottom row: the stereo mode beside the
+# Phase/Spin knob it switches (Panning only), then attack and dynamics, and
+# Tremolo's Harmonic and Vintage at the end of the row, shown only in Tremolo.
+banks:
+  LFO:
+    - 'Mode'
+    - 'LFO Amount'
+    - 'LFO Mode'
+    - 'LFO Freq @ LFO Mode=Rate ; LFO 16th @ LFO Mode=16th ; LFO Time @ LFO Mode=Time ; LFO Synced'
+    - 'LFO Wave'
+    - 'LFO Morph @ Mode=Panning ; Tremolo Morph'
+    - 'LFO Invert'
+    - 'LFO Offset'
+  Character:
+    - 'LFO Stereo Mode @ Mode=Panning ; -'
+    - 'LFO Phase @ LFO Stereo Mode=Phase ; LFO Spin'
+    - 'LFO Attack'
+    - 'Dyn LFO Mod'
+    - 'Harmonic @ Mode=Tremolo ; -'
+    - 'Vintage @ Mode=Tremolo ; -'
+    - '-'
+    - '-'

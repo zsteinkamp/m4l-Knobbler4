@@ -1,0 +1,12 @@
+# Spectral Resonator. Page 1 top is the resonator: decay and its damping,
+# stretch and shift, harmonics, then input send and mix. Bottom is the pitch:
+# Pitch Mode and Freq Display first, then the frequency (Note or Hz, as the
+# display shows it), Use Scale then the MIDI transpose it switches (scale
+# degrees or semitones), Quantize, Glide and the pitch-bend range. Page 2 is
+# modulation and unison, then the MIDI voice settings. Pitch Mode, Freq
+# Display, PB Range and the voice settings are device properties
+# (k4-controls); Mod Mode isn't exposed, so Bluhand can't show it.
+banks:
+  Resonator: ['Decay', 'Low Damp', 'High Damp', 'Stretch', 'Shift', 'Harmonics', 'Send Gain', 'Dry Wet']
+  Pitch: ['Pitch Mode', 'Freq Display', 'Note @ Freq Display=Note ; Freq. Hz', 'Use Scale', 'Transp Scale @ Use Scale=On ; Transpose', 'Quantize', 'Glide', 'PB Range']
+  Modulation: ['Mod Rate', 'Pitch Mod', 'Unison', 'Unison Amount', 'Mono Poly', 'Polyphony @ Mono Poly=Poly ; -', 'MIDI Gate', '-']

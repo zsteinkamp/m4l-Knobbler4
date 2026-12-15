@@ -1,0 +1,46 @@
+# Auto Filter. Page 1 is the filter (type, then the type's frequency and
+# resonance, which Auto XY joins into a pad; DJ shows Control and Vowel its
+# Pitch and Formant instead) with Morph, the slope the type uses, circuit,
+# drive and Dry/Wet, over what moves it: the LFO's mode, rate and amount, the
+# envelope's amount, attack and release, and the output with Soft Clip beside
+# it. Page 2 shapes the LFO and envelope in full; page 3 is the sidechain,
+# External first and its EQ switch ahead of the EQ, as on every Live 13
+# sidechain bank (Auto Filter has no Listen parameter to put beside it).
+banks:
+  Main:
+    - 'Filter Type'
+    - 'Control @ Filter Type=DJ ; Pitch @ Filter Type=Vowel ; Frequency'
+    - 'Formant @ Filter Type=Vowel ; Resonance'
+    - 'Filter Morph'
+    - 'Morph Slope @ Filter Type=Morph ; Filter Slope @ Filter Type=Low-pass || Filter Type=High-pass || Filter Type=Band-pass || Filter Type=Notch || Filter Type=Notch+LP'
+    - 'Circuit'
+    - 'Drive'
+    - 'Dry/Wet'
+  Mod:
+    - 'LFO Mode'
+    - 'LFO Freq @ LFO Mode=Rate ; LFO 16th @ LFO Mode=Sixteenth ; LFO Time @ LFO Mode=Time ; LFO Synced'
+    - 'LFO Amount'
+    - 'Env Amount'
+    - 'Env Attack'
+    - 'Env Release'
+    - 'Soft Clip On'
+    - 'Output'
+  LFO:
+    - 'LFO Wave'
+    - 'LFO Smooth @ LFO Wave=S & H ; LFO Morph'
+    - 'LFO Q Mode'
+    - 'LFO S&H @ LFO Q Mode=S&H ; LFO Steps'
+    - 'LFO Stereo Mode'
+    - 'LFO Phase @ LFO Stereo Mode=Phase ; LFO Spin'
+    - 'LFO Offset'
+    - '-'
+  Envelope: ['Env Amount', 'Env Attack', 'Env Hold On', 'Env Release', 'Env S&H On', 'Env S&H', '-', '-']
+  Sidechain:
+    - 'S/C On'
+    - 'S/C Mix'
+    - 'S/C Gain'
+    - 'S/C EQ On'
+    - 'S/C EQ Type'
+    - 'S/C EQ Freq'
+    - 'S/C EQ Q @ S/C EQ Type=Low pass || S/C EQ Type=Band pass || S/C EQ Type=High pass ; S/C EQ Gain'
+    - '-'

@@ -1,0 +1,9 @@
+# Reverb. Page 1 is the space (Predelay, Size, Decay, Diffusion, Stereo, the
+# two levels, Dry/Wet) over the input filter with its cut switches beside it,
+# and Freeze with its Flat and Cut modifiers. Size Smoothing ends that row: it
+# decides how a Room Size move sounds while you play it.
+banks:
+  Main: ['Predelay', 'Room Size', 'Decay Time', 'Diffusion', 'Stereo Image', 'Reflect Level', 'Diffuse Level', 'Dry/Wet']
+  Input & Freeze: ['In Lo Cut On', 'In Hi Cut On', 'Input Freq', 'Input Width', 'Freeze On', 'Flat On', 'Cut On', 'Size Smoothing']
+  Diffuse: ['Diff. Lo On', 'Diff. Lo Freq', 'LowShelf Gain', 'Diff. Hi On', 'Diff. Hi Type', 'Diff. Hi Freq', 'HiShelf Gain', 'Scale']
+  Reflect & Chorus: ['ER Shape', 'ER Spin On', 'ER Spin Rate', 'ER Spin Amount', 'Chorus On', 'Chorus Rate', 'Chorus Amount', 'Density']

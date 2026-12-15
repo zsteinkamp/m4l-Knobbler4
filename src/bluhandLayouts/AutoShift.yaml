@@ -1,0 +1,22 @@
+# Auto Shift. Page 1 is the correction and the shift: the quantizer (on, root,
+# scale, Use Scale beside them, the shift in scale degrees, Smooth on beside
+# its time, strength) over the shift in semitones and cents, the formant with
+# its follow switch, vibrato depth and rate, input gain and Dry/Wet. Page 2 is
+# the LFO and where it goes (with the rest of the vibrato), page 3 MIDI in and
+# its modulation. Auto Shift's Push-only switches (MIDI In, Mono/Poly, Live
+# Mode, voice count) aren't Live parameters, so they can't appear here yet.
+banks:
+  Quantizer: ['Quantizer On', 'Root', 'Scale', 'Scale Aware', 'Pitch Scale Deg.', 'Smooth On', 'Smooth Time', 'Strength']
+  Shift: ['Pitch St.', 'Pitch Fine', 'Formant Shift', 'Formant Follow', 'Vibrato Amt', 'Vibrato Rate', 'Input Gain', 'Dry/Wet']
+  LFO:
+    - 'LFO On'
+    - 'LFO Wave'
+    - 'LFO Sync'
+    - 'LFO Synced @ LFO Sync=On ; LFO Freq'
+    - 'LFO Retrig On'
+    - 'LFO Delay'
+    - 'LFO Attack'
+    - '-'
+  Mod: ['LFO > Pitch', 'LFO > Form.', 'LFO > Vol', 'LFO > Pan', 'Vibrato Amt', 'Vibrato Rate', 'Vibrato Fade-In', 'Vibrato Natural']
+  MIDI: ['Glide Time', 'PB Range', 'Attack Time', 'Release Time', 'Latch', '-', '-', '-']
+  MIDI Mod: ['MIDI > Pitch Src', 'MIDI > Pitch', 'MIDI > Form. Src', 'MIDI > Form.', 'MIDI > Vol Src', 'MIDI > Vol', 'MIDI > Pan Src', 'MIDI > Pan']

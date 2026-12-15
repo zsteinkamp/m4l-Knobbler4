@@ -1,0 +1,17 @@
+# Limiter. Top row: the Maximize switch, then the two knobs it changes
+# (Threshold and Output while maximizing, Input Gain and Ceiling otherwise),
+# the limiting mode, release with its Auto switch, and lookahead. Bottom:
+# the stereo routing beside the link it switches (L/R or M/S). Live 12 has
+# no Maximize or Routing; there the slots fall back to Input Gain, Ceiling
+# and Link.
+banks:
+  Limiter:
+    - 'Maximize On'
+    - 'Threshold @ Maximize On=On ; Input Gain'
+    - 'Output @ Maximize On=On ; Ceiling'
+    - 'Mode'
+    - 'Auto'
+    - 'Release'
+    - 'Lookahead'
+    - '-'
+  Stereo: ['Routing', 'Link @ Routing=L/R || Routing!? ; M/S Link', '-', '-', '-', '-', '-', '-']

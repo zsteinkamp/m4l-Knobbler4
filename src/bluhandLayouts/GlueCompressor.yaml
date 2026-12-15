@@ -1,0 +1,15 @@
+# Glue Compressor. One page: the compressor over its sidechain, as approved.
+# Glue has no Listen parameter for Bluhand to show (Push's is its own), so
+# the sidechain EQ closes up after mix and gain; the last knob is Q or Gain
+# by EQ type.
+banks:
+  Compression: ['Threshold', 'Ratio', 'Attack', 'Release', 'Range', 'Peak Clip In', 'Output', 'Dry/Wet']
+  Sidechain:
+    - 'S/C On'
+    - 'S/C Mix'
+    - 'S/C Gain'
+    - 'S/C EQ On'
+    - 'S/C EQ Type'
+    - 'S/C EQ Freq'
+    - 'S/C EQ Q @ S/C EQ Type=Low pass || S/C EQ Type=Band pass || S/C EQ Type=High pass ; S/C EQ Gain'
+    - '-'

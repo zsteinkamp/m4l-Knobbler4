@@ -35,6 +35,9 @@ export type PropControl = {
   // Display: 'percent' shows 0..1 as a percentage; 'gain' asks the sample;
   // 'marker' is a sample position (min..max is 0..sample length).
   display?: 'percent' | 'gain' | 'marker'
+  // The labels come from Live at bind time: the property holding the list
+  // (Drift's voice_mode_list). items then fills in per bound slot.
+  itemsFrom?: string
   // Read-only in Live: usable in conditions, never written.
   readOnly?: boolean
   default?: number
@@ -238,11 +241,49 @@ const SIMPLER: Record<string, ControlDef> = {
 }
 
 // Wavetable (ableton/v2/control_surface/wavetable_decoration). Its banks are
-// steered by six selectors; the rest are InstrumentVector properties.
-// Category and Table (wavetable browsing) read lists Push gets from Live
-// (oscillator_*_wavetables), not listed yet: they resolve to empty slots.
+// steered by six selectors; the rest are InstrumentVector properties. A
+// category's tables (and the User category's files) are only known at run
+// time, so Table reads its list from Live (itemsFrom).
 const EFFECT_MODES = ['None', 'Fm', 'Classic', 'Modern']
+const WAVETABLE_CATEGORIES = [
+  'Basics',
+  'Collection',
+  'Complex',
+  'Distortion',
+  'Filter',
+  'Formant',
+  'Harmonics',
+  'Instrument',
+  'Noise',
+  'Retro',
+  'Vintage',
+  'User',
+]
 const WAVETABLE: Record<string, ControlDef> = {
+  'Osc 1 Category': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'oscillator_1_wavetable_category',
+    items: WAVETABLE_CATEGORIES,
+  },
+  'Osc 1 Table': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'oscillator_1_wavetable_index',
+    itemsFrom: 'oscillator_1_wavetables',
+  },
+  'Osc 2 Category': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'oscillator_2_wavetable_category',
+    items: WAVETABLE_CATEGORIES,
+  },
+  'Osc 2 Table': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'oscillator_2_wavetable_index',
+    itemsFrom: 'oscillator_2_wavetables',
+  },
   Oscillator: { kind: 'selector', items: ['1', '2', 'S', 'Mix'] },
   Filter: { kind: 'selector', items: ['1', '2'] },
   // Main's filter knobs follow this; Push has no button for it (only Filter's).
@@ -308,15 +349,6 @@ const WAVETABLE: Record<string, ControlDef> = {
     prop: 'filter_routing',
     items: ['Serial', 'Parallel', 'Split'],
   },
-}
-
-// Delay (ableton/v2/control_surface/delay_decoration): Main shows the
-// channel this selector picks. Push also flips Link when it changes; Bluhand
-// leaves Link to its own slot.
-const DELAY: Record<string, ControlDef> = {
-  Channel: { kind: 'selector', items: ['L+R', 'Left', 'Right'] },
-  'L Sync Enum': { kind: 'alias', param: 'L Sync' },
-  'R Sync Enum': { kind: 'alias', param: 'R Sync' },
 }
 
 // Operator: Push picks the shown oscillator, and whether envelope knobs show
@@ -387,8 +419,256 @@ const EQ8: Record<string, ControlDef> = {
   },
 }
 
+// Roar's routing (which stages run, and how) and its envelope's Input
+// Listen. Values read from the Live 13 audit (/debug/audit).
+const ROAR: Record<string, ControlDef> = {
+  Routing: {
+    kind: 'prop',
+    on: 'device',
+    prop: 'routing_mode_index',
+    items: [
+      'Single',
+      'Serial',
+      'Parallel',
+      'Multi Band',
+      'Mid Side',
+      'Feedback',
+      'Delay',
+    ],
+  },
+  'Input Listen': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'env_listen',
+    items: ON_OFF,
+  },
+}
+
+// Hybrid Reverb's convolution half: the IR browser and its shaping. A
+// category's files (and the User category's) are only known at run time.
+// Ranges are Push's (hybrid_reverb.py); Push maps them on a curve, Bluhand
+// linearly.
+const HYBRID: Record<string, ControlDef> = {
+  'IR Category': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'ir_category_index',
+    items: [
+      'Early Reflections',
+      'Real Places',
+      'Chambers and Large Rooms',
+      'Made for Drums',
+      'Halls',
+      'Plates',
+      'Springs',
+      'Bigger Spaces',
+      'Textures',
+      'User',
+    ],
+  },
+  'IR File': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'ir_file_index',
+    itemsFrom: 'ir_file_list',
+  },
+  'IR Shape': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'ir_time_shaping_on',
+    items: ON_OFF,
+  },
+  'IR Attack': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'ir_attack_time',
+    min: 0,
+    max: 3,
+    unit: 's',
+  },
+  'IR Decay': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'ir_decay_time',
+    min: 0.02,
+    max: 20,
+    unit: 's',
+  },
+  'IR Size': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'ir_size_factor',
+    min: 0.2,
+    max: 5,
+  },
+}
+
+// Looper's record length (a bar count to record before it loops).
+const LOOPER: Record<string, ControlDef> = {
+  'Record Length': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'record_length_index',
+    items: [
+      '1 bar',
+      '2 bars',
+      '3 bars',
+      '4 bars',
+      '5 bars',
+      '6 bars',
+      '7 bars',
+      '8 bars',
+      '12 bars',
+      '16 bars',
+      'Variable',
+    ],
+  },
+}
+
+// Shifter's bend range (Push: 0-24). Its pitch mode's labels aren't reported
+// by Live; Internal/MIDI is Shifter's own switch.
+const SHIFTER: Record<string, ControlDef> = {
+  'PB Range': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'pitch_bend_range',
+    min: 0,
+    max: 24,
+    int: true,
+    unit: 'st',
+  },
+  'Pitch Mode': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'pitch_mode_index',
+    items: ['Internal', 'MIDI'],
+  },
+}
+
+// Transmute's device settings (Push: transmute.py).
+const TRANSMUTE: Record<string, ControlDef> = {
+  'PB Range': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'pitch_bend_range',
+    min: 0,
+    max: 24,
+    int: true,
+    unit: 'st',
+  },
+  'Freq Display': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'frequency_dial_mode',
+    items: ['Hz', 'Note'],
+  },
+  'Pitch Mode': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'pitch_mode',
+    items: ['Internal', 'MIDI'],
+  },
+  'MIDI Gate': { kind: 'prop', on: 'device', prop: 'midi_gate', items: ON_OFF },
+  'Mono Poly': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'mono_poly',
+    items: ['Mono', 'Poly'],
+  },
+  Polyphony: {
+    kind: 'prop',
+    on: 'device',
+    prop: 'polyphony',
+    items: ['2', '4', '8', '16'],
+  },
+}
+
+// Drum Sampler's output gain (Push 13's Voice_Gain), linear 0..1.
+const DRUMCELL: Record<string, ControlDef> = {
+  Gain: { kind: 'prop', on: 'device', prop: 'gain', display: 'percent' },
+}
+
+// Drift on Live 13 moved these out of its parameters and into properties.
+// Named as Live 12's parameters were, so one layout serves both: on 12 the
+// parameter answers (these apply from 13.0, VERSION_CONTROLS).
+const DRIFT_SOURCES = [
+  'Env 1',
+  'Env 2',
+  'LFO',
+  'Key',
+  'Vel',
+  'Mod',
+  'Press',
+  'Slide',
+]
+const driftSource = (prop: string): PropControl => ({
+  kind: 'prop',
+  on: 'device',
+  prop: prop,
+  items: DRIFT_SOURCES,
+})
+const driftTarget = (prop: string): PropControl => ({
+  kind: 'prop',
+  on: 'device',
+  prop: prop,
+  items: [
+    'None',
+    'Osc 1 Gain',
+    'Osc 1 Shape',
+    'Osc 2 Gain',
+    'Osc 2 Detune',
+    'Noise Gain',
+    'LP Frequency',
+    'LP Resonance',
+    'HP Frequency',
+    'LFO Rate',
+    'Cyc Env Rate',
+    'Main Volume',
+  ],
+})
+const DRIFT_13: Record<string, ControlDef> = {
+  'Voice Mode': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'voice_mode_index',
+    items: ['Poly', 'Mono', 'Stereo', 'Unison'],
+  },
+  'Voice Count': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'voice_count_index',
+    items: ['4', '8', '16', '24', '32'],
+  },
+  'PB Range': {
+    kind: 'prop',
+    on: 'device',
+    prop: 'pitch_bend_range',
+    min: 0,
+    max: 12,
+    int: true,
+    unit: 'st',
+  },
+  'Shape Mod Src': driftSource('mod_matrix_shape_source_index'),
+  'Pitch Mod Src 1': driftSource('mod_matrix_pitch_source_1_index'),
+  'Pitch Mod Src 2': driftSource('mod_matrix_pitch_source_2_index'),
+  'LP Mod Src 1': driftSource('mod_matrix_filter_source_1_index'),
+  'LP Mod Src 2': driftSource('mod_matrix_filter_source_2_index'),
+  'LFO Mod Src': driftSource('mod_matrix_lfo_source_index'),
+  'Mod Source 1': driftSource('mod_matrix_source_1_index'),
+  'Mod Source 2': driftSource('mod_matrix_source_2_index'),
+  'Mod Source 3': driftSource('mod_matrix_source_3_index'),
+  'Mod Dest 1': driftTarget('mod_matrix_target_1_index'),
+  'Mod Dest 2': driftTarget('mod_matrix_target_2_index'),
+  'Mod Dest 3': driftTarget('mod_matrix_target_3_index'),
+}
+
 const DEVICE_CONTROLS: Record<string, Record<string, ControlDef>> = {
-  Delay: DELAY,
+  DrumCell: DRUMCELL,
+  Hybrid: HYBRID,
+  Looper: LOOPER,
+  Roar: ROAR,
+  Shifter: SHIFTER,
+  Transmute: TRANSMUTE,
   Eq8: EQ8,
   InstrumentMeld: MELD,
   Operator: OPERATOR,
@@ -403,9 +683,7 @@ const VERSION_CONTROLS: Record<
   Record<string, Record<string, ControlDef>>
 > = {
   '13.0': {
-    // Live 13's Push picks Left or Right (linking is its own Link Channels
-    // button); Live 12's had a third, L+R, which 13's banks have no knobs for.
-    Delay: { Channel: { kind: 'selector', items: ['Left', 'Right'] } },
+    Drift: DRIFT_13,
   },
 }
 
@@ -460,6 +738,24 @@ export function usesSample(deviceType: string): boolean {
   return false
 }
 
+// A control with its labels read from Live (itemsFrom), ready to bind; any
+// other control unchanged. Hybrid Reverb's IR categories use underscores.
+export function withItems<T extends PropControl | SelectorControl>(
+  c: T,
+  api: { get(prop: string): any }
+): T {
+  if (!c || c.kind !== 'prop' || !c.itemsFrom) return c
+  const raw = api.get(c.itemsFrom)
+  const arr: any[] = Array.isArray(raw) ? raw : raw == null ? [] : [raw]
+  const items = arr
+    .map((x) => String(x).trim().replace(/_/g, ' '))
+    .filter((x) => x !== '')
+  const out: any = {}
+  for (const k in c) out[k] = (c as any)[k]
+  out.items = items.length ? items : ['-']
+  return out
+}
+
 // --- value conversion (pure) -------------------------------------------------
 
 // The enum index a raw property value stands for, or -1.
@@ -496,4 +792,15 @@ export function formatProp(
       ? String(Math.round(raw))
       : raw.toFixed(2)
   return c.unit ? text + ' ' + c.unit : text
+}
+
+// Every control name a device has in any Live version (for the layout
+// coverage test).
+export function controlNamesFor(deviceType: string): string[] {
+  const names: Record<string, boolean> = {}
+  for (const n in DEVICE_CONTROLS[deviceType] || {}) names[n] = true
+  for (const v in VERSION_CONTROLS) {
+    for (const n in VERSION_CONTROLS[v][deviceType] || {}) names[n] = true
+  }
+  return Object.keys(names)
 }

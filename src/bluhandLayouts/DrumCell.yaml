@@ -1,0 +1,18 @@
+# Drum Sampler: the whole device on two pages, laid out flat in place of
+# Push's Sample/Filter/Mod/Env selector. Page 1 top is the sample and its
+# envelope (Env Mode beside Attack/Hold/Decay) and Volume; the bottom row is
+# the filter (Freq + Res make an XY pad; a Peak filter shows Gain where Res
+# was, as on Push) and the effect, whose two knobs follow FX Type. Page 2 is
+# pan, fine tune, velocity and the modulation slot.
+banks:
+  Main: ['Start', 'Length', 'Transpose', 'Env Mode', 'Attack', 'Hold', 'Decay', 'Volume']
+  Filter + FX:
+    - 'Filter On'
+    - 'Filter Type'
+    - 'Filter Freq'
+    - 'Filter Gain @ Filter Type=Peak ; Filter Res'
+    - 'FX On'
+    - 'FX Type'
+    - 'Pitch Env Amt @ FX Type=Pitch Env ; Sub Amt @ FX Type=Sub Osc ; Noise Amt @ FX Type=Noise ; Loop Offset @ FX Type=Loop ; Stretch Factor @ FX Type=Stretch ; Punch Amt @ FX Type=Punch ; 8-Bit Rate @ FX Type=8-Bit ; FM Amt @ FX Type=FM ; RM Amt @ FX Type=Ring Mod ; -'
+    - 'Pitch Env Decay @ FX Type=Pitch Env ; Sub Freq @ FX Type=Sub Osc ; Noise Color @ FX Type=Noise ; Loop Length @ FX Type=Loop ; Grain Size @ FX Type=Stretch ; Punch Release @ FX Type=Punch ; 8-Bit Flt Decay @ FX Type=8-Bit ; FM Freq @ FX Type=FM ; RM Freq @ FX Type=Ring Mod ; -'
+  Mod: ['Pan', 'Detune', 'Vel > Vol', 'Gain', 'Mod Src', 'Mod Dest', 'Mod Amt', '-']

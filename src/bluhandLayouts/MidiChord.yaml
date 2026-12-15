@@ -1,0 +1,16 @@
+# Chord. Each of the six notes is a column: its shift on top, its velocity
+# below, its chance in the same column on page 2. A shift reads in scale
+# degrees when Use Scale (beside the shifts) is on. Strum sits at the end of
+# the shift row with Crescendo below it and Tension below that on page 2.
+banks:
+  Shift:
+    - 'Use Current Scale'
+    - 'Shift1 Scale Degrees @ Use Current Scale=On ; Shift1'
+    - 'Shift2 Scale Degrees @ Use Current Scale=On ; Shift2'
+    - 'Shift3 Scale Degrees @ Use Current Scale=On ; Shift3'
+    - 'Shift4 Scale Degrees @ Use Current Scale=On ; Shift4'
+    - 'Shift5 Scale Degrees @ Use Current Scale=On ; Shift5'
+    - 'Shift6 Scale Degrees @ Use Current Scale=On ; Shift6'
+    - 'Strum'
+  Velocity: ['-', 'Velocity1', 'Velocity2', 'Velocity3', 'Velocity4', 'Velocity5', 'Velocity6', 'Strum Crescendo']
+  Chance: ['-', 'Chance1', 'Chance2', 'Chance3', 'Chance4', 'Chance5', 'Chance6', 'Strum Tension']

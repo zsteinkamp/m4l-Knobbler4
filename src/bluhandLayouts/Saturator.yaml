@@ -1,0 +1,17 @@
+# Saturator. Page 1 top: the curve type, drive with the input DC filter beside
+# it, output with its clip mode beside it, and the mix; Bass Shaper's
+# Threshold appears at the end of the row only for that type. Bottom: the
+# Color EQ with its on/off first. Page 2 is the Waveshaper curve, with Type
+# repeated to select it and the mix.
+banks:
+  Saturator:
+    - 'Type'
+    - 'Pre Dc Filter'
+    - 'Drive'
+    - 'Post Clip Mode'
+    - 'Output'
+    - 'Dry/Wet'
+    - 'Threshold @ Type=Bass Shaper ; -'
+    - '-'
+  Color: ['Color On', 'Color Amt Low', 'Color Freq', 'Color Width', 'Color Amt Hi', '-', '-', '-']
+  Waveshaper: ['Type', 'WS Drive', 'WS Curve', 'WS Depth', 'WS Linearity', 'WS Damp', 'WS Period', 'Dry/Wet']

@@ -1,0 +1,41 @@
+# Hybrid Reverb. Page 1 is the reverb: predelay (with its sync switch and
+# feedback), Decay, Size, Freeze with Freeze In beside it, and Dry/Wet, over
+# the algorithm: Algo Type, then the shown algorithm's own five controls
+# (each algorithm has exactly five, so they share slots 2-6), Algo Delay, and
+# Blend between the convolution and algorithm sides. Page 2 is the
+# convolution side (IR category and file, then the IR shaping switch beside the
+# attack, decay and size it enables; these are device properties, not Live
+# parameters) over routing and output; page 3 the EQ's shelves/cuts over its
+# two peaks (Freq + Q make XY pads). Push's Section switch and routing readouts
+# have nothing in Live behind them, so they aren't here.
+banks:
+  Main:
+    - 'Predelay Sync'
+    - 'Predelay @ Predelay Sync=Off ; Predelay 16th'
+    - 'Predelay FB @ Predelay Sync=Off ; Predel. FB 16th'
+    - 'Decay'
+    - 'Size'
+    - 'Freeze In'
+    - 'Freeze'
+    - 'Dry/Wet'
+  Algorithm:
+    - 'Algo Type'
+    - 'DH Shape @ Algo Type=Dark Hall ; Qz Distance @ Algo Type=Quartz ; Sh Shimmer @ Algo Type=Shimmer ; Ti Tide @ Algo Type=Tides ; Pr Low Mult @ Algo Type=Prism ; -'
+    - 'DH BassMult @ Algo Type=Dark Hall ; Qz Low Damp @ Algo Type=Quartz ; Sh Pitch Shift @ Algo Type=Shimmer ; Ti Rate @ Algo Type=Tides ; Pr High Mult @ Algo Type=Prism ; -'
+    - 'DH Bass X @ Algo Type=Dark Hall ; Diffusion @ Algo Type=Quartz ; Diffusion @ Algo Type=Shimmer ; Ti Waveform @ Algo Type=Tides ; Pr X Over @ Algo Type=Prism ; -'
+    - 'Pr Sixth @ Algo Type=Prism ; Damping'
+    - 'Ti Phase @ Algo Type=Tides ; Pr Seventh @ Algo Type=Prism ; Modulation'
+    - 'Algo Delay'
+    - 'Blend'
+  Convolution: ['IR Category', 'IR File', 'IR Shape', 'IR Attack @ IR Shape=On ; -', 'IR Decay @ IR Shape=On ; -', 'IR Size @ IR Shape=On ; -', '-', '-']
+  Global: ['Routing', 'Send Gain', 'Vintage', 'Width', 'Bass Mono', '-', '-', '-']
+  EQ:
+    - 'EQ On'
+    - 'EQ Pre Algo'
+    - 'EQ Lo Type'
+    - 'EQ Lo Freq'
+    - 'EQ Lo Gain @ EQ Lo Type=Shelf ; EQ Lo Slope'
+    - 'EQ Hi Type'
+    - 'EQ Hi Freq'
+    - 'EQ Hi Gain @ EQ Hi Type=Shelf ; EQ Hi Slope'
+  EQ Peaks: ['EQ Peak 1 Freq', 'EQ Peak 1 Q', 'EQ Peak 1 Gain', 'EQ Peak 2 Freq', 'EQ Peak 2 Q', 'EQ Peak 2 Gain', '-', '-']

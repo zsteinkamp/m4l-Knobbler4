@@ -1,0 +1,6 @@
+# Amp. One row is the whole amp, in the device's own order: type, gain, the
+# tone stack, volume and mix. Dual Mono is a set-and-forget routing switch,
+# so it waits alone on the row below rather than pushing a knob off the top.
+banks:
+  Amp: ['Amp Type', 'Input Gain', 'Bass', 'Middle', 'Treble', 'Presence', 'Volume', 'Dry/Wet']
+  Stereo: ['Dual Mono', '-', '-', '-', '-', '-', '-', '-']

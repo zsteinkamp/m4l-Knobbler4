@@ -1,0 +1,81 @@
+# Drift. Page 1 is the synth: both oscillators (wave, shape/detune, octave,
+# level) over the filter (LP Freq + LP Res make an XY pad), the amp envelope
+# and Volume. Page 2 has each source's on/off beside its level, and the
+# filter with each source's filter routing switch. Page 3 is the two
+# modulators, LFO and Env 2 (whose knobs follow its Env/Cyc switch, as on the
+# device). Page 4 the voice and pitch settings: Voice Mode, then the one knob
+# that mode has (Thickness for Mono, Spread for Stereo, Strength for Unison,
+# Poly Voice Depth for Poly), as on the device. Pages 5-6 the modulation.
+#
+# Live 13 moved Drift's voice mode, voice count, bend range and modulation
+# sources/targets out of its parameters into device properties (k4-controls,
+# named as Live 12's parameters were); the Global_*/ModulationMatrix_* names
+# are guarded fallbacks for builds that list them as parameters.
+banks:
+  Osc: ['Osc 1 Wave', 'Osc 1 Shape', 'Osc 1 Oct', 'Osc 1 Gain', 'Osc 2 Wave', 'Osc 2 Detune', 'Osc 2 Oct', 'Osc 2 Gain']
+  Main: ['LP Freq', 'LP Res', 'HP Freq', 'Env 1 Attack', 'Env 1 Decay', 'Env 1 Sustain', 'Env 1 Release', 'Volume']
+  Mixer: ['Osc 1 On', 'Osc 1 Gain', 'Osc 2 On', 'Osc 2 Gain', 'Noise On', 'Noise Gain', 'Osc Retrig On', 'Vel > Vol']
+  Filter: ['Osc 1 Flt On', 'Osc 2 Flt On', 'Noise Flt On', 'LP Type', 'LP Freq', 'LP Res', 'HP Freq', 'Key > LPF']
+  LFO:
+    - 'LFO Wave'
+    - 'LFO Mode'
+    - 'LFO Freq @ LFO Mode=Freq ; LFO Ratio @ LFO Mode=Ratio ; LFO Time @ LFO Mode=Time ; LFO Synced'
+    - 'LFO Amount'
+    - 'LFO Retrig On'
+    - 'Lfo_ModSource @ Lfo_ModSource? ; LFO Mod Src @ LFO Mod Src?'
+    - 'LFO Mod Amt'
+    - '-'
+  Env 2:
+    - 'Env 2 Cyc On'
+    - 'Env 2 Attack @ Env 2 Cyc On=Env ; Cyc Env Tilt'
+    - 'Env 2 Decay @ Env 2 Cyc On=Env ; Cyc Env Hold'
+    - 'Env 2 Sustain @ Env 2 Cyc On=Env ; Cyc Env Mode'
+    - 'Env 2 Release @ Env 2 Cyc On=Env ; Cyc Env Rate @ Cyc Env Mode=Freq ; Cyc Env Ratio @ Cyc Env Mode=Ratio ; Cyc Env Time @ Cyc Env Mode=Time ; Cyc Env Synced'
+    - '-'
+    - '-'
+    - '-'
+  Voice:
+    - 'Global_VoiceMode @ Global_VoiceMode? ; Voice Mode @ Voice Mode?'
+    - 'Thickness @ Voice Mode=Mono ; Spread @ Voice Mode=Stereo ; Strength @ Voice Mode=Unison ; Poly Voice Depth'
+    - 'Global_VoiceCount @ Global_VoiceCount? ; Voice Count @ Voice Count?'
+    - 'Legato On'
+    - 'Glide Time'
+    - '-'
+    - '-'
+    - '-'
+  Pitch:
+    - 'Transpose'
+    - 'Drift'
+    - 'PitchModulation_Source1 @ PitchModulation_Source1? ; Pitch Mod Src 1 @ Pitch Mod Src 1?'
+    - 'Pitch Mod Amt 1'
+    - 'PitchModulation_Source2 @ PitchModulation_Source2? ; Pitch Mod Src 2 @ Pitch Mod Src 2?'
+    - 'Pitch Mod Amt 2'
+    - 'Global_PitchBendRange @ Global_PitchBendRange? ; PB Range @ PB Range?'
+    - 'Note Pitch Bend On'
+  Mod:
+    - 'Oscillator1_ShapeModSource @ Oscillator1_ShapeModSource? ; Shape Mod Src @ Shape Mod Src?'
+    - 'Osc 1 Shape Mod Amt'
+    - 'Filter_ModSource1 @ Filter_ModSource1? ; LP Mod Src 1 @ LP Mod Src 1?'
+    - 'LP Mod Amt 1'
+    - 'Filter_ModSource2 @ Filter_ModSource2? ; LP Mod Src 2 @ LP Mod Src 2?'
+    - 'LP Mod Amt 2'
+    - '-'
+    - '-'
+  Matrix:
+    - 'Mod Source 1 @ Mod Source 1?'
+    - 'Mod Matrix Amt 1'
+    - 'ModulationMatrix_Target1 @ ModulationMatrix_Target1? ; Mod Dest 1 @ Mod Dest 1?'
+    - 'Mod Source 2 @ Mod Source 2?'
+    - 'Mod Matrix Amt 2'
+    - 'ModulationMatrix_Target2 @ ModulationMatrix_Target2? ; Mod Dest 2 @ Mod Dest 2?'
+    - '-'
+    - '-'
+  Matrix 3:
+    - 'Mod Source 3 @ Mod Source 3?'
+    - 'Mod Matrix Amt 3'
+    - 'ModulationMatrix_Target3 @ ModulationMatrix_Target3? ; Mod Dest 3 @ Mod Dest 3?'
+    - '-'
+    - '-'
+    - '-'
+    - '-'
+    - '-'

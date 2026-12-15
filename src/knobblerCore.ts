@@ -21,6 +21,7 @@ import {
   formatProp,
   PropControl,
   propRange,
+  withItems,
 } from './k4-controls'
 import {
   DEFAULT_COLOR_FF,
@@ -1584,22 +1585,23 @@ function bindControl(slot: number, devicePath: string, name: string): boolean {
   paramObj[slot] = obj
   param[slot].isVariations = false
   parkMacros(slot)
-  ctlDef[slot] = c
+  const ci = withItems(c, obj)
+  ctlDef[slot] = ci
   ctlSampleId[slot] = sampleId
   ctlSampleLength[slot] =
     c.on === 'sample' ? parseFloat(String(obj.get('length'))) || 0 : 0
   if (paramNameObj[slot]) paramNameObj[slot].property = ''
   if (automationStateObj[slot]) automationStateObj[slot].property = ''
 
-  const range = c.items
-    ? [0, c.items.length - 1]
-    : propRange(c, ctlSampleLength[slot])
+  const range = ci.items
+    ? [0, ci.items.length - 1]
+    : propRange(ci, ctlSampleLength[slot])
   param[slot].id = apiId(obj)
   param[slot].path = controlPath(devicePath, name)
   param[slot].name = name
   param[slot].min = range[0]
   param[slot].max = range[1]
-  param[slot].quantItems = c.items ? c.items.slice() : []
+  param[slot].quantItems = ci.items ? ci.items.slice() : []
   param[slot].quant = param[slot].quantItems.length
   param[slot].maybeSteps = false
   param[slot].steps = null

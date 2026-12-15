@@ -4,7 +4,7 @@
     "generate": "node scripts/generateDeviceParams.js",
     "build": "yarn generate && yarn tsc && yarn build:node",
     "build:node": "tsc -p src/node && esbuild src/node/k4-advertise.ts --bundle --platform=node --target=node22 --external:max-api --external:usocket --external:x11 --outfile=Project/k4-advertise.js",
-    "dev": "yarn install --frozen-lockfile && yarn generate && node scripts/generateDeviceParams.js --watch & yarn tsc --watch",
+    "dev": "yarn install --frozen-lockfile && yarn generate && node scripts/generateDeviceParams.js --watch & node scripts/touchEntry.js & yarn tsc --watch",
     "test": "vitest run"
   },
   "devDependencies": {

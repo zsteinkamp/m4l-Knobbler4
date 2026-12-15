@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getBankParamArr } from './k4-bluhandBanks'
+import { getBankParamArr, pageName } from './k4-bluhandBanks'
 import { setLiveVersion } from './k4-bankTables'
 
 // These tests are written against Live 12.4's Push banks.
@@ -129,17 +129,16 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
       )
       expect(banks[0].name).toBe('Main / Global')
 
-      // Classic: Mode first (bankOverrides.yaml swaps it with Push's Zoom,
-      // which has no Live equivalent); Start and End are the sample's markers
-      // (k4-controls); then S Start ...
+      // Classic (bluhandLayouts/OriginalSimpler.yaml): Mode first; Start and
+      // End are the sample's markers (k4-controls); then the region and loop.
       expect(banks[0].paramIdxArr.slice(0, 7)).toEqual([
         'Mode',
         'Start',
         'End',
         idx('S Start'),
         idx('S Length'),
+        idx('S Loop On'),
         idx('S Loop Length'),
-        idx('Detune'), // S Loop Fade only when Warp=Off; no sample -> fallback
       ])
     })
     const multi = { playback_mode: 0, multi_sample_mode: 1, sample: ['id', 0] }
@@ -164,8 +163,8 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
           'OriginalSimpler',
           simpler(device)
         )
-        const page = banks.find((b) => b.name === 'Filter / LFO')
-        v = page.paramIdxArr[8 + 1] // LFO bank, slot 2
+        const page = banks.find((b) => b.name === 'LFO / Mod')
+        v = page.paramIdxArr[3] // LFO bank, slot 4
       })
       return v
     }
@@ -173,33 +172,30 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
     expect(lfoSlot(1)).toBe(idx('L Sync Rate'))
   })
 
-  it('shows the envelope the Env. Type selector picks', () => {
-    const device = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 0] }
-    const envSlots = (envType: string) => {
+  it('lays the volume envelope out directly, no Env. Type selector', () => {
+    const envSlots = (mode: number) => {
+      const device = {
+        playback_mode: mode,
+        multi_sample_mode: 0,
+        sample: ['id', 0],
+      }
       let out: (number | string)[] = []
       withLive(objects(device, 1), () => {
         const banks = getBankParamArr(
           paramIds,
           'OriginalSimpler',
-          simpler(device),
-          (name, items) => (name === 'Env. Type' ? envType : items[0])
+          simpler(device)
         )
-        const page = banks.find((b) => b.name === 'Envelopes / Warp')
-        out = page.paramIdxArr.slice(0, 3)
+        const page = banks.find((b) => b.name === 'Volume Env / Pitch Env')
+        out = [1, 2].map((k) => page.paramIdxArr[k])
       })
       return out
     }
-    // slot 1 is the selector itself
-    expect(envSlots('Volume')).toEqual([
-      'Env. Type',
-      idx('Ve Attack'),
-      idx('Ve Decay'),
-    ])
-    // Fe On / Fe Attack aren't in this stub's parameters -> empty, in place
-    expect(envSlots('Filter')).toEqual(['Env. Type', -1, -1])
+    // Classic: the volume envelope's attack and decay
+    expect(envSlots(0)).toEqual([idx('Ve Attack'), idx('Ve Decay')])
   })
 
-  it("lays out Push's option buttons as an Options bank", () => {
+  it('gives a device with a layout no Options bank', () => {
     const device = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 0] }
     withLive(objects(device, 1), () => {
       const banks = getBankParamArr(
@@ -207,65 +203,67 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
         'OriginalSimpler',
         simpler(device)
       )
-      // Simpler's 7 banks leave Pan & PB alone on the last page: Options, a
-      // bank like any other, pairs in.
-      const options = banks.find((b) => b.name === 'Pan & PB / Options')
-      // Retrigger is a device property; Loop and LFO Sync Type are Push's
-      // names for S Loop On and L Sync; Push's actions (Reverse, Crop, ...)
-      // and parameters this stub lacks drop out.
-      expect(options.paramIdxArr.slice(8)).toEqual([
-        idx('S Loop On'), // Main's options come first, in Push's bank order
-        'Retrigger',
-        idx('L Sync'),
-        -1,
-        -1,
-        -1,
-        -1,
-        -1,
+      expect(banks.map((b) => b.name)).toEqual([
+        'Main / Global',
+        'Filter / Filter Env',
+        'Volume Env / Pitch Env',
+        'LFO / Mod',
+        'Sample / Pan & PB',
       ])
     })
   })
 
-  it('shows the Wavetable filter the Filter selector picks', () => {
-    const wtNames = ['Flt 1 Freq', 'Flt 2 Freq', 'Flt 1 Res', 'Flt 2 Res']
-    const wtIds = wtNames.map((_, i) => 301 + i)
-    const wtIdx = (n: string) => wtNames.indexOf(n) + 1
+  it('shows the Operator oscillator the Oscillator selector picks', () => {
+    const opNames = ['Osc-A Wave', 'Osc-B Wave', 'Osc-A Level', 'Osc-B Level']
+    const opIds = opNames.map((_, i) => 301 + i)
+    const opIdx = (n: string) => opNames.indexOf(n) + 1
     const o: Record<number, Obj> = {}
-    wtNames.forEach((n, i) => {
+    opNames.forEach((n, i) => {
       o[301 + i] = { name: n, value: 0, is_quantized: '0' }
     })
-    const wavetable = {
-      id: 1,
-      get: (p: string) => (p === 'mono_poly' ? 1 : 0),
-    } as unknown as LiveAPI
-    const filterRow = (filter: string) => {
+    const operator = { id: 1, get: () => 0 } as unknown as LiveAPI
+    const oscRow = (osc: string) => {
       let out: (number | string)[] = []
       withLive(o, () => {
         const banks = getBankParamArr(
-          wtIds,
-          'InstrumentVector',
-          wavetable,
-          (name, items) => (name === 'Filter' ? filter : items[0])
+          opIds,
+          'Operator',
+          operator,
+          (name, items) => (name === 'Oscillator' ? osc : items[0])
         )
-        const page = banks.find((b) => b.name.indexOf('Filters') === 0)
-        out = page.paramIdxArr.slice(0, 5)
+        const page = banks.find((b) => b.name.indexOf('Oscillators') > -1)
+        const row = page.paramIdxArr
+        const top = page.name.indexOf('Oscillators') === 0
+        out = (top ? row.slice(0, 8) : row.slice(8, 16)).filter(
+          (x, k) => k === 0 || k === 2 || k === 7
+        )
       })
       return out
     }
-    // slot 1 is the selector; Flt N On and Type aren't in this stub
-    expect(filterRow('1')).toEqual([
-      'Filter',
-      -1,
-      -1,
-      wtIdx('Flt 1 Freq'),
-      wtIdx('Flt 1 Res'),
+    // slot 1 is the selector; the others follow it
+    expect(oscRow('A')).toEqual([
+      'Oscillator',
+      opIdx('Osc-A Wave'),
+      opIdx('Osc-A Level'),
     ])
-    expect(filterRow('2')).toEqual([
-      'Filter',
-      -1,
-      -1,
-      wtIdx('Flt 2 Freq'),
-      wtIdx('Flt 2 Res'),
+    expect(oscRow('B')).toEqual([
+      'Oscillator',
+      opIdx('Osc-B Wave'),
+      opIdx('Osc-B Level'),
     ])
+  })
+})
+
+describe('pageName', () => {
+  it('names a page by its two banks, or their shared stem', () => {
+    expect(pageName('Main', 'Global')).toBe('Main / Global')
+    expect(pageName('Engine A', 'Engine B')).toBe('Engine')
+    expect(pageName('Amp Env A', 'Amp Env B')).toBe('Amp Env')
+    expect(pageName('LFO 1', 'LFO 2')).toBe('LFO')
+    expect(pageName('Osc 1', 'Filter 1')).toBe('Osc 1 / Filter 1')
+    expect(pageName('Filter Type', 'Filter Freq')).toBe(
+      'Filter Type / Filter Freq'
+    )
+    expect(pageName('LFO 3', 'LFO Mod')).toBe('LFO 3 / LFO Mod')
   })
 })

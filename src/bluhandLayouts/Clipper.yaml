@@ -1,0 +1,4 @@
+# Clipper. One row in signal order: input, the clipping (ceiling, lift, mode),
+# output. Push's Delta button isn't a Live parameter, so Bluhand can't show it.
+banks:
+  Clipper: ['Input', 'Ceiling', 'Lift', 'Mode', 'Output', '-', '-', '-']

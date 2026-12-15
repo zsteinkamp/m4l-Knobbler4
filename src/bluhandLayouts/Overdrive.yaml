@@ -1,0 +1,4 @@
+# Overdrive. One row in signal order: the band-pass filter ahead of the
+# drive (frequency, width), drive and tone, dynamics, then the mix.
+banks:
+  Overdrive: ['Filter Freq', 'Filter Width', 'Drive', 'Tone', 'Preserve Dynamics', 'Dry/Wet', '-', '-']

@@ -1,0 +1,4 @@
+# Erosion. One row: amount, the noise filter's frequency and width, the
+# noise blend, then stereo width.
+banks:
+  Erosion: ['Amount', 'Frequency', 'Filter Width', 'Noise Blend', 'Stereo Width', '-', '-', '-']

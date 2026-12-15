@@ -1,0 +1,28 @@
+# Compressor. Page 1 is the compressor over its sidechain, since ducking is
+# half of what it's used for live. Top: threshold and ratio (the expansion
+# ratio in Expand mode), attack, the Auto switch then the release it
+# overrides, the Makeup switch then output, and the mix. Bottom: the sidechain in the order every
+# Bluhand sidechain uses: External, mix and gain, Listen, then the sidechain
+# EQ grouped with its on/off first; the last knob is Q or Gain by EQ type.
+# Page 2 is how it detects: the model (repeating the ratio it switches),
+# knee, envelope mode and lookahead.
+banks:
+  Compressor:
+    - 'Threshold'
+    - 'Expansion Ratio @ Model=Expand ; Ratio'
+    - 'Attack'
+    - 'Auto Release On/Off'
+    - 'Release'
+    - 'Makeup'
+    - 'Output'
+    - 'Dry/Wet'
+  Sidechain:
+    - 'S/C On'
+    - 'S/C Mix'
+    - 'S/C Gain'
+    - 'S/C Listen'
+    - 'S/C EQ On'
+    - 'S/C EQ Type'
+    - 'S/C EQ Freq'
+    - 'S/C EQ Q @ S/C EQ Type=Low pass || S/C EQ Type=Band pass || S/C EQ Type=High pass || S/C EQ Type=Peak ; S/C EQ Gain'
+  Character: ['Model', 'Expansion Ratio @ Model=Expand ; Ratio', 'Knee', 'Env Mode', 'LookAhead', '-', '-', '-']

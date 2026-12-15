@@ -1,0 +1,9 @@
+# Vocoder. Page 1: the voice (formant, envelope, unvoiced level, gate, band
+# width, depth, mix) over the carrier, every carrier type's controls with the
+# external input gain last, as approved. Page 2 is the filter bank: the
+# Precise/Retro switch, the band range, the unvoiced detector, then stereo
+# mode and output.
+banks:
+  Main: ['Formant Shift', 'Attack Time', 'Release Time', 'Unvoiced Level', 'Gate Threshold', 'Filter Width', 'Envelope Depth', 'Dry/Wet']
+  Carrier: ['Noise Rate', 'Noise Crackle', 'Lower Pitch Detection', 'Upper Pitch Detection', 'Oscillator Pitch', 'Oscillator Waveform', 'Enhance', 'Ext. In Gain']
+  Filters: ['Precise/Retro', 'Lower Filter Band', 'Upper Filter Band', 'Unvoiced Level', 'Unvoiced Sensitivity', 'Unvoiced Speed', 'Mono/Stereo', 'Output']

@@ -13,9 +13,11 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     return to.concat(ar || Array.prototype.slice.call(from));
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getBankParamArr = exports.conditionProps = exports.conditionParamIds = exports.sampleIdOf = void 0;
+exports.getBankParamArr = exports.conditionProps = exports.conditionParamIds = exports.sampleIdOf = exports.pageName = void 0;
 var consts_1 = require("./consts");
 var k4_deviceParamMaps_1 = require("./k4-deviceParamMaps");
+Object.defineProperty(exports, "pageName", { enumerable: true, get: function () { return k4_deviceParamMaps_1.pageName; } });
+var k4_bankTables_1 = require("./k4-bankTables");
 var deviceParams_1 = require("./deviceParams");
 var k4_controls_1 = require("./k4-controls");
 var k4_condSlots_1 = require("./k4-condSlots");
@@ -53,6 +55,7 @@ function propValueString(c, deviceObj) {
     var raw = parseFloat(String(api.get(c.prop)));
     if (isNaN(raw))
         return null;
+    c = (0, k4_controls_1.withItems)(c, api);
     if (c.items) {
         var k = (0, k4_controls_1.enumIndex)(c, raw);
         return k < 0 ? null : c.items[k];
@@ -100,7 +103,7 @@ function getMaxBanksParamArr(bankCount, deviceObj) {
         var evenBank = rawBanks[++i];
         if (oddBank && evenBank) {
             ret.push({
-                name: oddBank.name + ' / ' + evenBank.name,
+                name: (0, k4_deviceParamMaps_1.pageName)(oddBank.name, evenBank.name),
                 paramIdxArr: __spreadArray(__spreadArray([], oddBank.paramIdxArr, true), evenBank.paramIdxArr, true),
             });
         }
@@ -155,12 +158,18 @@ function getParamNameToIdx(deviceObj, paramIds) {
     if (!paramNameToIdx) {
         paramNameToIdx = {};
         var param_1 = getLookupApi();
+        var seen_1 = {};
         paramIds.forEach(function (paramId, idx) {
             if (paramId <= 0) {
                 return;
             }
             param_1.id = paramId;
-            paramNameToIdx[param_1.get('name').toString()] = idx;
+            // A few devices repeat a display name (Corpus has two "Width"s,
+            // Transient Shaper two "S/C Gain"s). The first keeps the plain name and
+            // later ones are "Width#2", "Width#3", so a layout can reach each.
+            var name = param_1.get('name').toString();
+            var n = (seen_1[name] = (seen_1[name] || 0) + 1);
+            paramNameToIdx[n === 1 ? name : name + '#' + n] = idx;
             // Push names some devices' parameters by their original (internal)
             // name, e.g. Meld's "MeldVoice_EngineA_Oscillator_Macro1" for "A Osc
             // Shape". A display name wins where the two collide.
@@ -264,10 +273,11 @@ function getBankParamArr(paramIds, deviceType, deviceObj, selector) {
     // A device whose banks use conditional slots, or that has option buttons,
     // is laid out by POSITION, like Push: a slot with nothing to show stays
     // empty instead of closing up (and an option button can take it).
-    var positional = deviceParamMap.some(function (nameBank) {
-        return !!nameBank.optionNames ||
-            nameBank.paramNames.some(function (n) { return typeof n === 'string' && (0, k4_condSlots_1.isConditionalSlot)(n); });
-    });
+    var positional = (0, k4_bankTables_1.bankTable)().layouts.indexOf(deviceType) > -1 ||
+        deviceParamMap.some(function (nameBank) {
+            return !!nameBank.optionNames ||
+                nameBank.paramNames.some(function (n) { return typeof n === 'string' && (0, k4_condSlots_1.isConditionalSlot)(n); });
+        });
     var lookup = positional
         ? controlLookup(deviceType, deviceObj, paramIds, paramNameToIdx, selector)
         : null;

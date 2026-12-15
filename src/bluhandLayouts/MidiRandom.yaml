@@ -1,0 +1,4 @@
+# Random. One row: how often and how many choices, Use Scale then the
+# interval it turns into scale steps, then direction and mode.
+banks:
+  Main: ['Chance', 'Choices', 'Use Current Scale', 'Interval', 'Sign', 'Mode', '-', '-']

@@ -1,0 +1,16 @@
+# Gate. One page. Top: Flip beside the threshold it inverts, the hysteresis
+# (Return), the envelope, the floor and lookahead. Bottom: the sidechain in
+# the order every Bluhand sidechain uses: External, mix and gain, Listen,
+# then the sidechain EQ grouped with its on/off first; the last knob is Gain
+# for shelf and bell types, Q otherwise.
+banks:
+  Gate: ['FlipMode', 'Threshold', 'Return', 'Attack', 'Hold', 'Release', 'Floor', 'LookAhead']
+  Sidechain:
+    - 'S/C On'
+    - 'S/C Mix'
+    - 'S/C Gain'
+    - 'S/C Listen'
+    - 'S/C EQ On'
+    - 'S/C EQ Type'
+    - 'S/C EQ Freq'
+    - 'S/C EQ Gain @ S/C EQ Type=Low Shelf || S/C EQ Type=High Shelf || S/C EQ Type=Bell ; S/C EQ Q'

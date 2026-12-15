@@ -1,0 +1,11 @@
+# Electric. Page 1 is the piano's character: Push's Main (mallet, noise, tine
+# and tone levels, release) plus Tine Color, over the pickup and damper, with
+# Volume at the end. Page 2 is the mallet and fork in full, page 3 the key and
+# velocity modulation and the global tuning.
+banks:
+  Main: ['M Stiffness', 'M Force', 'Noise Amount', 'F Tine Color', 'F Tine Vol', 'F Tone Vol', 'F Release', 'Volume']
+  Pickup: ['Pickup Model', 'P Symmetry', 'P Distance', 'P Amp In', 'P Amp Out', 'Damp Tone', 'Damp Balance', 'Damp Amount']
+  Mallet: ['M Stiffness', 'M Force', 'Noise Pitch', 'Noise Decay', 'Noise Amount', 'M Stiff < Vel', 'M Force < Vel', '-']
+  Fork: ['F Tine Color', 'F Tine Decay', 'F Tine Vol', 'F Tone Decay', 'F Tone Vol', 'F Release', 'F Tine < Key', '-']
+  Modulation: ['M Stiff < Vel', 'M Stiff < Key', 'M Force < Vel', 'M Force < Key', 'Noise < Key', 'F Tine < Key', 'P Amp < Key', '-']
+  Global: ['Semitone', 'Detune', 'KB Stretch', 'Voices', 'PB Range', 'Note PB Range', 'Volume', '-']

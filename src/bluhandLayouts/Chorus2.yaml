@@ -1,0 +1,16 @@
+# Chorus-Ensemble. One page. Top row is the effect: mode, rate and amount, the
+# delay time with its tap count beside it, the invert switch then the
+# feedback it flips, and the mix. Bottom row is tone and the mode-specific extras: Width (Chorus),
+# Shape and Offset (Vibrato), the high-pass with its switch first, Warmth and
+# Output. Live 12's high-pass switch is "HP Enabled".
+banks:
+  Chorus: ['Mode', 'Rate', 'Amount', 'Delay Time', 'Delay Taps', 'FB Invert', 'Feedback', 'Dry/Wet']
+  Tone:
+    - 'Width'
+    - 'Shape'
+    - 'Offset'
+    - 'HP On @ HP On? ; HP Enabled @ HP Enabled?'
+    - 'HP Freq'
+    - 'Warmth'
+    - 'Output'
+    - '-'

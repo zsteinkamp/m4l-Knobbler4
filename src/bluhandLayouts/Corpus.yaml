@@ -1,0 +1,39 @@
+# Corpus. Page 1 is the resonator (type, then the body controls the type has:
+# Brightness, Material or Radius, Inharmonics or Opening, Ratio for Plate and
+# Membrane; Tune, or Transpose under MIDI frequency; Dry Wet) over the input
+# filter, spread and the mix, with the LFO's on/off beside its amount. Page 2
+# is the LFO and the body's pickup (Hit, Listening, Quality: not on Tube or
+# Pipe); page 3 the MIDI tuning. Names differing on Live 12.4 (Offset, Phase,
+# Spin) are guarded.
+banks:
+  Main:
+    - 'Resonance Type'
+    - '- @ Resonance Type=Tube ; - @ Resonance Type=Pipe ; Brightness'
+    - 'Decay'
+    - 'Radius @ Resonance Type=Tube ; Radius @ Resonance Type=Pipe ; Material'
+    - '- @ Resonance Type=Tube ; Opening @ Resonance Type=Pipe ; Inharmonics'
+    - 'Ratio @ Resonance Type=Plate ; Ratio @ Resonance Type=Membrane'
+    - 'Transpose @ MIDI Frequency=On ; Tune'
+    - 'Dry Wet'
+  # Corpus has two parameters named Width: the input filter's (first, reached
+  # as 'Width') and the output's ('Width#2').
+  Mix: ['Filter On/Off', 'Mid Freq', 'Width', 'Bleed', 'Gain', 'Width#2', 'LFO On', 'LFO Amount']
+  LFO:
+    - 'LFO On'
+    - 'LFO Wave'
+    - 'LFO Amount'
+    - 'LFO Sync'
+    - 'LFO Freq @ LFO Sync=Free ; LFO Synced'
+    - 'LFO Stereo Mode'
+    - 'LFO Spin @ LFO Stereo Mode=Spin && LFO Spin? ; Spin @ LFO Stereo Mode=Spin && Spin? ; LFO Phase @ LFO Phase? ; Phase @ Phase?'
+    - 'LFO Offset @ LFO Offset? ; Offset @ Offset?'
+  Body:
+    - 'Radius @ Resonance Type=Tube ; Radius @ Resonance Type=Pipe ; Material'
+    - '- @ Resonance Type=Tube ; Opening @ Resonance Type=Pipe ; Inharmonics'
+    - 'Ratio @ Resonance Type=Plate ; Ratio @ Resonance Type=Membrane'
+    - '- @ Resonance Type=Tube ; - @ Resonance Type=Pipe ; Resonator Quality'
+    - '- @ Resonance Type=Tube ; - @ Resonance Type=Pipe ; Hit'
+    - '- @ Resonance Type=Tube ; - @ Resonance Type=Pipe ; Listening L'
+    - '- @ Resonance Type=Tube ; - @ Resonance Type=Pipe ; Listening R'
+    - '-'
+  Tune: ['MIDI Frequency', 'Transpose @ MIDI Frequency=On ; Tune', 'Fine', 'PB Range', 'MIDI Mode', 'Note Off', 'Off Decay', 'Spread']

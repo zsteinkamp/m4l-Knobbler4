@@ -1,0 +1,13 @@
+# Pitch. One row: Use Scale, then the two amounts it turns into scale degrees
+# (Pitch, Step Width), then the range and what happens outside it. Push's
+# Step Down/Up buttons aren't parameters, so Bluhand has nothing to show there.
+banks:
+  Main:
+    - 'Use Current Scale'
+    - 'Pitch Scale Degrees @ Use Current Scale=On ; Pitch'
+    - 'Step Width Scale Degrees @ Use Current Scale=On ; Step Width'
+    - 'Lowest'
+    - 'Range'
+    - 'Mode'
+    - '-'
+    - '-'

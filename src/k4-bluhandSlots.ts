@@ -14,6 +14,7 @@ import {
   formatProp,
   PropControl,
   propRange,
+  withItems,
 } from './k4-controls'
 import { apiId, ensureObs } from './liveApi'
 import {
@@ -269,6 +270,7 @@ function emitControlValue(idx: number) {
     const k = enumIndex(c, raw)
     osc('/bval' + idx, choiceProp(Math.max(0, k), c.items.length))
     osc('/bvalStr' + idx, k < 0 ? '' : c.items[k])
+    refreshListSlots(idx)
     return
   }
   const range = propRange(c, slot.sampleLength)
@@ -281,6 +283,21 @@ function emitControlValue(idx: number) {
   )
 }
 
+// A choice made in one control can change another's list (Wavetable's
+// category picks which tables its Table control offers): re-bind any other
+// slot whose list Live now reports differently.
+function refreshListSlots(changed: number) {
+  slots.forEach((slot, i) => {
+    const c = slot.control as PropControl
+    if (i === changed - 1 || slot.binding || !c || c.kind !== 'prop') return
+    if (!c.itemsFrom || !slot.objId) return
+    const now = withItems(controlFor(hostType, slot.controlName), slot.valueApi)
+    if (now && now.items.join('\n') !== c.items.join('\n')) {
+      setControl(i + 1, slot.controlName)
+    }
+  })
+}
+
 function parkObservers(slot: BluSlot) {
   // id 0 rather than teardown — teardown leaks ~6 symbols each (CLAUDE.md)
   if (slot.valueApi) slot.valueApi.id = 0
@@ -291,7 +308,7 @@ function parkObservers(slot: BluSlot) {
 // Bind slot (1-based) to a k4-controls control of the host device.
 export function setControl(idx: number, name: string) {
   const slot = slots[idx - 1]
-  const c = controlFor(hostType, name)
+  let c = controlFor(hostType, name)
   slot.binding = true
   slot.paramId = 0
   slot.maybeSteps = false
@@ -325,6 +342,8 @@ export function setControl(idx: number, name: string) {
     slot.objId = objId
     slot.valueProp = c.prop
     slot.valueApi = ensureObs(slot.valueApi, objId, makeValueCb(idx), c.prop)
+    c = withItems(c, slot.valueApi)
+    slot.control = c
     if (c.on === 'sample') {
       slot.sampleLength = parseFloat(String(slot.valueApi.get('length'))) || 0
     }

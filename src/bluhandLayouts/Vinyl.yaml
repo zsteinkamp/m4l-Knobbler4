@@ -1,0 +1,7 @@
+# Vinyl Distortion. Both modules at once, each row led by its on/off with
+# the module's drive, frequency and width in the same columns. Tracing's row
+# continues with the global drive and crackle; Pinch's with its soft and
+# mono switches.
+banks:
+  Tracing: ['Tracing On', 'Tracing Drive', 'Tracing Freq.', 'Tracing Width', 'Global Drive', 'Crackle Density', 'Crackle Volume', '-']
+  Pinch: ['Pinch On', 'Pinch Drive', 'Pinch Freq.', 'Pinch Width', 'Pinch Soft On', 'Pinch Mono On', '-', '-']

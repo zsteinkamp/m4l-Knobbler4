@@ -1,0 +1,6 @@
+# CC Control. All sixteen controls on one page in the device's own order:
+# Mod Wheel, Pitch Bend, Pressure and the Custom A button, then Custom B-M.
+# The Map targets are device-view choosers, not parameters.
+banks:
+  1-8: ['Mod Wheel', 'Pitch Bend', 'Pressure', 'Custom A', 'Custom B', 'Custom C', 'Custom D', 'Custom E']
+  9-16: ['Custom F', 'Custom G', 'Custom H', 'Custom I', 'Custom J', 'Custom K', 'Custom L', 'Custom M']

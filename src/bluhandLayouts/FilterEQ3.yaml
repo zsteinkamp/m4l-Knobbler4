@@ -1,0 +1,6 @@
+# EQ Three, laid out like a DJ mixer's EQ: each band's on/off (the kill)
+# directly above its gain, and the crossover slope above the two crossover
+# frequencies it shapes.
+banks:
+  Bands: ['LowOn', 'MidOn', 'HighOn', 'Slope', '-', '-', '-', '-']
+  EQ: ['GainLo', 'GainMid', 'GainHi', 'FreqLo', 'FreqHi', '-', '-', '-']

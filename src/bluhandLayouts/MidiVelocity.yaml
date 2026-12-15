@@ -1,0 +1,6 @@
+# Velocity. One page: Operation (which velocities it acts on) first, then the
+# curve, the output range and Random; below, the input range with Mode (what
+# happens outside it) beside it.
+banks:
+  Main: ['Operation', 'Drive', 'Compand', 'Out Low', 'Out Hi', 'Random', '-', '-']
+  Input: ['Mode', 'Lowest', 'Range', '-', '-', '-', '-', '-']

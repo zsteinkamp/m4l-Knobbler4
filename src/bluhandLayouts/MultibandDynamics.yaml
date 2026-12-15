@@ -1,0 +1,30 @@
+# Multiband Dynamics. Page 1 is all three bands at once, column by column:
+# each band's on/off over its threshold, its output gain over its ratio (the
+# downward compression most sets use), then Time Scaling and Output over Amount
+# and Soft Knee. Push's Band Select is Push-only, so instead of switching one
+# band in, every band is laid out: pages 2 and 3 hold each band in full
+# (upward and downward thresholds and ratios, attack, release), then the
+# crossovers, detection and sidechain.
+banks:
+  Bands:
+    - 'Band Activator (Low)'
+    - 'Output Gain (Low)'
+    - 'Band Activator (Mid)'
+    - 'Output Gain (Mid)'
+    - 'Band Activator (High)'
+    - 'Output Gain (High)'
+    - 'Time Scaling'
+    - 'Output'
+  Above:
+    - 'Above Threshold (Low)'
+    - 'Above Ratio (Low)'
+    - 'Above Threshold (Mid)'
+    - 'Above Ratio (Mid)'
+    - 'Above Threshold (High)'
+    - 'Above Ratio (High)'
+    - 'Amount'
+    - 'Soft Knee On/Off'
+  Low: ['Band Activator (Low)', 'Input Gain (Low)', 'Below Threshold (Low)', 'Below Ratio (Low)', 'Above Threshold (Low)', 'Above Ratio (Low)', 'Attack Time (Low)', 'Release Time (Low)']
+  Mid: ['Band Activator (Mid)', 'Input Gain (Mid)', 'Below Threshold (Mid)', 'Below Ratio (Mid)', 'Above Threshold (Mid)', 'Above Ratio (Mid)', 'Attack Time (Mid)', 'Release Time (Mid)']
+  High: ['Band Activator (High)', 'Input Gain (High)', 'Below Threshold (High)', 'Below Ratio (High)', 'Above Threshold (High)', 'Above Ratio (High)', 'Attack Time (High)', 'Release Time (High)']
+  Global: ['Low-Mid Crossover', 'Mid-High Crossover', 'Peak/RMS Mode', 'Soft Knee On/Off', 'Time Scaling', 'S/C On', 'S/C Mix', 'S/C Gain']

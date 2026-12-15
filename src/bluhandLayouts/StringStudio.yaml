@@ -1,0 +1,102 @@
+# Tension. Page 1 is the played string: the whole exciter (type, force,
+# friction, velocity, damping and position, with Fixed beside its position)
+# over the string's decay, damping and inharmonicity, the pickup, the body's
+# mix, the filter (Freq + Reso, an XY pad) and the output. Each section of
+# Tension then gets its own bank, with its key and velocity amounts beside it.
+# Push picks a section with a Section button; Bluhand lays them out instead.
+# The exciter's force and friction knobs go by their original names (Exc
+# ForceMassProt, Exc FricStiff), which every Live version has; Live 13 shows
+# them as Exc Protrusion and Exc Stiffness.
+# The filter's modulation amounts list Reso before Freq so that no Freq amount
+# sits left of a Reso amount, which Auto XY would join into a pad.
+banks:
+  Exciter:
+    - 'Exc On/Off'
+    - 'Exciter Type'
+    - 'Exc ForceMassProt'
+    - 'Exc FricStiff'
+    - 'Exc Velocity'
+    - 'Exc Damping'
+    - 'E Pos Abs'
+    - 'E Pos'
+  Tone:
+    - 'String Decay'
+    - 'Str Damping'
+    - 'Str Inharmon'
+    - 'Pickup Pos'
+    - 'Body Mix'
+    - 'Filter Freq'
+    - 'Filter Reso'
+    - 'Volume'
+  # Key and velocity amounts in pairs, in the Exciter bank's order.
+  Exciter Mod:
+    - 'Exc ForceMassProt < Key'
+    - 'Exc ForceMassProt < Vel'
+    - 'Exc FricStiff < Key'
+    - 'Exc FricStiff < Vel'
+    - 'Exc Vel < Key'
+    - 'Exc Vel < Vel'
+    - 'E Pos < Key'
+    - 'E Pos < Vel'
+  # Stretch and Error tune the string's partials and notes.
+  String:
+    - 'String Decay'
+    - 'S Decay < Key'
+    - 'S Decay Ratio'
+    - 'Str Damping'
+    - 'S Damp < Key'
+    - 'Str Inharmon'
+    - 'Stretch'
+    - 'Error'
+  Damper:
+    - 'Damper On'
+    - 'Damper Gated'
+    - 'Damper Mass'
+    - 'D Stiffness'
+    - 'D Velocity'
+    - 'D Damping'
+    - 'D Pos Abs'
+    - 'Damp Pos'
+  Damper Mod: ['D Mass < Key', 'D Stiff < Key', 'D Velo < Key', 'D Pos < Key', 'D Pos < Vel', '-', '-', '-']
+  Termination:
+    - 'Term On/Off'
+    - 'Term Mass'
+    - 'T Mass < Key'
+    - 'T Mass < Vel'
+    - 'Term Fng Stiff'
+    - 'Term Fret Stiff'
+    - 'Pickup On/Off'
+    - 'Pickup Pos'
+  Body: ['Body On/Off', 'Body Type', 'Body Size', 'Body Decay', 'Body Low-Cut', 'Body High-Cut', 'Body Mix', 'Volume']
+  Filter:
+    - 'Filter On/Off'
+    - 'Filter Type'
+    - 'Filter Freq'
+    - 'Filter Reso'
+    - 'Reso < Env'
+    - 'Reso < Key'
+    - 'Freq < Env'
+    - 'Freq < Key'
+  Filter Env: ['FEG On/Off', 'FEG Attack', 'FEG Decay', 'FEG Sustain', 'FEG Release', 'FEG Att < Vel', 'FEG < Vel', '-']
+  # Tension's LFO only moves the filter, so its two amounts end its bank.
+  LFO:
+    - 'LFO On/Off'
+    - 'LFO Shape'
+    - 'LFO Sync On'
+    - 'LFO Speed @ LFO Sync On=Hertz ; LFO SyncRate'
+    - 'LFO Fade In'
+    - 'LFO Delay'
+    - 'Reso < LFO'
+    - 'Freq < LFO'
+  Vibrato: ['Vibrato On/Off', 'Vib Amount', 'Vib Speed', 'Vib Fade-In', 'Vib Delay', 'Vib Error', 'Vib < ModWh', '-']
+  Global: ['Voices', 'Key Priority', 'Octave', 'Semitone', 'Fine Tune', 'PB Range', 'Note PB Range', 'Volume']
+  Unison / Porta:
+    - 'Unison On/Off'
+    - 'Unison Voices'
+    - 'Uni Detune'
+    - 'Uni Delay'
+    - 'Porta On/Off'
+    - 'Porta Time'
+    - 'Porta Prop'
+    - 'Porta Legato'
+  MPE: ['Press Dest A', 'Press Amt A', 'Press Dest B', 'Press Amt B', 'Slide Dest A', 'Slide Amt A', 'Slide Dest B', 'Slide Amt B']

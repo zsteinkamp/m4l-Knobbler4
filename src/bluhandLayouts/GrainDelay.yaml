@@ -1,0 +1,8 @@
+# Grain Delay. Top row is the grains: frequency, pitch and its randomness,
+# spray. Bottom row is the delay: the Sync switch beside the time it switches
+# (ms or beats), swing, feedback, then the mix. Swing sits between
+# time and feedback on purpose, so Auto XY doesn't pair Time Delay with
+# Feedback only while Sync is off.
+banks:
+  Grains: ['Frequency', 'Pitch', 'Random', 'Spray', '-', '-', '-', '-']
+  Delay: ['Delay Mode', 'Time Delay @ Delay Mode=Off ; Beat Delay', 'Beat Swing', 'Feedback', 'DryWet', '-', '-', '-']

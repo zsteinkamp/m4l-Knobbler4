@@ -1,0 +1,21 @@
+# Resonators. Page 1 is the whole sound: the input filter with its switch,
+# Mode, Decay with Const beside it, Color and Width, over each resonator's
+# pitch (I's note, II-V relative to it) with Use Scale beside them, then Output
+# and Dry/Wet. With Use Scale on, pitches show in scale degrees (Push asks
+# whether the clip actually follows a scale, which only Push knows; Use Scale
+# stands in, as for Meld). Page 2 is each resonator's on/off directly above
+# its gain, I to V from the left; page 3 the fine tunes.
+banks:
+  Main: ['Filter On', 'Filter Type', 'Frequency', 'Mode', 'Decay', 'Const', 'Color', 'Width']
+  Pitch:
+    - 'Use Current Scale'
+    - 'I Note Scale Degrees @ Use Current Scale=On ; I Note'
+    - 'II Pitch Scale Degrees @ Use Current Scale=On ; II Pitch'
+    - 'III Pitch Scale Degrees @ Use Current Scale=On ; III Pitch'
+    - 'IV Pitch Scale Degrees @ Use Current Scale=On ; IV Pitch'
+    - 'V Pitch Scale Degrees @ Use Current Scale=On ; V Pitch'
+    - 'Output'
+    - 'Dry/Wet'
+  'On': ['I On', 'II On', 'III On', 'IV On', 'V On', '-', '-', '-']
+  Gain: ['I Gain', 'II Gain', 'III Gain', 'IV Gain', 'V Gain', '-', '-', '-']
+  Tune: ['I Tune', 'II Tune', 'III Tune', 'IV Tune', 'V Tune', '-', '-', '-']

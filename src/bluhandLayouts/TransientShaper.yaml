@@ -1,0 +1,8 @@
+# Transient Shaper. Top row is the shaping: attack, sustain, the soft
+# clipper, then the mix. Bottom row is the sidechain in the order every Bluhand
+# sidechain uses (External, mix, gain), then its emphasis type. Live 13
+# reports two parameters named "S/C Gain": the first follows S/C Emph Type
+# (the emphasis filter's gain), the second, 'S/C Gain#2', follows S/C On.
+banks:
+  Shaper: ['Attack', 'Sustain', 'Soft Clip On', 'Dry/Wet', '-', '-', '-', '-']
+  Sidechain: ['S/C On', 'S/C Mix', 'S/C Gain#2', 'S/C Emph Type', 'S/C Gain', '-', '-', '-']
