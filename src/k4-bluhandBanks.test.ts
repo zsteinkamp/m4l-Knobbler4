@@ -212,7 +212,7 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
           simpler(device)
         )
         const page = banks.find((b) => b.name === 'Volume Env / Pitch Env')
-        out = [1, 2].map((k) => page.paramIdxArr[k])
+        out = [2, 3].map((k) => page.paramIdxArr[k])
       })
       return out
     }

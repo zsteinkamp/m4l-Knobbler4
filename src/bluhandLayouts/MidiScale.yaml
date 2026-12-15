@@ -1,8 +1,7 @@
 # Scale. Page 1 is the key (Use Scale beside the root and scale it replaces,
-# then Transpose) over the range. Page 2 is the twelve-note map as one grid:
-# Map 0-5 over Map 6-11.
+# then Transpose) and the range on one row, over the first eight notes of the
+# twelve-note map; the last four are page 2.
 banks:
-  Key: ['Use Current Scale', 'Base', 'InternalScale', 'Transpose', '-', '-', '-', '-']
-  Range: ['Lowest', 'Range', 'Fold', '-', '-', '-', '-', '-']
-  Map 0-5: ['Map 0', 'Map 1', 'Map 2', 'Map 3', 'Map 4', 'Map 5', '-', '-']
-  Map 6-11: ['Map 6', 'Map 7', 'Map 8', 'Map 9', 'Map 10', 'Map 11', '-', '-']
+  Key & Range: ['Use Current Scale', 'Base', 'InternalScale', 'Transpose', 'Lowest', 'Range', 'Fold', '-']
+  Map 0-7: ['Map 0', 'Map 1', 'Map 2', 'Map 3', 'Map 4', 'Map 5', 'Map 6', 'Map 7']
+  Map 8-11: ['Map 8', 'Map 9', 'Map 10', 'Map 11', '-', '-', '-', '-']

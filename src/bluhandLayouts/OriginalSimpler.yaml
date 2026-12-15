@@ -63,15 +63,15 @@ banks:
     - 'Filter Morph @ Filter Type=Morph ; -'
   Filter Env: ['Fe On', 'Fe Attack', 'Fe Decay', 'Fe Sustain', 'Fe Release', 'Fe < Env', 'Filt < Vel', 'Filt < Key']
   Volume Env:
+    - 'Vol < Vel'
     - 'Trigger Mode @ Mode=One-Shot ; Ve Mode'
     - 'Fade In @ Mode=One-Shot ; Ve Attack'
     - 'Fade Out @ Mode=One-Shot ; Ve Decay'
     - '- @ Mode=One-Shot ; Ve Sustain'
     - '- @ Mode=One-Shot ; Ve Release'
     - '- @ Mode=One-Shot ; Ve Loop @ Ve Mode=Loop ; Ve Retrig @ Ve Mode=Beat || Ve Mode=Sync ; -'
-    - 'Vol < Vel'
     - '-'
-  Pitch Env: ['Pe On', 'Pe Attack', 'Pe Decay', 'Pe Sustain', 'Pe Release', 'Pe < Env', '-', '-']
+  Pitch Env: ['Pe < Env', 'Pe On', 'Pe Attack', 'Pe Decay', 'Pe Sustain', 'Pe Release', '-', '-']
   LFO:
     - 'L On'
     - 'L Wave'

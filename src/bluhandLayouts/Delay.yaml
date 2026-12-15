@@ -25,7 +25,7 @@ banks:
     - 'Freeze'
     - 'Smoothing'
     - 'Dry/Wet'
-    - '-'
+    - 'LFO > Delay'
   LFO:
     - 'LFO Wave'
     - 'LFO Mode'
