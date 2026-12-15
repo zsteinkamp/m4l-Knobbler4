@@ -2,19 +2,20 @@
 # pad (1-8, left to right as on Impulse) and every page reads like a mixer.
 # Page 1 is each pad's volume over its transpose, the two things a drummer
 # rides. Each switch row sits directly above the knobs it switches: envelope
-# type over decay, filter type over cutoff, stretch mode over stretch amount.
-# Velocity and random modulation follow (Vel over Rnd for each target that has
-# both). Banks across the pads can't make a Freq + Res XY pad; cutoff and
-# resonance sit on consecutive pages instead. Global (3 knobs) is last.
+# type over decay, stretch mode over stretch amount. The filters are the
+# exception: four pads to a page, each pad two columns, so its cutoff and
+# resonance make an XY pad, with its filter type and drive beneath (pads 1-4,
+# then 5-8). Velocity and random modulation follow (Vel over Rnd for each
+# target that has both). Global (3 knobs) is last.
 banks:
   Volume: ['1 Volume', '2 Volume', '3 Volume', '4 Volume', '5 Volume', '6 Volume', '7 Volume', '8 Volume']
   Transpose: ['1 Transpose', '2 Transpose', '3 Transpose', '4 Transpose', '5 Transpose', '6 Transpose', '7 Transpose', '8 Transpose']
   Env Type: ['1 Envelope Type', '2 Envelope Type', '3 Envelope Type', '4 Envelope Type', '5 Envelope Type', '6 Envelope Type', '7 Envelope Type', '8 Envelope Type']
   Decay: ['1 Envelope Decay', '2 Envelope Decay', '3 Envelope Decay', '4 Envelope Decay', '5 Envelope Decay', '6 Envelope Decay', '7 Envelope Decay', '8 Envelope Decay']
-  Filter Type: ['1 Filter Type', '2 Filter Type', '3 Filter Type', '4 Filter Type', '5 Filter Type', '6 Filter Type', '7 Filter Type', '8 Filter Type']
-  Filter Freq: ['1 Filter Freq', '2 Filter Freq', '3 Filter Freq', '4 Filter Freq', '5 Filter Freq', '6 Filter Freq', '7 Filter Freq', '8 Filter Freq']
-  Filter Res: ['1 Filter Res', '2 Filter Res', '3 Filter Res', '4 Filter Res', '5 Filter Res', '6 Filter Res', '7 Filter Res', '8 Filter Res']
-  Drive: ['1 Saturator Drive', '2 Saturator Drive', '3 Saturator Drive', '4 Saturator Drive', '5 Saturator Drive', '6 Saturator Drive', '7 Saturator Drive', '8 Saturator Drive']
+  Filter 1-4: ['1 Filter Freq', '1 Filter Res', '2 Filter Freq', '2 Filter Res', '3 Filter Freq', '3 Filter Res', '4 Filter Freq', '4 Filter Res']
+  Type & Drive 1-4: ['1 Filter Type', '1 Saturator Drive', '2 Filter Type', '2 Saturator Drive', '3 Filter Type', '3 Saturator Drive', '4 Filter Type', '4 Saturator Drive']
+  Filter 5-8: ['5 Filter Freq', '5 Filter Res', '6 Filter Freq', '6 Filter Res', '7 Filter Freq', '7 Filter Res', '8 Filter Freq', '8 Filter Res']
+  Type & Drive 5-8: ['5 Filter Type', '5 Saturator Drive', '6 Filter Type', '6 Saturator Drive', '7 Filter Type', '7 Saturator Drive', '8 Filter Type', '8 Saturator Drive']
   Pan: ['1 Pan', '2 Pan', '3 Pan', '4 Pan', '5 Pan', '6 Pan', '7 Pan', '8 Pan']
   Start: ['1 Start', '2 Start', '3 Start', '4 Start', '5 Start', '6 Start', '7 Start', '8 Start']
   Stretch Mode: ['1 Stretch Mode', '2 Stretch Mode', '3 Stretch Mode', '4 Stretch Mode', '5 Stretch Mode', '6 Stretch Mode', '7 Stretch Mode', '8 Stretch Mode']
