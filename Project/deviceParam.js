@@ -179,10 +179,11 @@ function stepToProp(k, count) {
     return count > 1 ? Math.min(1, (k + 0.01) / (count - 1)) : 0;
 }
 exports.stepToProp = stepToProp;
-// /valN for the k-th of `count` choices. Two choices draw as a toggle in the
-// app (SliderButton), which reads any nonzero value as on, so they get exactly
-// 0/1, as a two-value parameter's scaled value does; more get MultiButton's
-// index encoding (stepToProp).
+// /valN for the k-th of `count` choices. Two choices get exactly 0/1, as a
+// two-value parameter's scaled value does: the app draws an off/on pair as a
+// toggle (SliderButton reads any nonzero value as on) and any other pair as a
+// two-button MultiButton (floor(v), so 0/1 select the two). More get
+// MultiButton's index encoding (stepToProp).
 function choiceProp(k, count) {
     return count === 2 ? (k > 0 ? 1 : 0) : stepToProp(k, count);
 }

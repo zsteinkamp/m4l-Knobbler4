@@ -19,15 +19,6 @@ describe('bankPairs', () => {
     expect(bankPairs(bank({ 1: 'Xfade', 2: 'Y' }))).toEqual([])
   })
 
-  it('pairs a frequency with Filter Width, as a phrase', () => {
-    expect(bankPairs(bank({ 5: 'Filter Freq', 6: 'Filter Width' }))).toEqual([
-      5,
-    ])
-    // only the whole phrase: a bare "Width" is not a filter's
-    expect(bankPairs(bank({ 1: 'Frequency', 2: 'Stereo Width' }))).toEqual([])
-    expect(bankPairs(bank({ 1: 'Frequency', 2: 'Width Filter' }))).toEqual([])
-  })
-
   it('is ordered: left side must be on the left', () => {
     expect(bankPairs(bank({ 1: 'Resonance', 2: 'Frequency' }))).toEqual([])
     expect(bankPairs(bank({ 1: 'Y', 2: 'X' }))).toEqual([])
@@ -54,11 +45,7 @@ describe('bankPairs', () => {
 describe('allPairs', () => {
   it('numbers pairs in app space, 16 slots per bank', () => {
     expect(
-      allPairs([
-        bank({ 1: 'X', 2: 'Y' }),
-        bank({}),
-        bank({ 5: 'Pan', 6: 'Tilt' }),
-      ])
+      allPairs([bank({ 1: 'X', 2: 'Y' }), bank({}), bank({ 5: 'Pan', 6: 'Tilt' })])
     ).toEqual([1, 37])
   })
 })

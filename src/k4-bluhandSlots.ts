@@ -166,7 +166,16 @@ function emitSlotAuto(idx: number) {
   osc('/bparam' + idx + 'auto', st + (isEnabled ? 0 : 4))
 }
 
+// /bkindN: what kind of slot this is, for what the app may do with it. ''
+// is a parameter or a mappable control; 'sel' is a selector (Push-only: it
+// steers Bluhand's layout, so mapping it to Knobbler would do nothing); 'ro'
+// is a read-only control. The app doesn't offer either as a map source.
+function emitKind(idx: number, kind: string) {
+  osc('/bkind' + idx, kind)
+}
+
 function emitEmptySlot(idx: number) {
+  emitKind(idx, '')
   osc('/bparam' + idx, '')
   osc('/bparam' + idx + 'auto', 0)
   osc('/bval' + idx, 0)
@@ -324,6 +333,10 @@ export function setControl(idx: number, name: string) {
   osc('/bval' + idx + 'color', slotColor)
   osc('/bparam' + idx, name)
   osc('/bparam' + idx + 'auto', 0)
+  emitKind(
+    idx,
+    c.kind === 'selector' ? 'sel' : (c as PropControl).readOnly ? 'ro' : ''
+  )
   slot.binding = false
   emitControlValue(idx)
 }
@@ -445,6 +458,7 @@ export function setParamIdx(idx: number, paramIdx: number) {
   if (slot.steps) emitSteps(idx, slot.steps)
   else emitQuant(idx, meta.quantCount, meta.quantItems)
   osc('/bval' + idx + 'color', slotColor)
+  emitKind(idx, '')
 
   slot.binding = false
   emitSlotName(idx)

@@ -7,9 +7,7 @@
 // a device release, and the whole feature can be turned off (setting autoXY).
 //
 // Matching is case-insensitive on whole WORDS of the parameter name, so "Freq"
-// matches "Filter Freq" and "1 Freq A" but not "Frequency" (list both). An
-// entry of several words matches them consecutively: "filter width" matches
-// Delay's "Filter Width" but not "Stereo Width".
+// matches "Filter Freq" and "1 Freq A" but not "Frequency" (list both).
 
 export const SLOTS_PER_BANK = 16
 const SLOTS_PER_ROW = 8
@@ -19,7 +17,7 @@ const SLOTS_PER_ROW = 8
 export const XY_PAIRINGS: [string[], string[]][] = [
   [
     ['freq', 'frequency', 'cutoff'],
-    ['res', 'reso', 'resonance', 'q', 'filter width'],
+    ['res', 'reso', 'resonance', 'q'],
   ],
   [['x'], ['y']],
   [['pan'], ['tilt']],
@@ -33,12 +31,7 @@ function words(name: string): string[] {
 function hasWord(name: string, wanted: string[]): boolean {
   const w = words(name)
   for (let i = 0; i < wanted.length; i++) {
-    const phrase = wanted[i].split(' ')
-    for (let j = 0; j + phrase.length <= w.length; j++) {
-      let k = 0
-      while (k < phrase.length && w[j + k] === phrase[k]) k++
-      if (k === phrase.length) return true
-    }
+    if (w.indexOf(wanted[i]) !== -1) return true
   }
   return false
 }
