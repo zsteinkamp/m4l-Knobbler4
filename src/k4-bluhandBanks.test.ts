@@ -119,7 +119,47 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
     ({ id: 1, get: (p: string) => props[p] }) as unknown as LiveAPI
   const idx = (n: string) => names.indexOf(n) + 1
 
-  it('follows Mode and Multi Sample in Main', () => {
+  it('puts the playing controls on page 1, following Multi Sample', () => {
+    const device = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 2] }
+    const withSample = objects(device, 1)
+    withSample[2] = { start_marker: 0, end_marker: 1000, length: 1000 }
+    withLive(withSample, () => {
+      const banks = getBankParamArr(
+        paramIds,
+        'OriginalSimpler',
+        simpler(device)
+      )
+      expect(banks[0].name).toBe('Main / Envelope')
+      // Pitch, then the sample's Start and End markers (k4-controls).
+      expect(banks[0].paramIdxArr.slice(0, 4)).toEqual([
+        idx('Transpose'),
+        idx('Detune'),
+        'Start',
+        'End',
+      ])
+      // The volume envelope under it.
+      expect(banks[0].paramIdxArr.slice(8, 12)).toEqual([
+        idx('Ve Attack'),
+        idx('Ve Decay'),
+        idx('Ve Sustain'),
+        idx('Ve Release'),
+      ])
+    })
+    // With no sample loaded there are no markers: pan instead.
+    const empty = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 0] }
+    withLive(objects(empty, 1), () => {
+      const banks = getBankParamArr(paramIds, 'OriginalSimpler', simpler(empty))
+      expect(banks[0].paramIdxArr[2]).toBe(idx('Pan'))
+    })
+    // A multisample has no Start/End: its pan instead.
+    const multi = { playback_mode: 0, multi_sample_mode: 1, sample: ['id', 0] }
+    withLive(objects(multi, 1), () => {
+      const banks = getBankParamArr(paramIds, 'OriginalSimpler', simpler(multi))
+      expect(banks[0].paramIdxArr[2]).toBe(idx('Pan'))
+    })
+  })
+
+  it('starts page 2 with Mode', () => {
     const device = { playback_mode: 0, multi_sample_mode: 0, sample: ['id', 0] }
     withLive(objects(device, 1), () => {
       const banks = getBankParamArr(
@@ -127,28 +167,13 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
         'OriginalSimpler',
         simpler(device)
       )
-      expect(banks[0].name).toBe('Main / Global')
-
-      // Classic (bluhandLayouts/OriginalSimpler.yaml): Mode first; Start and
-      // End are the sample's markers (k4-controls); then the region and loop.
-      expect(banks[0].paramIdxArr.slice(0, 7)).toEqual([
+      expect(banks[1].name).toBe('Playback / Voice')
+      // No sample in this test, so Start and End are empty.
+      expect(banks[1].paramIdxArr.slice(0, 4)).toEqual([
         'Mode',
-        'Start',
-        'End',
-        idx('S Start'),
-        idx('S Length'),
+        -1,
+        -1,
         idx('S Loop On'),
-        idx('S Loop Length'),
-      ])
-    })
-    const multi = { playback_mode: 0, multi_sample_mode: 1, sample: ['id', 0] }
-    withLive(objects(multi, 1), () => {
-      const banks = getBankParamArr(paramIds, 'OriginalSimpler', simpler(multi))
-      expect(banks[0].paramIdxArr.slice(0, 4)).toEqual([
-        idx('Ve Attack'),
-        idx('Ve Decay'),
-        idx('Ve Sustain'),
-        idx('Ve Release'),
       ])
     })
   })
@@ -204,11 +229,12 @@ describe('getBankParamArr for conditional slots (Simpler, Wavetable)', () => {
         simpler(device)
       )
       expect(banks.map((b) => b.name)).toEqual([
-        'Main / Global',
+        'Main / Envelope',
+        'Playback / Voice',
         'Filter / Filter Env',
         'Volume Env / Pitch Env',
         'LFO / Mod',
-        'Sample / Pan & PB',
+        'Sample',
       ])
     })
   })
