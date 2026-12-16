@@ -19,6 +19,12 @@ var valScratchApi = null; // separate scratchpad for onValueChange
 var pause = { paused: false, task: null };
 var currentParamId = 0;
 var locked = false;
+// Crossfader mode (/currentParam/crossfader): the slider holds the master
+// track's crossfader and ignores the selection. heldId is what was shown
+// before, restored on leaving the mode while locked.
+var crossfader = false;
+var heldId = 0;
+var CROSSFADER_PATH = 'live_set master_track mixer_device crossfader';
 function ensureApis() {
     if (!scratchApi)
         scratchApi = new LiveAPI(consts_1.noFn, 'live_set');
@@ -48,6 +54,55 @@ function show() {
     // Setting paramSelObj.property re-arms it AND fires onParamSelected immediately,
     // which re-points paramValObj/trackColorObj at the current selection.
     paramSelObj.property = 'id';
+    if (crossfader)
+        showCrossfader();
+}
+function showCrossfader() {
+    ensureApis();
+    scratchApi.path = CROSSFADER_PATH;
+    var id = (0, liveApi_1.apiId)(scratchApi);
+    if (!id)
+        return;
+    currentParamId = id;
+    if (active)
+        sendAllParamInfo(id);
+}
+function clearDisplay() {
+    if (paramValObj)
+        paramValObj.property = '';
+    if (trackColorObj)
+        trackColorObj.property = '';
+    (0, utils_1.osc)('/currentParam/name', '');
+    (0, utils_1.osc)('/currentParam/deviceName', '');
+    (0, utils_1.osc)('/currentParam/trackName', '');
+    (0, utils_1.osc)('/currentParam/minStr', '');
+    (0, utils_1.osc)('/currentParam/maxStr', '');
+    (0, utils_1.osc)('/currentParam/valStr', '');
+    (0, utils_1.osc)('/currentParam/val', 0);
+}
+function setCrossfader(val) {
+    var next = !!+val;
+    if (next !== crossfader) {
+        crossfader = next;
+        if (crossfader) {
+            heldId = currentParamId;
+            showCrossfader();
+        }
+        else {
+            // Back to what the slider showed before (locked) or the selection. With
+            // neither, clear the panel: leaving "Crossfade" up while the slider
+            // controls nothing read as a dead slider.
+            var id = locked ? heldId : paramSelObj ? (0, liveApi_1.apiId)(paramSelObj) : 0;
+            currentParamId = id;
+            if (active) {
+                if (id)
+                    sendAllParamInfo(id);
+                else
+                    clearDisplay();
+            }
+        }
+    }
+    (0, utils_1.osc)('/currentParam/crossfader', crossfader ? 1 : 0);
 }
 function hide() {
     if (!active)
@@ -65,7 +120,7 @@ function hide() {
 }
 function lock(val) {
     locked = !!val;
-    if (!locked && active && paramSelObj) {
+    if (!locked && !crossfader && active && paramSelObj) {
         onParamSelected();
     }
 }
@@ -73,7 +128,7 @@ function lock(val) {
 // previous peer.
 var paramSelectDebounce = null;
 function onParamSelected() {
-    if (!active || locked || !paramSelObj)
+    if (!active || locked || crossfader || !paramSelObj)
         return;
     var paramId = (0, liveApi_1.apiId)(paramSelObj);
     if (paramId === 0) {
@@ -211,6 +266,7 @@ function currentParamDefault() {
 }
 function doRefresh(c) {
     (0, utils_1.setOscSink)(c.osc);
+    (0, utils_1.osc)('/currentParam/crossfader', crossfader ? 1 : 0);
     if (!active || !currentParamId)
         return;
     sendAllParamInfo(currentParamId);
@@ -226,6 +282,7 @@ var routes = [
     },
     { prefix: '/currentParam/default', parse: 'bare', fn: currentParamDefault },
     { prefix: '/currentParam/lock', parse: 'val', fn: lock },
+    { prefix: '/currentParam/crossfader', parse: 'val', fn: setCrossfader },
     { prefix: '/currentParam/show', parse: 'bare', fn: show },
     { prefix: '/currentParam/hide', parse: 'bare', fn: hide },
 ];

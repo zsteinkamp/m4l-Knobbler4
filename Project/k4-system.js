@@ -44,10 +44,14 @@ var log = (0, utils_1.logFactory)(k4_config_1.default);
 // the /mapN {path} OSC route (knobblerCore mapPath).
 // 'aXY' = Auto XY on bluhand: /bxyPairs pads from matching parameter names
 // (k4-bluhandXY), toggled by the /autoXY <0|1> setting.
+// 'aEnv' = Auto envelopes on bluhand: /bEnvs from ADSR parameter names
+// (k4-bluhandXY), toggled by the /autoEnv <0|1> setting.
+// 'cpXf' = /currentParam/crossfader <0|1> locks the Current Param slider to
+// the master track's crossfader (k4-currentParam).
 // 'bPin' = /bPin <0|1> holds bluhand on the device it shows while Knobbler's
 // focus moves on (k4-bluhand setPin).
 // 'cAct' = /clipActive activates or deactivates a clip (k4-clipView).
-var REPLY_CAPS = ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY bPin cAct rChn mChn rMap';
+var REPLY_CAPS = ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY aEnv cpXf bPin cAct rChn mChn rMap';
 var deviceVersion = '';
 var synRefreshTask = null;
 var ctx = null;
@@ -147,6 +151,10 @@ function connect(val) {
 }
 function btnRefresh() {
     outlet(consts_1.OUTLET_REFRESH, 'refresh');
+    // Ask the app for its own state too (page, Current Param panel shown and
+    // locked), as /syn does: a device that reloaded its code mid-session (dev
+    // watcher) otherwise thinks the Current Param panel is hidden and ignores it.
+    (0, utils_1.osc)('/sendState', 1);
 }
 function initMenu() {
     outlet(consts_1.OUTLET_REFRESH, 'initMenuOnly');

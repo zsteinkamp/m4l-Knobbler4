@@ -60,6 +60,7 @@ var state = {
     autoXY: true,
     xyPairs: [],
     // Envelope controls (ADSR quartets), first slot of each, app numbering.
+    autoEnv: true,
     envs: [],
     // Pin (/bPin): the device id bluhand is held on, or 0 to follow Knobbler's
     // focus. Not persisted: a device id doesn't survive reloading the set.
@@ -69,8 +70,8 @@ var state = {
 function sendBankNames() {
     // Ahead of /bBanks, so a bank page has its pads by the time the app moves to
     // it. Not slot-addressed, so it needs none of the bank translation /bvalN does.
-    (0, utils_1.osc)('/bEnvs', state.autoXY ? state.envs : []);
-    (0, utils_1.osc)('/bxyPairs', state.autoXY ? state.xyPairs : []);
+    (0, utils_1.osc)('/bEnvs', state.envs);
+    (0, utils_1.osc)('/bxyPairs', state.xyPairs);
     var currBankIdx = state.currBank - 1;
     var banks = state.bankParamArr.map(function (bank, idx) {
         return { name: bank.name, sel: idx === currBankIdx };
@@ -405,6 +406,7 @@ function bindCondWatchers() {
 }
 // --- Auto XY ---------------------------------------------------------------
 var AUTO_XY_KEY = 'autoXY';
+var AUTO_ENV_KEY = 'autoEnv';
 var nameApi = null;
 function paramName(paramIdx) {
     if (typeof paramIdx === 'string')
@@ -423,7 +425,7 @@ function paramName(paramIdx) {
 // the pads are known for all bank pages, not only the one on screen. Skipped
 // while the feature is off.
 function computeXYPairs() {
-    if (!state.autoXY) {
+    if (!state.autoXY && !state.autoEnv) {
         state.xyPairs = [];
         state.envs = [];
         return;
@@ -435,7 +437,7 @@ function computeXYPairs() {
             names.push(idx === undefined ? '' : paramName(idx));
         }
         return names;
-    }));
+    }), { pairs: state.autoXY, envs: state.autoEnv });
     state.xyPairs = controls.pairs;
     state.envs = controls.envs;
 }
@@ -445,7 +447,7 @@ function computeXYPairs() {
 // Only the bank on screen is observed, which covers renaming rack macros;
 // other banks catch up on the next device/parameter change.
 var renameTask = new Task(function () {
-    if (!state.autoXY)
+    if (!state.autoXY && !state.autoEnv)
         return;
     var before = state.xyPairs.join(',') + '|' + state.envs.join(',');
     computeXYPairs();
@@ -468,6 +470,18 @@ function setAutoXY(val) {
         computeXYPairs();
     }
     (0, utils_1.osc)('/autoXY', state.autoXY ? 1 : 0);
+    sendBankNames();
+}
+// /autoEnv <0|1> from the app: envelope controls, the same way as Auto XY.
+function setAutoEnv(val) {
+    var next = !!+val;
+    if (next !== state.autoEnv) {
+        state.autoEnv = next;
+        if (ctx)
+            ctx.settings.set(AUTO_ENV_KEY, next ? 1 : 0);
+        computeXYPairs();
+    }
+    (0, utils_1.osc)('/autoEnv', state.autoEnv ? 1 : 0);
     sendBankNames();
 }
 function toggleOnOff() {
@@ -960,6 +974,7 @@ function pushState() {
     emitCurrDeviceName();
     onVariationChange();
     (0, utils_1.osc)('/autoXY', state.autoXY ? 1 : 0);
+    (0, utils_1.osc)('/autoEnv', state.autoEnv ? 1 : 0);
     (0, utils_1.osc)('/bPin', state.pinnedId ? 1 : 0);
     // A refreshing client cleared its cache: prefetch its idle pages again.
     prefetchKey = '';
@@ -1189,6 +1204,11 @@ function init(c) {
     var storedAutoXY = c.settings.get(AUTO_XY_KEY);
     state.autoXY =
         storedAutoXY === null || storedAutoXY === undefined ? true : !!+storedAutoXY;
+    var storedAutoEnv = c.settings.get(AUTO_ENV_KEY);
+    state.autoEnv =
+        storedAutoEnv === null || storedAutoEnv === undefined
+            ? true
+            : !!+storedAutoEnv;
     Slots.initSlots();
     Slots.setRenameHandler(onParamRename);
     Slots.setSelectorHandlers(selectorIndex, writeSelector);
@@ -1221,6 +1241,7 @@ var routes = [
     { prefix: '/bkMap', parse: 'slotVal', fn: bkMap },
     { prefix: '/bBank', parse: 'slot', fn: gotoBank },
     { prefix: '/autoXY', parse: 'val', fn: setAutoXY },
+    { prefix: '/autoEnv', parse: 'val', fn: setAutoEnv },
     { prefix: '/bPin', parse: 'val', fn: setPin },
     { prefix: '/bbankPrev', parse: 'bare', fn: bankPrev },
     { prefix: '/bbankNext', parse: 'bare', fn: bankNext },

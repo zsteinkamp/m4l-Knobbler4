@@ -125,17 +125,20 @@ exports.bankEnvelopes = bankEnvelopes;
 // slots: bank k (0-based) owns 16k+1..16k+16. So the app needs no bank
 // translation for these messages, and every bank page has its controls before
 // it is first shown. An envelope's slots never also form a pad.
-function allControls(bankNames) {
+// Either kind can be switched off (the autoXY and autoEnv settings); with
+// envelopes off their slots are free to form pads.
+function allControls(bankNames, want) {
+    if (want === void 0) { want = { pairs: true, envs: true }; }
     var pairs = [];
     var envs = [];
     bankNames.forEach(function (names, k) {
         var free = names.slice();
-        bankEnvelopes(names).forEach(function (s) {
+        (want.envs ? bankEnvelopes(names) : []).forEach(function (s) {
             envs.push(k * exports.SLOTS_PER_BANK + s);
             for (var i = 0; i < 4; i++)
                 free[s - 1 + i] = '';
         });
-        bankPairs(free).forEach(function (s) {
+        (want.pairs ? bankPairs(free) : []).forEach(function (s) {
             pairs.push(k * exports.SLOTS_PER_BANK + s);
         });
     });

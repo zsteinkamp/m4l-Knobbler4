@@ -76,6 +76,7 @@ const state = {
   autoXY: true,
   xyPairs: [] as number[],
   // Envelope controls (ADSR quartets), first slot of each, app numbering.
+  autoEnv: true,
   envs: [] as number[],
   // Pin (/bPin): the device id bluhand is held on, or 0 to follow Knobbler's
   // focus. Not persisted: a device id doesn't survive reloading the set.
@@ -87,8 +88,8 @@ const state = {
 function sendBankNames() {
   // Ahead of /bBanks, so a bank page has its pads by the time the app moves to
   // it. Not slot-addressed, so it needs none of the bank translation /bvalN does.
-  osc('/bEnvs', state.autoXY ? state.envs : [])
-  osc('/bxyPairs', state.autoXY ? state.xyPairs : [])
+  osc('/bEnvs', state.envs)
+  osc('/bxyPairs', state.xyPairs)
   const currBankIdx = state.currBank - 1
   const banks = state.bankParamArr.map((bank, idx) => {
     return { name: bank.name, sel: idx === currBankIdx }
@@ -453,6 +454,7 @@ function bindCondWatchers() {
 // --- Auto XY ---------------------------------------------------------------
 
 const AUTO_XY_KEY = 'autoXY'
+const AUTO_ENV_KEY = 'autoEnv'
 
 let nameApi: LiveAPI = null
 function paramName(paramIdx: number | string): string {
@@ -469,7 +471,7 @@ function paramName(paramIdx: number | string): string {
 // the pads are known for all bank pages, not only the one on screen. Skipped
 // while the feature is off.
 function computeXYPairs() {
-  if (!state.autoXY) {
+  if (!state.autoXY && !state.autoEnv) {
     state.xyPairs = []
     state.envs = []
     return
@@ -482,7 +484,8 @@ function computeXYPairs() {
         names.push(idx === undefined ? '' : paramName(idx))
       }
       return names
-    })
+    }),
+    { pairs: state.autoXY, envs: state.autoEnv }
   )
   state.xyPairs = controls.pairs
   state.envs = controls.envs
@@ -494,7 +497,7 @@ function computeXYPairs() {
 // Only the bank on screen is observed, which covers renaming rack macros;
 // other banks catch up on the next device/parameter change.
 const renameTask = new Task(function () {
-  if (!state.autoXY) return
+  if (!state.autoXY && !state.autoEnv) return
   const before = state.xyPairs.join(',') + '|' + state.envs.join(',')
   computeXYPairs()
   if (state.xyPairs.join(',') + '|' + state.envs.join(',') !== before) {
@@ -516,6 +519,18 @@ function setAutoXY(val: number) {
     computeXYPairs()
   }
   osc('/autoXY', state.autoXY ? 1 : 0)
+  sendBankNames()
+}
+
+// /autoEnv <0|1> from the app: envelope controls, the same way as Auto XY.
+function setAutoEnv(val: number) {
+  const next = !!+val
+  if (next !== state.autoEnv) {
+    state.autoEnv = next
+    if (ctx) ctx.settings.set(AUTO_ENV_KEY, next ? 1 : 0)
+    computeXYPairs()
+  }
+  osc('/autoEnv', state.autoEnv ? 1 : 0)
   sendBankNames()
 }
 
@@ -1039,6 +1054,7 @@ function pushState() {
   emitCurrDeviceName()
   onVariationChange()
   osc('/autoXY', state.autoXY ? 1 : 0)
+  osc('/autoEnv', state.autoEnv ? 1 : 0)
   osc('/bPin', state.pinnedId ? 1 : 0)
   // A refreshing client cleared its cache: prefetch its idle pages again.
   prefetchKey = ''
@@ -1279,6 +1295,11 @@ function init(c: AppContext) {
   const storedAutoXY = c.settings.get(AUTO_XY_KEY)
   state.autoXY =
     storedAutoXY === null || storedAutoXY === undefined ? true : !!+storedAutoXY
+  const storedAutoEnv = c.settings.get(AUTO_ENV_KEY)
+  state.autoEnv =
+    storedAutoEnv === null || storedAutoEnv === undefined
+      ? true
+      : !!+storedAutoEnv
   Slots.initSlots()
   Slots.setRenameHandler(onParamRename)
   Slots.setSelectorHandlers(selectorIndex, writeSelector)
@@ -1321,6 +1342,7 @@ const routes: Route[] = [
   { prefix: '/bkMap', parse: 'slotVal', fn: bkMap },
   { prefix: '/bBank', parse: 'slot', fn: gotoBank },
   { prefix: '/autoXY', parse: 'val', fn: setAutoXY },
+  { prefix: '/autoEnv', parse: 'val', fn: setAutoEnv },
   { prefix: '/bPin', parse: 'val', fn: setPin },
   { prefix: '/bbankPrev', parse: 'bare', fn: bankPrev },
   { prefix: '/bbankNext', parse: 'bare', fn: bankNext },

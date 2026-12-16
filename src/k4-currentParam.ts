@@ -29,6 +29,12 @@ const pause: PauseState = { paused: false, task: null }
 
 let currentParamId = 0
 let locked = false
+// Crossfader mode (/currentParam/crossfader): the slider holds the master
+// track's crossfader and ignores the selection. heldId is what was shown
+// before, restored on leaving the mode while locked.
+let crossfader = false
+let heldId = 0
+const CROSSFADER_PATH = 'live_set master_track mixer_device crossfader'
 
 function ensureApis() {
   if (!scratchApi) scratchApi = new LiveAPI(noFn, 'live_set')
@@ -58,6 +64,50 @@ function show() {
   // Setting paramSelObj.property re-arms it AND fires onParamSelected immediately,
   // which re-points paramValObj/trackColorObj at the current selection.
   paramSelObj.property = 'id'
+  if (crossfader) showCrossfader()
+}
+
+function showCrossfader() {
+  ensureApis()
+  scratchApi.path = CROSSFADER_PATH
+  const id = apiId(scratchApi)
+  if (!id) return
+  currentParamId = id
+  if (active) sendAllParamInfo(id)
+}
+
+function clearDisplay() {
+  if (paramValObj) paramValObj.property = ''
+  if (trackColorObj) trackColorObj.property = ''
+  osc('/currentParam/name', '')
+  osc('/currentParam/deviceName', '')
+  osc('/currentParam/trackName', '')
+  osc('/currentParam/minStr', '')
+  osc('/currentParam/maxStr', '')
+  osc('/currentParam/valStr', '')
+  osc('/currentParam/val', 0)
+}
+
+function setCrossfader(val: number) {
+  const next = !!+val
+  if (next !== crossfader) {
+    crossfader = next
+    if (crossfader) {
+      heldId = currentParamId
+      showCrossfader()
+    } else {
+      // Back to what the slider showed before (locked) or the selection. With
+      // neither, clear the panel: leaving "Crossfade" up while the slider
+      // controls nothing read as a dead slider.
+      const id = locked ? heldId : paramSelObj ? apiId(paramSelObj) : 0
+      currentParamId = id
+      if (active) {
+        if (id) sendAllParamInfo(id)
+        else clearDisplay()
+      }
+    }
+  }
+  osc('/currentParam/crossfader', crossfader ? 1 : 0)
 }
 
 function hide() {
@@ -73,7 +123,7 @@ function hide() {
 
 function lock(val: number) {
   locked = !!val
-  if (!locked && active && paramSelObj) {
+  if (!locked && !crossfader && active && paramSelObj) {
     onParamSelected()
   }
 }
@@ -83,7 +133,7 @@ function lock(val: number) {
 let paramSelectDebounce: MaxTask = null
 
 function onParamSelected() {
-  if (!active || locked || !paramSelObj) return
+  if (!active || locked || crossfader || !paramSelObj) return
   const paramId = apiId(paramSelObj)
   if (paramId === 0) {
     currentParamId = 0
@@ -242,6 +292,7 @@ function currentParamDefault() {
 
 function doRefresh(c: AppContext) {
   setOscSink(c.osc)
+  osc('/currentParam/crossfader', crossfader ? 1 : 0)
   if (!active || !currentParamId) return
   sendAllParamInfo(currentParamId)
 }
@@ -256,6 +307,7 @@ const routes: Route[] = [
   },
   { prefix: '/currentParam/default', parse: 'bare', fn: currentParamDefault },
   { prefix: '/currentParam/lock', parse: 'val', fn: lock },
+  { prefix: '/currentParam/crossfader', parse: 'val', fn: setCrossfader },
   { prefix: '/currentParam/show', parse: 'bare', fn: show },
   { prefix: '/currentParam/hide', parse: 'bare', fn: hide },
 ]

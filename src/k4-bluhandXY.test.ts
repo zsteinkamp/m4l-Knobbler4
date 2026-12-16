@@ -103,3 +103,21 @@ describe('envelopes', () => {
     expect(allControls([b0, b1])).toEqual({ pairs: [1, 21], envs: [17] })
   })
 })
+
+describe('allControls switches', () => {
+  const b = ['Attack', 'Decay', 'Sustain', 'Release', 'Freq', 'Res'].concat(
+    Array(10).fill('')
+  )
+  it('envelopes off frees their slots and keeps pads', () => {
+    expect(allControls([b], { pairs: true, envs: false })).toEqual({
+      pairs: [5],
+      envs: [],
+    })
+  })
+  it('pads off keeps envelopes', () => {
+    expect(allControls([b], { pairs: false, envs: true })).toEqual({
+      pairs: [],
+      envs: [1],
+    })
+  })
+})
