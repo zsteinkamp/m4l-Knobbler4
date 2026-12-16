@@ -59,6 +59,8 @@ var state = {
     // Auto XY (k4-bluhandXY): pads for every bank, in app slot numbering.
     autoXY: true,
     xyPairs: [],
+    // Envelope controls (ADSR quartets), first slot of each, app numbering.
+    envs: [],
     // Pin (/bPin): the device id bluhand is held on, or 0 to follow Knobbler's
     // focus. Not persisted: a device id doesn't survive reloading the set.
     pinnedId: 0,
@@ -67,6 +69,7 @@ var state = {
 function sendBankNames() {
     // Ahead of /bBanks, so a bank page has its pads by the time the app moves to
     // it. Not slot-addressed, so it needs none of the bank translation /bvalN does.
+    (0, utils_1.osc)('/bEnvs', state.autoXY ? state.envs : []);
     (0, utils_1.osc)('/bxyPairs', state.autoXY ? state.xyPairs : []);
     var currBankIdx = state.currBank - 1;
     var banks = state.bankParamArr.map(function (bank, idx) {
@@ -422,9 +425,10 @@ function paramName(paramIdx) {
 function computeXYPairs() {
     if (!state.autoXY) {
         state.xyPairs = [];
+        state.envs = [];
         return;
     }
-    state.xyPairs = (0, k4_bluhandXY_1.allPairs)(state.bankParamArr.map(function (bank) {
+    var controls = (0, k4_bluhandXY_1.allControls)(state.bankParamArr.map(function (bank) {
         var names = [];
         for (var i = 0; i < k4_bluhandXY_1.SLOTS_PER_BANK; i++) {
             var idx = bank.paramIdxArr[i];
@@ -432,6 +436,8 @@ function computeXYPairs() {
         }
         return names;
     }));
+    state.xyPairs = controls.pairs;
+    state.envs = controls.envs;
 }
 // A parameter on the current bank was renamed. Re-pair after the burst
 // settles (a rename can fire per keystroke-commit, and one rename may touch
@@ -441,9 +447,10 @@ function computeXYPairs() {
 var renameTask = new Task(function () {
     if (!state.autoXY)
         return;
-    var before = state.xyPairs.join(',');
+    var before = state.xyPairs.join(',') + '|' + state.envs.join(',');
     computeXYPairs();
-    if (state.xyPairs.join(',') !== before) {
+    if (state.xyPairs.join(',') + '|' + state.envs.join(',') !== before) {
+        (0, utils_1.osc)('/bEnvs', state.envs);
         (0, utils_1.osc)('/bxyPairs', state.xyPairs);
     }
 });

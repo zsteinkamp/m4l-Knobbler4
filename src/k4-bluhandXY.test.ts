@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { allPairs, bankPairs } from './k4-bluhandXY'
+import { allControls, allPairs, bankEnvelopes, bankPairs } from './k4-bluhandXY'
 
 function bank(names: Record<number, string>): string[] {
   const arr: string[] = []
@@ -64,5 +64,42 @@ describe('EQ Eight band pads', () => {
     expect(row(['1 Frequency A', '2 Gain A'])).toEqual([])
     expect(row(['1 Frequency A', '1 Gain B'])).toEqual([])
     expect(row(['Filter Freq', 'Gain'])).toEqual([])
+  })
+})
+
+describe('envelopes', () => {
+  const row = (a: string[]) => a.concat(Array(16 - a.length).fill(''))
+  it('finds an ADSR quartet with a shared prefix', () => {
+    expect(
+      bankEnvelopes(row(['Ve Attack', 'Ve Decay', 'Ve Sustain', 'Ve Release']))
+    ).toEqual([1])
+  })
+  it('ignores Time and Level', () => {
+    expect(
+      bankEnvelopes(
+        row(['x', 'Attack Time', 'Decay Time', 'Sustain Level', 'Release Time'])
+      )
+    ).toEqual([2])
+  })
+  it('needs the same prefix and the right order', () => {
+    expect(
+      bankEnvelopes(row(['Ve Attack', 'Fe Decay', 'Ve Sustain', 'Ve Release']))
+    ).toEqual([])
+    expect(
+      bankEnvelopes(row(['Decay', 'Attack', 'Sustain', 'Release']))
+    ).toEqual([])
+  })
+  it('never spans the two rows', () => {
+    const n = Array(16).fill('')
+    n.splice(5, 4, 'Attack', 'Decay', 'Sustain', 'Release')
+    expect(bankEnvelopes(n)).toEqual([])
+    n.fill('')
+    n.splice(12, 4, 'Attack', 'Decay', 'Sustain', 'Release')
+    expect(bankEnvelopes(n)).toEqual([13])
+  })
+  it("keeps an envelope's slots out of XY pads, in app numbering", () => {
+    const b0 = row(['Freq', 'Res'])
+    const b1 = row(['Attack', 'Decay', 'Sustain', 'Release', 'Freq', 'Res'])
+    expect(allControls([b0, b1])).toEqual({ pairs: [1, 21], envs: [17] })
   })
 })

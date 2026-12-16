@@ -34,7 +34,7 @@ import {
   sampleIdOf,
 } from './k4-bluhandBanks'
 import { usesSample } from './k4-controls'
-import { allPairs, SLOTS_PER_BANK } from './k4-bluhandXY'
+import { allControls, SLOTS_PER_BANK } from './k4-bluhandXY'
 import * as Slots from './k4-bluhandSlots'
 
 const log = logFactory(config)
@@ -75,6 +75,8 @@ const state = {
   // Auto XY (k4-bluhandXY): pads for every bank, in app slot numbering.
   autoXY: true,
   xyPairs: [] as number[],
+  // Envelope controls (ADSR quartets), first slot of each, app numbering.
+  envs: [] as number[],
   // Pin (/bPin): the device id bluhand is held on, or 0 to follow Knobbler's
   // focus. Not persisted: a device id doesn't survive reloading the set.
   pinnedId: 0,
@@ -85,6 +87,7 @@ const state = {
 function sendBankNames() {
   // Ahead of /bBanks, so a bank page has its pads by the time the app moves to
   // it. Not slot-addressed, so it needs none of the bank translation /bvalN does.
+  osc('/bEnvs', state.autoXY ? state.envs : [])
   osc('/bxyPairs', state.autoXY ? state.xyPairs : [])
   const currBankIdx = state.currBank - 1
   const banks = state.bankParamArr.map((bank, idx) => {
@@ -468,9 +471,10 @@ function paramName(paramIdx: number | string): string {
 function computeXYPairs() {
   if (!state.autoXY) {
     state.xyPairs = []
+    state.envs = []
     return
   }
-  state.xyPairs = allPairs(
+  const controls = allControls(
     state.bankParamArr.map(function (bank) {
       const names: string[] = []
       for (let i = 0; i < SLOTS_PER_BANK; i++) {
@@ -480,6 +484,8 @@ function computeXYPairs() {
       return names
     })
   )
+  state.xyPairs = controls.pairs
+  state.envs = controls.envs
 }
 
 // A parameter on the current bank was renamed. Re-pair after the burst
@@ -489,9 +495,10 @@ function computeXYPairs() {
 // other banks catch up on the next device/parameter change.
 const renameTask = new Task(function () {
   if (!state.autoXY) return
-  const before = state.xyPairs.join(',')
+  const before = state.xyPairs.join(',') + '|' + state.envs.join(',')
   computeXYPairs()
-  if (state.xyPairs.join(',') !== before) {
+  if (state.xyPairs.join(',') + '|' + state.envs.join(',') !== before) {
+    osc('/bEnvs', state.envs)
     osc('/bxyPairs', state.xyPairs)
   }
 })

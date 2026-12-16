@@ -10,7 +10,7 @@
 // Matching is case-insensitive on whole WORDS of the parameter name, so "Freq"
 // matches "Filter Freq" and "1 Freq A" but not "Frequency" (list both).
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.allPairs = exports.bankPairs = exports.XY_PAIRINGS = exports.SLOTS_PER_BANK = void 0;
+exports.allPairs = exports.allControls = exports.bankEnvelopes = exports.bankPairs = exports.XY_PAIRINGS = exports.SLOTS_PER_BANK = void 0;
 exports.SLOTS_PER_BANK = 16;
 var SLOTS_PER_ROW = 8;
 // [left words, right words]: the left parameter must contain one of the left
@@ -74,16 +74,75 @@ function bankPairs(names) {
     return ret;
 }
 exports.bankPairs = bankPairs;
-// Pairs for every bank, numbered the way the app numbers bluhand slots: bank k
-// (0-based) owns 16k+1..16k+16. So the app needs no bank translation for this
-// message, and every bank page has its pads before it is first shown.
-function allPairs(bankNames) {
+// --- Envelopes ---------------------------------------------------------------
+// Four adjacent slots in one row named Attack, Decay, Sustain, Release with the
+// same prefix ("Ve Attack".."Ve Release", "Env 2 Attack"..) are drawn by the app
+// as one envelope control. "Time" and "Level" are ignored, so "Attack Time" and
+// "Sustain Level" still match.
+var ENV_STAGES = ['attack', 'decay', 'sustain', 'release'];
+var ENV_IGNORED = ['time', 'level', ''];
+// The name without its stage word, or null if it lacks that stage.
+function envPrefix(name, stage) {
+    var w = words(name);
+    var i = w.indexOf(stage);
+    if (i === -1)
+        return null;
+    w.splice(i, 1);
+    return w
+        .filter(function (x) {
+        return ENV_IGNORED.indexOf(x) === -1;
+    })
+        .join(' ');
+}
+function isEnvelopeAt(names, s) {
+    var prefix = null;
+    for (var i = 0; i < ENV_STAGES.length; i++) {
+        var p = envPrefix(names[s + i], ENV_STAGES[i]);
+        if (p === null)
+            return false;
+        if (i === 0)
+            prefix = p;
+        else if (p !== prefix)
+            return false;
+    }
+    return true;
+}
+// First slots (1-based within the bank) of the envelopes in one bank.
+function bankEnvelopes(names) {
     var ret = [];
+    for (var s = 0; s + 3 < exports.SLOTS_PER_BANK; s++) {
+        if ((s % SLOTS_PER_ROW) + 3 >= SLOTS_PER_ROW)
+            continue;
+        if (isEnvelopeAt(names, s)) {
+            ret.push(s + 1);
+            s += 3;
+        }
+    }
+    return ret;
+}
+exports.bankEnvelopes = bankEnvelopes;
+// Envelopes and pads for every bank, numbered the way the app numbers bluhand
+// slots: bank k (0-based) owns 16k+1..16k+16. So the app needs no bank
+// translation for these messages, and every bank page has its controls before
+// it is first shown. An envelope's slots never also form a pad.
+function allControls(bankNames) {
+    var pairs = [];
+    var envs = [];
     bankNames.forEach(function (names, k) {
-        bankPairs(names).forEach(function (s) {
-            ret.push(k * exports.SLOTS_PER_BANK + s);
+        var free = names.slice();
+        bankEnvelopes(names).forEach(function (s) {
+            envs.push(k * exports.SLOTS_PER_BANK + s);
+            for (var i = 0; i < 4; i++)
+                free[s - 1 + i] = '';
+        });
+        bankPairs(free).forEach(function (s) {
+            pairs.push(k * exports.SLOTS_PER_BANK + s);
         });
     });
-    return ret;
+    return { pairs: pairs, envs: envs };
+}
+exports.allControls = allControls;
+function allPairs(bankNames) {
+    return allControls(bankNames).pairs;
 }
 exports.allPairs = allPairs;
