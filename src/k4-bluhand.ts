@@ -76,7 +76,7 @@ const state = {
   autoXY: true,
   xyPairs: [] as number[],
   // Envelope controls (ADSR quartets), first slot of each, app numbering.
-  autoEnv: true,
+  autoEnv: false,
   envs: [] as number[],
   // Pin (/bPin): the device id bluhand is held on, or 0 to follow Knobbler's
   // focus. Not persisted: a device id doesn't survive reloading the set.
@@ -1298,7 +1298,7 @@ function init(c: AppContext) {
   const storedAutoEnv = c.settings.get(AUTO_ENV_KEY)
   state.autoEnv =
     storedAutoEnv === null || storedAutoEnv === undefined
-      ? true
+      ? false
       : !!+storedAutoEnv
   Slots.initSlots()
   Slots.setRenameHandler(onParamRename)
