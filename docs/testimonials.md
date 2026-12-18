@@ -214,6 +214,12 @@ What people are saying about Knobbler.
 
 ---
 
+> I think you've done really great work with your Knobbler!! I'm so impressed, thank you. *(translated from German)*
+>
+> — **u/beat_breakfast**, Reddit
+
+---
+
 And one YouTube video title says it all:
 
 > **I CAN'T STOP USING THIS APP.**
