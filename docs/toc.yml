@@ -6,6 +6,8 @@
   title: App Release Notes
 - fname: timeline.md
   title: Release Timeline
+- fname: newsletter.md
+  title: Newsletter
 - fname: mapping.md
   title: Mapping Mode
 - fname: auto-xy.md
