@@ -202,9 +202,9 @@ The keyboard shortcut is also shown in the menu (on Mac it is **&#x2303;&#x2325;
 
 #### When recording automation over WiFi, the data has tiny regular gaps. Over USB it's perfectly smooth. Why?
 
-This is caused by **AirDrop**, not by Knobbler or your network.
+This is caused by **AirDrop and Apple's other device-to-device features**, on your Mac as well as on your iPad, not by Knobbler or your network.
 
-To support AirDrop, your iPad runs a second peer-to-peer radio called AWDL. Every so often (a few times per second) it briefly hops the WiFi radio off of your network's channel to listen for nearby devices. Any data in flight during that hop is delayed by a few milliseconds. You normally never notice it, but when you're recording dense, continuous automation it shows up as small, regular gaps in the recorded curve.
+To support AirDrop, Apple devices run a second peer-to-peer radio called AWDL. About twice a second it briefly hops the WiFi radio off of your network's channel to listen for nearby devices. Anything in flight during that hop waits for the radio to come back, which in our measurements was 50–100 ms every half second. You normally never notice it, but when you're recording dense, continuous automation (or riding a fader for a performance) it shows up as small, regular gaps and stutters.
 
 ![Regular gaps in recorded automation over WiFi](images/wifi-automation-gaps.png)
 
@@ -216,10 +216,13 @@ With AirDrop turned off, the same move records as one smooth, evenly-spaced curv
 
 What helps, in order of impact:
 
-- **Turn off AirDrop** on the iPad (Control Center → AirDrop → Receiving Off, or Settings → General → AirDrop → Receiving Off). This removes the gaps.
+- **On a Mac connected over WiFi, turn off AirDrop** (Control Center → AirDrop → No One). If the gaps remain, also turn off **AirPlay Receiver** and **Handoff** (System Settings → General → AirDrop & Handoff), and don't use iPhone Mirroring or Sidecar while you play: they use the same radio. In our tests the Mac's radio caused most of the gaps.
+- **Turn off AirDrop on the iPad** too (Control Center → AirDrop → Receiving Off, or Settings → General → AirDrop → Receiving Off).
+- **Connect the Mac to your network with an Ethernet cable**, if it can. Then only the iPad's radio is involved.
+- **For experts:** you can switch the Mac's AWDL radio off directly. In Terminal, run `sudo ifconfig awdl0 down` (it asks for your password). This takes effect at once and is temporary: macOS turns the radio back on whenever a feature needs it, such as opening AirDrop, and on restart. To check its state, run `ifconfig awdl0` and look for `status: inactive`. To turn it back on yourself, run `sudo ifconfig awdl0 up`.
 - For the smoothest possible result, use a **[USB connection](usb-connection.md)**, which bypasses WiFi entirely and is not affected by this at all.
 
-This is a system-level behavior of iOS that apps cannot turn off, so the options above are the way to avoid it.
+This is a system-level behavior of iOS and macOS that apps cannot turn off, so the options above are the way to avoid it.
 
 #### Hot-Swap doesn't work — the device doesn't update, or Live behaves strangely during the swap.
 
