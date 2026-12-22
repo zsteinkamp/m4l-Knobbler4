@@ -6,6 +6,17 @@
 
 These are the release notes for the Knobbler **app** on your iPad, iPhone or Android device. For the Max for Live **device** changelog, see the [GitHub releases](https://github.com/zsteinkamp/m4l-Knobbler4/releases). Notes marked _(iOS only)_ or _(Android only)_ apply to just that platform.
 
+### 2026.12.21 — December 21, 2026
+
+- A new look: a black background, fader caps you can grab, and each track’s color carried through its strip, sliders and buttons. Controls light up softly while you touch them, and values are larger and easier to read
+- Hold a track’s name on the Mixer, Clips or Split page to rename the track or change its color. Requires Knobbler4 device v71 or newer
+- New envelope control in Bluhand: attack, decay, sustain and release become one shape you drag. Turn it on with Envelopes in Bluhand under Settings → Device. Requires Knobbler4 device v84 or newer
+- The Current Param slider can now stay on the master crossfader while you select other parameters. Requires Knobbler4 device v84 or newer
+- Colors now match the Push’s screen when you’re connected to a Push. Requires Knobbler4 device v84 or newer
+- Setup is much more responsive: switches and tabs react as soon as you tap them
+- XY pads in Bluhand no longer let you move a parameter that a macro controls
+- Fixed a newly connected USB cable sometimes not showing up under Available devices until you restarted Knobbler _(iOS only)_
+
 ### 2026.12.14 — December 14, 2026
 
 - Switching Bluhand banks is much faster: the other banks of a device are loaded in the background, so they show at once. Requires Knobbler4 device v83 or newer

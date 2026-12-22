@@ -1,7 +1,48 @@
 {
-  "generated": "2026-12-15T20:45:08.154Z",
+  "generated": "2026-12-22T05:06:57.711Z",
   "repo": "zsteinkamp/m4l-Knobbler4",
   "appReleases": [
+    {
+      "side": "app",
+      "version": "2026.12.21",
+      "date": "2026-12-21",
+      "approx": false,
+      "title": "A new look",
+      "notes": [
+        {
+          "text": "A new look: a black background, fader caps you can grab, and each track’s color carried through its strip, sliders and buttons. Controls light up softly while you touch them, and values are larger and easier to read",
+          "tag": null
+        },
+        {
+          "text": "Hold a track’s name on the Mixer, Clips or Split page to rename the track or change its color. Requires Knobbler4 device v71 or newer",
+          "tag": null
+        },
+        {
+          "text": "New envelope control in Bluhand: attack, decay, sustain and release become one shape you drag. Turn it on with Envelopes in Bluhand under Settings → Device. Requires Knobbler4 device v84 or newer",
+          "tag": null
+        },
+        {
+          "text": "The Current Param slider can now stay on the master crossfader while you select other parameters. Requires Knobbler4 device v84 or newer",
+          "tag": null
+        },
+        {
+          "text": "Colors now match the Push’s screen when you’re connected to a Push. Requires Knobbler4 device v84 or newer",
+          "tag": null
+        },
+        {
+          "text": "Setup is much more responsive: switches and tabs react as soon as you tap them",
+          "tag": null
+        },
+        {
+          "text": "XY pads in Bluhand no longer let you move a parameter that a macro controls",
+          "tag": null
+        },
+        {
+          "text": "Fixed a newly connected USB cable sometimes not showing up under Available devices until you restarted Knobbler",
+          "tag": "iOS"
+        }
+      ]
+    },
     {
       "side": "app",
       "version": "2026.12.14",
@@ -1220,6 +1261,21 @@
     }
   ],
   "deviceReleases": [
+    {
+      "side": "device",
+      "version": "v84",
+      "date": "2026-12-22",
+      "approx": false,
+      "title": "Crossfader lock, Bluhand envelopes, Push colors",
+      "notes": [
+        "Two new controls and matching colors on Push. The new controls need Knobbler app 2026.12.21 or newer, and so do the Push colors.",
+        "- **Keep the Current Param slider on the crossfader:** it can stay on the master crossfader while you select other parameters. Turning that off brings back the parameter you had locked, or the selected one.",
+        "- **Envelopes in Bluhand:** attack, decay, sustain and release become one shape you drag, wherever a device has the four side by side. It is off to start with, so turn on Envelopes in Bluhand in the app under Settings → Device.",
+        "- **Push colors:** when Knobbler4 runs on a Push, the app shows tracks, clips and devices in the same colors as the Push's screen."
+      ],
+      "images": [],
+      "videos": []
+    },
     {
       "side": "device",
       "version": "v83",
