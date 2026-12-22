@@ -54,6 +54,16 @@ const log = logFactory(config)
 const REPLY_CAPS =
   ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY aEnv cpXf bPin cAct rChn mChn rMap'
 
+// 'push' = this device runs on a Push, which draws its own version of Live's
+// colors; the app then draws the same ones (knobbler-native lib/liveColor).
+// Push is the only place Max for Live runs besides macOS and Windows, so any
+// other os name means Push. Read when asked, not at load.
+function replyCaps(): string {
+  const os = max.os
+  const isPush = !!os && os !== 'macintosh' && os !== 'windows'
+  return REPLY_CAPS + (isPush ? ' push' : '')
+}
+
 let deviceVersion = ''
 let synRefreshTask: MaxTask = null
 let ctx: AppContext = null
@@ -93,7 +103,7 @@ function setDeviceVersion(ver: string) {
 // while the OSC-out gate was closed) and it was lost. Deferred so /ack settles.
 function synAck(val: string | number) {
   saveClient(val)
-  osc('/ack', deviceVersion + REPLY_CAPS)
+  osc('/ack', deviceVersion + replyCaps())
   // Push /nav/currTrackId immediately after /ack so the app can pre-compute
   // its mixer window and skip rendering the wrong strips. Without this it
   // would arrive at the end of the deferred refresh chain (~seconds later
@@ -137,7 +147,7 @@ function currTrackId(): number {
 
 function ping(val: string | number) {
   saveClient(val)
-  osc('/pong', deviceVersion + REPLY_CAPS)
+  osc('/pong', deviceVersion + replyCaps())
 }
 
 // /connect <ip>:<port> — configure the node sender's target, then fire the

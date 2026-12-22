@@ -52,6 +52,15 @@ var log = (0, utils_1.logFactory)(k4_config_1.default);
 // focus moves on (k4-bluhand setPin).
 // 'cAct' = /clipActive activates or deactivates a clip (k4-clipView).
 var REPLY_CAPS = ' mxr mkMap swap pos focus b2a prog sym scSwap navEd navDel plugWin cue kPages kVar kBtn kPath aXY aEnv cpXf bPin cAct rChn mChn rMap';
+// 'push' = this device runs on a Push, which draws its own version of Live's
+// colors; the app then draws the same ones (knobbler-native lib/liveColor).
+// Push is the only place Max for Live runs besides macOS and Windows, so any
+// other os name means Push. Read when asked, not at load.
+function replyCaps() {
+    var os = max.os;
+    var isPush = !!os && os !== 'macintosh' && os !== 'windows';
+    return REPLY_CAPS + (isPush ? ' push' : '');
+}
 var deviceVersion = '';
 var synRefreshTask = null;
 var ctx = null;
@@ -88,7 +97,7 @@ exports.setDeviceVersion = setDeviceVersion;
 // while the OSC-out gate was closed) and it was lost. Deferred so /ack settles.
 function synAck(val) {
     saveClient(val);
-    (0, utils_1.osc)('/ack', deviceVersion + REPLY_CAPS);
+    (0, utils_1.osc)('/ack', deviceVersion + replyCaps());
     // Push /nav/currTrackId immediately after /ack so the app can pre-compute
     // its mixer window and skip rendering the wrong strips. Without this it
     // would arrive at the end of the deferred refresh chain (~seconds later
@@ -130,7 +139,7 @@ function currTrackId() {
 }
 function ping(val) {
     saveClient(val);
-    (0, utils_1.osc)('/pong', deviceVersion + REPLY_CAPS);
+    (0, utils_1.osc)('/pong', deviceVersion + replyCaps());
 }
 // /connect <ip>:<port> — configure the node sender's target, then fire the
 // feedback-loop probe (knobbler.ts owns the /loop guard).
