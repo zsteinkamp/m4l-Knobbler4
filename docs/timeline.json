@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-22T05:06:57.711Z",
+  "generated": "2026-12-22T05:14:10.943Z",
   "repo": "zsteinkamp/m4l-Knobbler4",
   "appReleases": [
     {
@@ -1273,7 +1273,10 @@
         "- **Envelopes in Bluhand:** attack, decay, sustain and release become one shape you drag, wherever a device has the four side by side. It is off to start with, so turn on Envelopes in Bluhand in the app under Settings → Device.",
         "- **Push colors:** when Knobbler4 runs on a Push, the app shows tracks, clips and devices in the same colors as the Push's screen."
       ],
-      "images": [],
+      "images": [
+        "https://github.com/user-attachments/assets/ad311b2e-ca44-4296-aa8d-ba1a4cb15ed1",
+        "https://github.com/user-attachments/assets/a806c617-e35c-4d3d-a66a-fed8cb0eefbc"
+      ],
       "videos": []
     },
     {
