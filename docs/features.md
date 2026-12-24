@@ -189,13 +189,21 @@ Regardless of whether you are on a Bluhand or Knobbler page, tapping a shortcut 
 
 ### Current Parameter
 
+![Current Parameter and its toolbar button](images/ipad-current-param.png)
+
 The current parameter display shows information about whichever parameter is currently selected in Live. When you click a parameter in Ableton, the app automatically updates to show the parameter name, device name, track name, track color, current value, and the min/max range.
 
-The current parameter display is always visible on the Navigation page, giving you constant feedback as you work.
+On a tablet, tap the button in the Toolbar (top arrow) to show or hide it below any page. On a phone, it is always visible on the Navigation page.
 
 #### Lock
 
 You can lock the display to a specific parameter so it stays visible even as you click around in Live. Unlock to resume following the selected parameter.
+
+#### Crossfader
+
+Tap the left/right arrow button (bottom arrow) to keep the slider on the master crossfader while you select other parameters. Tap it again to go back to the parameter you had locked, or to the selected one.
+
+This requires Knobbler app 2026.12.21 and Knobbler4 device v84 or newer.
 
 #### Control
 
