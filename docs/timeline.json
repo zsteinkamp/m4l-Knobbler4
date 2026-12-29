@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T18:43:57.948Z",
+  "generated": "2026-12-29T18:45:39.007Z",
   "repo": "zsteinkamp/m4l-Knobbler4",
   "appReleases": [
     {
@@ -17,6 +17,12 @@
           "text": "The shortcut for the selected device now lights up",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.12.24-knobbler.png",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.12.24-bluhand.png",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.12.24-mixer.png",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.12.24-split.png"
       ]
     },
     {
@@ -58,7 +64,8 @@
           "text": "Fixed a newly connected USB cable sometimes not showing up under Available devices until you restarted Knobbler",
           "tag": "iOS"
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -79,7 +86,8 @@
           "text": "In Map mode, Bluhand controls that can’t be mapped to a Knobbler slot are no longer offered as a source, and tapping one flashes red. Requires Knobbler4 device v83 or newer",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -100,7 +108,8 @@
           "text": "Fixed the Delete Clip button being hidden behind the keyboard on phones",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -121,7 +130,8 @@
           "text": "Layout mode has a delete button on each mapped slot, to unmap it in one tap",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -142,7 +152,8 @@
           "text": "Dialogs for renaming clips, scenes, tracks and devices no longer jump up the screen as the keyboard opens",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -155,7 +166,8 @@
           "text": "Clearer steps for getting your access back if you already bought Knobbler and are asked to purchase it again",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -176,6 +188,9 @@
           "text": "If the free trial ends on a device that has never been online, Knobbler now asks you to connect to the internet to buy or restore, instead of showing a store that can’t load",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.11.28-xy-map-knobbler.png"
       ]
     },
     {
@@ -213,6 +228,10 @@
           "text": "Lighter and smoother overall, especially on large sets: less work for every update from Live, on every page",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.11.25-rack-buttons.jpg",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.11.25-rack-buttons2.jpg"
       ]
     },
     {
@@ -226,6 +245,9 @@
           "text": "Lock Bluhand to the device it shows with the new button to the right of its banks and variations. While it’s locked, you can select other tracks and devices, in Live or in Knobbler, and Bluhand stays put. Requires Knobbler4 device v78 or newer",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.11.22-bluhand-lock.jpg"
       ]
     },
     {
@@ -263,6 +285,12 @@
           "text": "Connect over an Ethernet cable: a USB-C Ethernet adapter on your tablet, cabled to one on your computer or in the USB-A port of a Push 3 Standalone. Set a manual IP once in the tablet’s Ethernet settings (see Manual IP in the setup guide); the device then shows up under Available devices, marked USB. With a Windows computer, a plain USB cable with USB tethering works too; Ethernet is the wired option for a Mac or Push 3 Standalone",
           "tag": "Android"
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.11.16-push-advertise.png",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.11.16-auto-xy.jpg",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.11.16-push-ipad-ethernet.jpg",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.11.16-mixer-pan-top.jpg"
       ]
     },
     {
@@ -280,7 +308,8 @@
           "text": "The Session page is now Split: a two-pane screen where each pane shows the Mixer, Clips, Knobbler or Bluhand — tap the bar at the top of a pane to switch it. Put Knobbler in both panes to keep two pages on screen at once, each pane on its own page",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -297,6 +326,10 @@
           "text": "USB connections to a Windows computer are now discovered automatically, so using Knobbler over a cable is as simple as Wi-Fi: plug your tablet or phone into the Windows computer running Live and turn on USB tethering in Settings (under Mobile Hotspot and Tethering). The computer appears a second time under Available devices, marked USB. Tap it to connect. USB tethering turns off whenever you unplug, and if connecting says \"No response\", allow Ableton Live on Public networks in Windows Firewall (see the setup guide). Requires Android 14 or newer. USB connections to a Mac are not supported; use Wi-Fi there",
           "tag": "Android"
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.10.21-usb-connect.png",
+        "/cache/m4l-Knobbler4/docs/images/usb-connection/android-tether.jpg"
       ]
     },
     {
@@ -322,7 +355,8 @@
           "text": "Fix: on phones in landscape, opening a window like Pan & Sends no longer flips the screen to the portrait layout",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -347,7 +381,8 @@
           "text": "The labels on send, pan and crossfader sliders stay readable at high levels instead of disappearing behind the slider’s fill",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -372,7 +407,8 @@
           "text": "Live Set Navigation now animates: tracks, devices and chains slide open and closed as you move around your set",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -389,7 +425,8 @@
           "text": "Fixed a scroll position that could jump on the first touch after switching pages",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -402,7 +439,8 @@
           "text": "Parameters with many choices, like a filter type, now show every choice as a button in a scrolling list instead of falling back to a slider",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -435,6 +473,9 @@
           "text": "Pressing Refresh no longer scrolls the Mixer and Clips pages back to the start",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.9.22-plugin-windows.png"
       ]
     },
     {
@@ -452,7 +493,8 @@
           "text": "On big sets, the tracks and clips just off screen are already filled in when you scroll to them, instead of appearing a moment later (requires Knobbler4 device v70 or newer)",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -469,7 +511,8 @@
           "text": "Scrolling quickly through a big Mixer or Session page no longer briefly shows the wrong fader or volume on strips coming into view",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -490,7 +533,8 @@
           "text": "Faders and sliders respond more immediately, especially on a busy set with meters running",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -511,7 +555,8 @@
           "text": "Fixed a freeze that could happen when scrolling quickly back and forth on a large set",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -536,7 +581,8 @@
           "text": "Full Screen is now on by default, for more room to play. Turn it off in Setup > Settings if you want the status bar back",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -553,7 +599,8 @@
           "text": "If you already own Knobbler and are ever asked to purchase it again, the purchase screen now has an “Already bought Knobbler?” link that walks you through getting your access back",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -574,6 +621,10 @@
           "text": "Fix: on the Clips page, the empty area beside a grid with only a few tracks can now be dragged to scroll",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.8.4-track-width-narrow.png",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.8.4-track-width-wide.png"
       ]
     },
     {
@@ -599,6 +650,10 @@
           "text": "A clip slot triggered to record now pulses its border until recording begins (even with the transport stopped), like Live, requires device v68 or newer",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.6.17-clip-play-count.jpg",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.6.17-clip-record-length.jpg"
       ]
     },
     {
@@ -632,6 +687,9 @@
           "text": "Fixes: X-Y pad halves that straddle two rows now render instead of disappearing; X-Y pad gradients refresh correctly on rotation and resize",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.6.15-clips-progress.png"
       ]
     },
     {
@@ -657,7 +715,8 @@
           "text": "Many more reliability and performance enhancements making this the best Knobbler yet!",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -682,6 +741,9 @@
           "text": "Fix: bluhand parameter mapping no longer cancels its own selection on tap",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/multiplayer-ableton.jpg"
       ]
     },
     {
@@ -707,6 +769,9 @@
           "text": "Fixes: slider drag no longer lost when you pause before sliding; mixer sliders no longer stick at the wrong value; variation button alignment and segmented-control selected-text contrast",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.5.24-cue-points.png"
       ]
     },
     {
@@ -748,6 +813,9 @@
           "text": "Fixes: mixer page now shows active channels immediately on first open; tapping a green-outlined bluhand slider in mapping mode correctly selects it as the source",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/mapping/mapping-02-mixer.jpg"
       ]
     },
     {
@@ -773,7 +841,8 @@
           "text": "Many small UI and UX improvements and fixes.",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -802,6 +871,9 @@
           "text": "Improvements to graphics rendering speed",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/push3-standalone-setup.jpg"
       ]
     },
     {
@@ -839,6 +911,9 @@
           "text": "Bigger XY pad touch dot",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/spring-physics-overlay.png"
       ]
     },
     {
@@ -868,7 +943,8 @@
           "text": "Fixed light mode button text visibility",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -893,6 +969,9 @@
           "text": "Spring mode remembers its target when re-touching during spring-back",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.4.20-spring-duration.jpg"
       ]
     },
     {
@@ -918,7 +997,8 @@
           "text": "Fixed crash from invalid color values",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -955,6 +1035,10 @@
           "text": "Consistent feeling clips panning between Clips and Session pages",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.4.11-whats-new.jpg",
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.4.11-typography.jpg"
       ]
     },
     {
@@ -972,6 +1056,9 @@
           "text": "Feedback tab is now always accessible from Setup",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.4.7-multitouch-buttons.jpg"
       ]
     },
     {
@@ -989,6 +1076,9 @@
           "text": "Remembers your last page across app restarts",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.4.3-light-theme.jpg"
       ]
     },
     {
@@ -1010,6 +1100,9 @@
           "text": "Fixed nav panel width on iPad resize",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.3.31-tips.png"
       ]
     },
     {
@@ -1039,6 +1132,9 @@
           "text": "Restore Purchases button on phone",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.3.29-session.png"
       ]
     },
     {
@@ -1052,7 +1148,8 @@
           "text": "Fixed purchases not syncing across devices",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -1073,7 +1170,8 @@
           "text": "Fixed toggle controls not reflecting current state",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -1094,7 +1192,8 @@
           "text": "Auto-discovery results sorted by address",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -1123,6 +1222,9 @@
           "text": "Fixed pan slider in sends modal",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/app-releases/2026.3.24-clips.png"
       ]
     },
     {
@@ -1156,6 +1258,9 @@
           "text": "Selected track auto-centers on clips and mixer pages",
           "tag": null
         }
+      ],
+      "images": [
+        "/cache/m4l-Knobbler4/docs/images/gallery/mixer-phone.jpg"
       ]
     },
     {
@@ -1177,7 +1282,8 @@
           "text": "Batched OSC protocol for lower network overhead and faster slider response",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -1198,7 +1304,8 @@
           "text": "Tempo edit bug fixes and UI refinements",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -1219,7 +1326,8 @@
           "text": "Tablet and phone layout refinements including larger toolbar buttons and responsive margins",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -1240,7 +1348,8 @@
           "text": "Device port configuration",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -1257,7 +1366,8 @@
           "text": "Auto-discovery of Ableton Live instances on local network with tap-to-connect setup flow",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     },
     {
       "side": "app",
@@ -1274,7 +1384,8 @@
           "text": "Slider controls with real-time OSC-based modulation",
           "tag": null
         }
-      ]
+      ],
+      "images": []
     }
   ],
   "deviceReleases": [

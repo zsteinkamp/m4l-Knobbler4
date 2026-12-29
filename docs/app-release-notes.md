@@ -11,6 +11,14 @@ These are the release notes for the Knobbler **app** on your iPad, iPhone or And
 - More visual polish, especially in Current Param, the Mixer and the navigation panel
 - The shortcut for the selected device now lights up
 
+![Knobbler page with Current Param locked to the crossfader](images/app-releases/2026.12.24-knobbler.png)
+
+![Bluhand page with the selected device’s shortcut lit](images/app-releases/2026.12.24-bluhand.png)
+
+![Mixer page with colored sends, pan and faders](images/app-releases/2026.12.24-mixer.png)
+
+![Split page with clips above the mixer](images/app-releases/2026.12.24-split.png)
+
 ### 2026.12.21 — December 21, 2026
 
 - A new look: a black background, fader caps you can grab, and each track’s color carried through its strip, sliders and buttons. Controls light up softly while you touch them, and values are larger and easier to read
