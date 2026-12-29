@@ -224,6 +224,16 @@ What helps, in order of impact:
 
 This is a system-level behavior of iOS and macOS that apps cannot turn off, so the options above are the way to avoid it.
 
+#### When I play near the left edge of my iPad, a strip of recent apps slides in.
+
+That strip is part of **Stage Manager**. Go to Settings → **Multitasking & Gestures** and choose **Full Screen Apps** or **Windowed Apps** instead.
+
+![Multitasking & Gestures settings on an iPad](images/ipad-multitasking-gestures.png)
+
+If moving several faders at once switches you to another app, turn off **Four & Five Finger App Switching** on the same screen.
+
+For a performance, **Guided Access** keeps the iPad in Knobbler until you end it. Turn it on in Settings → Accessibility → Guided Access, then open Knobbler and triple-click the top button (or the Home button, if your iPad has one).
+
 #### Hot-Swap doesn't work — the device doesn't update, or Live behaves strangely during the swap.
 
 This can be caused by a third-party **clipboard manager** app running on your computer. Ableton's Hot-Swap function writes to the system clipboard internally, and clipboard managers can intercept and modify that data before Live reads it back, breaking the swap.
