@@ -6,6 +6,11 @@
 
 These are the release notes for the Knobbler **app** on your iPad, iPhone or Android device. For the Max for Live **device** changelog, see the [GitHub releases](https://github.com/zsteinkamp/m4l-Knobbler4/releases). Notes marked _(iOS only)_ or _(Android only)_ apply to just that platform.
 
+### 2026.12.24 — December 24, 2026
+
+- More visual polish, especially in Current Param, the Mixer and the navigation panel
+- The shortcut for the selected device now lights up
+
 ### 2026.12.21 — December 21, 2026
 
 - A new look: a black background, fader caps you can grab, and each track’s color carried through its strip, sliders and buttons. Controls light up softly while you touch them, and values are larger and easier to read
