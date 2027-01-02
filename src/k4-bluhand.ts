@@ -247,10 +247,14 @@ function onParameterChange() {
     // sendCurrBank (from a later refresh) would re-bind the previous device's
     // parameters.
     state.allParamIds = []
+    setDeviceKind('')
     return
   }
   const isSupported = isDeviceSupported(api)
   const deviceType = isSupported ? api.get('class_name').toString() : api.type
+  setDeviceKind(
+    isSupported ? dequote(api.get('class_display_name').toString()) : ''
+  )
   let paramIds = isSupported ? cleanArr(api.get('parameters')) : []
   // Keep the UNSHIFTED list: bank layouts address parameters by their absolute
   // index in it, which is what Slots resolves to an id.
@@ -920,12 +924,22 @@ function setLoopLength(beats: number) {
 
 let trackName = ''
 let deviceName = ''
+// What the shown device IS, in Live's words ("Simpler", "Utility"), since its
+// name may be a preset's or the user's. Set from onParameterChange, so it
+// follows a pinned bluhand too.
+let deviceKind = ''
 let trackNameApi: LiveAPI = null
 let deviceNameApi: LiveAPI = null
 let trackColorApi: LiveAPI = null
 
 function emitCurrDeviceName() {
   osc('/bcurrDeviceName', trackName + ' > ' + deviceName)
+}
+
+function setDeviceKind(kind: string) {
+  if (kind === deviceKind) return
+  deviceKind = kind
+  osc('/bcurrDeviceKind', deviceKind)
 }
 
 function initNameColorObservers() {
@@ -1052,6 +1066,7 @@ function pushState() {
   // whose osc cache was cleared on /ack.
   debounceSendCuePoints()
   emitCurrDeviceName()
+  osc('/bcurrDeviceKind', deviceKind)
   onVariationChange()
   osc('/autoXY', state.autoXY ? 1 : 0)
   osc('/autoEnv', state.autoEnv ? 1 : 0)

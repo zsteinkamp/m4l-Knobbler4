@@ -188,6 +188,10 @@ Confirms the plug-in-window option: `1` on, `0` off, and `-1` when this Live is 
 
 Updates the current track / device name in the display (format: `TrackName > DeviceName`).
 
+#### /bcurrDeviceKind {string}
+
+What the device shown in Bluhand is, in Live's words (`Simpler`, `Wavetable`, `Utility`), whatever it has been named. Empty when there is no device, or when Live can't say.
+
 #### /bBanks {JSON string}
 
 JSON-encoded array of available parameter banks for the selected device, each `{ name, sel }`.

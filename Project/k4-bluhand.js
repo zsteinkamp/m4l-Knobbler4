@@ -224,10 +224,12 @@ function onParameterChange() {
         // sendCurrBank (from a later refresh) would re-bind the previous device's
         // parameters.
         state.allParamIds = [];
+        setDeviceKind('');
         return;
     }
     var isSupported = (0, utils_1.isDeviceSupported)(api);
     var deviceType = isSupported ? api.get('class_name').toString() : api.type;
+    setDeviceKind(isSupported ? (0, utils_1.dequote)(api.get('class_display_name').toString()) : '');
     var paramIds = isSupported ? (0, utils_1.cleanArr)(api.get('parameters')) : [];
     // Keep the UNSHIFTED list: bank layouts address parameters by their absolute
     // index in it, which is what Slots resolves to an id.
@@ -843,11 +845,21 @@ function setLoopLength(beats) {
 // --- Selected track/device name + track color ------------------------------
 var trackName = '';
 var deviceName = '';
+// What the shown device IS, in Live's words ("Simpler", "Utility"), since its
+// name may be a preset's or the user's. Set from onParameterChange, so it
+// follows a pinned bluhand too.
+var deviceKind = '';
 var trackNameApi = null;
 var deviceNameApi = null;
 var trackColorApi = null;
 function emitCurrDeviceName() {
     (0, utils_1.osc)('/bcurrDeviceName', trackName + ' > ' + deviceName);
+}
+function setDeviceKind(kind) {
+    if (kind === deviceKind)
+        return;
+    deviceKind = kind;
+    (0, utils_1.osc)('/bcurrDeviceKind', deviceKind);
 }
 function initNameColorObservers() {
     if (trackNameApi) {
@@ -972,6 +984,7 @@ function pushState() {
     // whose osc cache was cleared on /ack.
     debounceSendCuePoints();
     emitCurrDeviceName();
+    (0, utils_1.osc)('/bcurrDeviceKind', deviceKind);
     onVariationChange();
     (0, utils_1.osc)('/autoXY', state.autoXY ? 1 : 0);
     (0, utils_1.osc)('/autoEnv', state.autoEnv ? 1 : 0);
