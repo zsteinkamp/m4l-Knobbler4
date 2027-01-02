@@ -204,6 +204,10 @@ Updates the text that indicates the current bank, e.g. "Bank 2 of 6".
 
 The on/off (activator) state of the currently selected device.
 
+#### /bOnOffAuto {integer}
+
+The automation state of that on/off, encoded like `/bparamNauto`: 0 = none, 1 = automated, 2 = overridden, plus 4 when a macro controls it.
+
 #### /blu/variations {JSON string | ""}
 
 Rack variation state for the selected device: `{ count, selected }`, or an empty string when the selected device has no variations.

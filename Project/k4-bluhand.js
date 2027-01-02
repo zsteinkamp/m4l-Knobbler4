@@ -29,6 +29,10 @@ var ctx = null;
 var state = {
     headerTrackId: 0,
     onOffWatcher: null,
+    // Its automation and its `state` (a macro taking it over), for /bOnOffAuto.
+    onOffAutoApi: null,
+    onOffStateApi: null,
+    onOffBound: false,
     paramsWatcher: null,
     variationsWatcher: null,
     currDeviceId: 0,
@@ -225,6 +229,7 @@ function onParameterChange() {
         // parameters.
         state.allParamIds = [];
         setDeviceKind('');
+        bindOnOffAuto(0);
         return;
     }
     var isSupported = (0, utils_1.isDeviceSupported)(api);
@@ -236,6 +241,7 @@ function onParameterChange() {
     state.allParamIds = paramIds.slice();
     if (paramIds.length === 0) {
         state.onOffWatcher && (state.onOffWatcher.id = 0);
+        bindOnOffAuto(0);
     }
     else {
         var onOffParamId = paramIds.shift(); // remove device on/off
@@ -245,6 +251,7 @@ function onParameterChange() {
         else {
             state.onOffWatcher.id = onOffParamId;
         }
+        bindOnOffAuto(onOffParamId);
     }
     var canHaveChains = (0, utils_1.isDeviceSupported)(api) && parseInt(api.get('can_have_chains'));
     if (canHaveChains) {
@@ -487,7 +494,7 @@ function setAutoEnv(val) {
     sendBankNames();
 }
 function toggleOnOff() {
-    if (!state.onOffWatcher) {
+    if (!(0, liveApi_1.apiValid)(state.onOffWatcher)) {
         return;
     }
     var currVal = parseInt(state.onOffWatcher.get('value'));
@@ -498,6 +505,34 @@ function updateDeviceOnOff(iargs) {
     if (args[0] === 'value') {
         (0, utils_1.osc)('/bOnOff', parseInt(args[1]));
     }
+}
+// Same encoding as /bparamNauto: bits 0-1 the automation state, bit 2 (value 4)
+// when a macro controls it. 0 when there is no device.
+function emitOnOffAuto() {
+    var api = state.onOffBound ? state.onOffWatcher : null;
+    (0, utils_1.osc)('/bOnOffAuto', api
+        ? parseInt(api.get('automation_state')) +
+            (parseInt(api.get('is_enabled')) ? 0 : 4)
+        : 0);
+}
+function bindOnOffAuto(paramId) {
+    state.onOffBound = !!paramId;
+    if (!paramId) {
+        if (state.onOffAutoApi)
+            state.onOffAutoApi.id = 0;
+        if (state.onOffStateApi)
+            state.onOffStateApi.id = 0;
+        emitOnOffAuto();
+        return;
+    }
+    // Attaching fires each callback with the current value.
+    state.onOffAutoApi = (0, liveApi_1.ensureObs)(state.onOffAutoApi, paramId, onOnOffAuto, 'automation_state');
+    state.onOffStateApi = (0, liveApi_1.ensureObs)(state.onOffStateApi, paramId, onOnOffAuto, 'state');
+}
+function onOnOffAuto(iargs) {
+    var prop = arrayfromargs(iargs)[0];
+    if (prop === 'automation_state' || prop === 'state')
+        emitOnOffAuto();
 }
 // --- Variations ------------------------------------------------------------
 function onVariationChange() {
@@ -985,6 +1020,10 @@ function pushState() {
     debounceSendCuePoints();
     emitCurrDeviceName();
     (0, utils_1.osc)('/bcurrDeviceKind', deviceKind);
+    if (state.onOffBound) {
+        (0, utils_1.osc)('/bOnOff', parseInt(state.onOffWatcher.get('value')));
+    }
+    emitOnOffAuto();
     onVariationChange();
     (0, utils_1.osc)('/autoXY', state.autoXY ? 1 : 0);
     (0, utils_1.osc)('/autoEnv', state.autoEnv ? 1 : 0);

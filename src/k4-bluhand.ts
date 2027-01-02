@@ -45,6 +45,10 @@ let ctx: AppContext = null
 const state = {
   headerTrackId: 0,
   onOffWatcher: null as LiveAPI,
+  // Its automation and its `state` (a macro taking it over), for /bOnOffAuto.
+  onOffAutoApi: null as LiveAPI,
+  onOffStateApi: null as LiveAPI,
+  onOffBound: false,
   paramsWatcher: null as LiveAPI,
   variationsWatcher: null as LiveAPI,
   currDeviceId: 0 as number,
@@ -248,6 +252,7 @@ function onParameterChange() {
     // parameters.
     state.allParamIds = []
     setDeviceKind('')
+    bindOnOffAuto(0)
     return
   }
   const isSupported = isDeviceSupported(api)
@@ -262,6 +267,7 @@ function onParameterChange() {
 
   if (paramIds.length === 0) {
     state.onOffWatcher && (state.onOffWatcher.id = 0)
+    bindOnOffAuto(0)
   } else {
     const onOffParamId = paramIds.shift() // remove device on/off
     if (!state.onOffWatcher) {
@@ -269,6 +275,7 @@ function onParameterChange() {
     } else {
       state.onOffWatcher.id = onOffParamId
     }
+    bindOnOffAuto(onOffParamId)
   }
 
   const canHaveChains =
@@ -539,7 +546,7 @@ function setAutoEnv(val: number) {
 }
 
 function toggleOnOff() {
-  if (!state.onOffWatcher) {
+  if (!apiValid(state.onOffWatcher)) {
     return
   }
   const currVal = parseInt(state.onOffWatcher.get('value'))
@@ -551,6 +558,47 @@ function updateDeviceOnOff(iargs: IArguments) {
   if (args[0] === 'value') {
     osc('/bOnOff', parseInt(args[1]))
   }
+}
+
+// Same encoding as /bparamNauto: bits 0-1 the automation state, bit 2 (value 4)
+// when a macro controls it. 0 when there is no device.
+function emitOnOffAuto() {
+  const api = state.onOffBound ? state.onOffWatcher : null
+  osc(
+    '/bOnOffAuto',
+    api
+      ? parseInt(api.get('automation_state')) +
+          (parseInt(api.get('is_enabled')) ? 0 : 4)
+      : 0
+  )
+}
+
+function bindOnOffAuto(paramId: number) {
+  state.onOffBound = !!paramId
+  if (!paramId) {
+    if (state.onOffAutoApi) state.onOffAutoApi.id = 0
+    if (state.onOffStateApi) state.onOffStateApi.id = 0
+    emitOnOffAuto()
+    return
+  }
+  // Attaching fires each callback with the current value.
+  state.onOffAutoApi = ensureObs(
+    state.onOffAutoApi,
+    paramId,
+    onOnOffAuto,
+    'automation_state'
+  )
+  state.onOffStateApi = ensureObs(
+    state.onOffStateApi,
+    paramId,
+    onOnOffAuto,
+    'state'
+  )
+}
+
+function onOnOffAuto(iargs: IArguments) {
+  const prop = arrayfromargs(iargs)[0]
+  if (prop === 'automation_state' || prop === 'state') emitOnOffAuto()
 }
 
 // --- Variations ------------------------------------------------------------
@@ -1067,6 +1115,10 @@ function pushState() {
   debounceSendCuePoints()
   emitCurrDeviceName()
   osc('/bcurrDeviceKind', deviceKind)
+  if (state.onOffBound) {
+    osc('/bOnOff', parseInt(state.onOffWatcher.get('value')))
+  }
+  emitOnOffAuto()
   onVariationChange()
   osc('/autoXY', state.autoXY ? 1 : 0)
   osc('/autoEnv', state.autoEnv ? 1 : 0)
